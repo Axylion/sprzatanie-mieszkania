@@ -79,8 +79,9 @@ test('UI10-r3 presentation across desktop and mobile, with both themes', async t
           .evaluate(el => getComputedStyle(el, '::before').backgroundColor),
       };
       const red = 'rgb(212, 68, 85)';
-      const darkInk = 'rgb(2, 7, 10)';
+      const white = 'rgb(255, 255, 255)';
       const dark = theme === 'dark';
+      const redText = dark ? 'rgb(255, 98, 132)' : red;
       if (!baseline) {
         const announcementTitleSize = await css('#announcements-title', 'fontSize');
         await page.keyboard.press('Escape');
@@ -148,6 +149,8 @@ test('UI10-r3 presentation across desktop and mobile, with both themes', async t
             return [first, second, el.scrollWidth <= el.clientWidth];
           }, theme);
           assert.deepEqual(sizes[0], sizes[1], selector);
+          if (index < 3) assert.equal(await css(selector + ' h2', 'fontSize'), announcementTitleSize);
+          if (index < 2) assert.equal(await css(selector + ' .empty-state strong', 'fontSize'), '18px');
           assert.equal(sizes[2], true, selector);
           if (screenshots) await dialog.screenshot({path: join(screenshots, `dialog-${index}-${theme}-${width}.png`)});
           await dialog.evaluate(el => el.close());
@@ -156,7 +159,7 @@ test('UI10-r3 presentation across desktop and mobile, with both themes', async t
       }
       assert.deepEqual(notification, {
         track: baseline ? 'rgb(212, 68, 84)' : red,
-        label: baseline ? (dark ? 'rgb(255, 164, 174)' : 'rgb(161, 42, 54)') : red,
+        label: baseline ? (dark ? 'rgb(255, 164, 174)' : 'rgb(161, 42, 54)') : redText,
       });
       assert.deepEqual(calendar, {
         fill: baseline ? (dark ? 'rgb(134, 59, 91)' : 'rgb(141, 54, 88)') : red,
@@ -182,6 +185,7 @@ test('UI10-r3 presentation across desktop and mobile, with both themes', async t
           return {
             fill: getComputedStyle(el).backgroundColor,
             number: number.color,
+            numberBackground: number.backgroundColor,
             mark: number.textDecorationLine,
           };
         });
@@ -196,8 +200,9 @@ test('UI10-r3 presentation across desktop and mobile, with both themes', async t
         assert.equal(missedStyle.mark, 'none');
         assert.equal(holidayStyle.mark, 'none');
         assert.equal(combinedStyle.mark, 'underline');
-        assert.equal(missedStyle.number, darkInk);
-        assert.equal(combinedStyle.number, darkInk);
+        assert.equal(missedStyle.number, white);
+        assert.equal(combinedStyle.number, white);
+        assert.equal(holidayStyle.numberBackground, 'rgba(0, 0, 0, 0)');
         assert.match(await holiday.getAttribute('aria-label'), /Narodowe Święto Niepodległości/);
         assert.match(await missedDuty.getAttribute('aria-label'), /Dyżur niewykonany/);
         const combinedLabel = await combined.getAttribute('aria-label');
@@ -219,13 +224,30 @@ test('UI10-r3 presentation across desktop and mobile, with both themes', async t
           });
         }
       }
+      if (!baseline) {
+        await page.evaluate(() => missed.clear());
+        await page.locator('#calendar-prev').click();
+        const adjacent = page.locator(`#calendar-days .calendar-adjacent.calendar-holiday[data-date="${Date.parse('2026-11-01')}"] .calendar-number`);
+        assert.equal(await adjacent.evaluate(el => getComputedStyle(el).color), dark ? 'rgb(255, 223, 121)' : 'rgb(237, 196, 73)');
+        assert.equal(await adjacent.evaluate(el => getComputedStyle(el).backgroundColor), 'rgba(0, 0, 0, 0)');
+        await page.locator('#calendar-next-month').click();
+      }
       await page.goto('http://localhost/#administracja');
       await page.getByLabel('Hasło').fill('fixture-password');
       await page.getByRole('button', { name: 'Zaloguj się' }).click();
       if (!baseline) {
         await page.getByRole('button', {name: /Pokój nr 2/}).click();
         const release = page.getByRole('button', {name:'Zwolnij pokój', exact:true});
-        assert.equal(await release.evaluate(el => getComputedStyle(el).borderTopColor), red);
+        const releaseBorder = () => release.evaluate(el => getComputedStyle(el).borderTopColor);
+        const normalBorder = await releaseBorder();
+        assert.notEqual(normalBorder, red);
+        await release.hover();
+        await release.evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished)));
+        assert.equal(await releaseBorder(), red);
+        if (screenshots) await release.screenshot({path: join(screenshots, `release-${theme}-${width}.png`)});
+        await page.locator('#admin-title').hover();
+        await release.evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished)));
+        assert.equal(await releaseBorder(), normalBorder);
         assert.equal(await release.locator('svg').evaluate(el => getComputedStyle(el).stroke), red);
         await page.getByRole('button', {name:'Odłącz urządzenie: Komputer 1'}).click();
         const dialog = page.locator('#admin-confirm');
@@ -258,7 +280,7 @@ test('UI10-r3 presentation across desktop and mobile, with both themes', async t
       }));
       assert.deepEqual(duty, {
         checkbox: baseline ? 'rgb(194, 36, 49)' : red,
-        text: baseline ? (dark ? 'rgb(255, 157, 167)' : 'rgb(185, 35, 48)') : red,
+        text: baseline ? (dark ? 'rgb(255, 157, 167)' : 'rgb(185, 35, 48)') : redText,
         icon: baseline ? (dark ? 'rgb(255, 157, 167)' : 'rgb(185, 35, 48)') : red,
       });
       const button = page.locator('#admin-refresh');

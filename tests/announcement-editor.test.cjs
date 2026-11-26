@@ -254,7 +254,28 @@ test('Announcement editor formats the current block, previews, publishes, hides 
   await page.getByRole('button',{name:'Wycofane (1)',exact:true}).click();
   assert.equal(await list.locator('article').count(),1);
   const withdrawn = list.locator('.admin-announcement-badge[data-state="withdrawn"]');
-  assert.equal(await withdrawn.evaluate(el=>getComputedStyle(el).color), 'rgb(212, 68, 85)');
+  const badgePalette = await withdrawn.evaluate(el => {
+    const root = document.documentElement;
+    const original = root.dataset.theme;
+    return ['light', 'dark'].map(theme => {
+      root.dataset.theme = theme;
+      const {color, backgroundColor} = getComputedStyle(el);
+      root.dataset.theme = original;
+      return [color, backgroundColor];
+    });
+  });
+  assert.deepEqual(badgePalette, [['rgb(212, 68, 85)', 'rgba(0, 0, 0, 0)'],
+    ['rgb(255, 98, 132)', 'rgba(0, 0, 0, 0)']]);
+  if (process.env.G19_VISUAL_SCREENSHOTS) {
+    const originalTheme = await page.evaluate(() => document.documentElement.dataset.theme);
+    for (const theme of ['light', 'dark']) {
+      await page.evaluate(theme => document.documentElement.dataset.theme = theme, theme);
+      await withdrawn.locator('..').screenshot({
+        path: join(process.env.G19_VISUAL_SCREENSHOTS, `withdrawn-${theme}.png`)
+      });
+    }
+    await page.evaluate(theme => document.documentElement.dataset.theme = theme, originalTheme);
+  }
   const adminHeading = page.locator('#admin-title');
   const headingStyle = () => adminHeading.evaluate(el=>{
     const s=getComputedStyle(el);

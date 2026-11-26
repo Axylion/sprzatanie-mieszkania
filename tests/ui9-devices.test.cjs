@@ -204,7 +204,7 @@ for (const [first, second] of [['phone','computer'],['computer','phone'],['phone
       await known.page.getByRole('button', {name:'Odłącz: to urządzenie', exact:true}).click();
       const room = known.page.locator('#device-room');
       assert.equal(await room.innerText(), 'Pokój nr 1');
-      assert.equal(await room.evaluate(el => getComputedStyle(el).borderTopWidth), '1px');
+      assert.equal(await room.evaluate(el => getComputedStyle(el).borderTopWidth), '0px');
       const confirmation = known.page.locator('#device-confirm');
       const question = confirmation.locator('#device-confirm-text');
       const note = confirmation.locator('#device-confirm-note');

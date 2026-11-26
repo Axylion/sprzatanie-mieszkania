@@ -191,7 +191,7 @@
 .notification-bell svg { width: 21px; height: 21px; }
 #notification-count, .header-unread-count { position: absolute; top: -5px; right: -5px; padding: 2px 5px; border-radius: 12px; background: #ffe273; color: #09242e; font-size: .7rem; }
 .notification-heading { display: flex; justify-content: space-between; gap: 8px; align-items: start; }
-#announcements-title, #shortcut-title { font-size: clamp(24px, 5vw, 28px); }
+:is(#notification-title, #announcements-title, #shortcut-title) { font-size: clamp(24px, 5vw, 28px); }
 #notification-list { list-style: none; margin: 12px 0; padding: 0; max-height: 55vh; overflow-y: auto; }
 #notification-list li + li { border-top: 1px solid var(--border); }
 #notification-list a { display: grid; padding: 10px 6px; gap: 3px; color: var(--text); text-decoration: none; overflow-wrap: anywhere; }
@@ -320,7 +320,7 @@ body:has(#admin-view:not([hidden]) #admin-login:not([hidden])) { background: #06
 #admin-view:has(#admin-login:not([hidden])) #admin-status {
   max-width: 380px;
   margin: -12px auto 24px;
-  color: var(--state-red);
+  color: var(--state-red-text);
   text-align: center;
 }
 #admin-view:has(#admin-login:not([hidden])) > a { color: #b0cbd3; }
@@ -423,11 +423,13 @@ body:has(#admin-view:not([hidden]) #admin-login:not([hidden])) #admin-link { col
 .push-feedback:empty { display: none; }
 :root {
   --state-red: #d44455;
+  --state-red-text: var(--state-red);
   --state-red-ink: #02070a;
   --push-off: var(--state-red);
 }
+[data-theme="dark"] { --state-red-text: #ff6284; }
 .push-feedback[data-enabled="false"], .push-switch[aria-checked="false"] .push-state {
-  color: var(--state-red);
+  color: var(--state-red-text);
 }
 [data-theme="light"] #admin-view:has(#admin-login:not([hidden])) #admin-status:not(:empty) {
   background: var(--state-red-ink);
@@ -579,7 +581,17 @@ body:has(#admin-view:not([hidden]) #admin-login:not([hidden])) :is(footer, #admi
 .admin-device-actions { margin-top: 16px; padding-top: 16px; }
 #admin-panel .admin-device-actions button { min-height: 36px; padding: 6px 8px; }
 .admin-room-actions { margin-top: 20px; padding-top: 20px; }
-#admin-panel .admin-room-actions button { background: transparent; color: var(--state-red); border-color: var(--state-red); }
+#admin-panel .admin-room-actions button {
+  background: transparent;
+  color: var(--state-red-text);
+  border-color: var(--control-edge);
+  transition: border-color 150ms ease;
+}
+#admin-panel .admin-room-actions .admin-icon { color: var(--state-red); }
+#admin-panel .admin-room-actions button:not(:disabled):hover { border-color: var(--state-red); }
+@media (prefers-reduced-motion: reduce) {
+  #admin-panel .admin-room-actions button { transition: none; }
+}
 .admin-history > summary { display: block; padding: 0; }
 .admin-history > summary::-webkit-details-marker { display: none; }
 .admin-history-heading .admin-icon:first-child { color: var(--accent); }
@@ -618,8 +630,8 @@ body:has(#admin-view:not([hidden]) #admin-login:not([hidden])) :is(footer, #admi
 .admin-announcement-badge { display: inline-block; padding: 2px 8px; border-radius: 20px; background: var(--admin-inset); }
 .admin-announcement-badge[data-state="published"] { color: var(--accent-text); background: var(--accent-bg); }
 .admin-announcement-badge[data-state="withdrawn"] {
-  color: var(--state-red);
-  background: var(--state-red-ink);
+  color: var(--state-red-text);
+  background: transparent;
 }
 #admin-announcement-form:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); gap: 18px; }
 .admin-announcement-fields { display: grid; gap: 10px; align-content: start; }
@@ -1061,10 +1073,9 @@ body:has(#admin-view:not([hidden]) #admin-login:not([hidden])) :is(footer, #admi
 .device-heading h2 { margin-block: 0 8px; }
 #settings-title { font-size: 22px; }
 .device-room {
-  border: 1px solid var(--accent);
   border-radius: 6px;
   padding: 2px 8px;
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  background: var(--accent-bg);
   color: var(--accent-text);
   font-size: .9rem;
 }
@@ -1220,6 +1231,7 @@ body:has(#admin-view:not([hidden]) #admin-login:not([hidden])) :is(footer, #admi
   margin-bottom: 4px;
 }
 .empty-state-icon svg { width: 28px; height: 28px; }
+.empty-state > :is(strong, h2) { font-size: 18px; font-weight: 700; }
 .empty-state p { margin: 0; color: var(--muted); font-weight: 400; line-height: 1.5; }
 #notification-list:empty, #hidden-announcements-list:empty, #hidden-announcements-status:empty { display: none; }
 
@@ -1248,7 +1260,6 @@ body:has(#admin-view:not([hidden]) #admin-login:not([hidden])) :is(footer, #admi
 #shortcut-open svg { width: 19px; height: 22px; flex: none; }
 
 .discussion-heading { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px 12px; }
-#discussion-room { color: var(--accent-text); font-size: .875rem; }
 .discussion-meta .message-private-link {
   display: inline-flex;
   align-items: center;

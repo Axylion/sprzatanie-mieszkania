@@ -47,7 +47,7 @@
 
 #calendar-days .calendar-missed-own, #admin-duty-preview .calendar-missed-own {
   background: var(--calendar-missed);
-  color: var(--state-red-ink);
+  color: #fff;
 }
 #calendar-days .calendar-missed-other, #admin-duty-preview .calendar-missed-other { position: relative; }
 #calendar-days .calendar-missed-other::before, #admin-duty-preview .calendar-missed-other::before {
@@ -67,8 +67,6 @@
 #calendar-days .calendar-holiday .calendar-number { color: var(--calendar-holiday); font-weight: 750; }
 [data-theme="light"] #calendar-days .calendar-holiday:not(.calendar-missed-own) .calendar-number {
   color: var(--calendar-holiday);
-  background: var(--state-red-ink);
-  border-radius: 4px;
   padding-inline: 3px;
 }
 #calendar-days .calendar-holiday.calendar-own .calendar-number {
@@ -178,7 +176,7 @@
 #admin-duty-preview dl { display: grid; gap: 8px; margin: 0 0 8px; padding: 0 0 8px; border-bottom: 1px solid var(--duty-line); }
 #admin-duty-preview dl > div { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; }
 #admin-duty-preview dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
-#admin-duty-preview dd.duty-preview-missed,
+#admin-duty-preview dd.duty-preview-missed { color: var(--state-red-text); }
 #admin-duty-preview dl > div:has(.duty-preview-missed) .duty-icon { color: var(--state-red); }
 .admin-duty-note strong { display: block; margin-bottom: 4px; }
 #admin-duty-preview-calendar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 10px; text-align: center; }
@@ -246,11 +244,11 @@
 }
 #admin-panel #admin-duty-missed:checked { background: var(--state-red); border-color: var(--state-red); }
 #admin-panel #admin-duty-missed:checked::after { transform: translateX(17px); background: var(--state-red-ink); }
-#admin-panel #admin-duty-missed:checked + span { color: var(--state-red); }
+#admin-panel #admin-duty-missed:checked + span { color: var(--state-red-text); }
 #admin-panel #admin-duty-missed:disabled { opacity: .55; cursor: default; }
 
 #calendar-days .calendar-day.calendar-missed-own .calendar-number {
-  color: var(--state-red-ink);
+  color: #fff;
 }
 #calendar-days .calendar-holiday.calendar-missed-own .calendar-number {
   text-decoration: underline solid currentColor 2px;

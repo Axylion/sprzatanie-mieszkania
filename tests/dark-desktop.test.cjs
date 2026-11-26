@@ -130,6 +130,12 @@ test('Dark desktop presentation preserves notification reading, field focus and 
   await page.reload();
   await page.locator('#device-list [data-kind="slot"]:not([data-connected])').waitFor();
   if(output) await page.locator('#device-list').screenshot({path:join(output,'devices-dark-desktop.png')});
+  const badgeStyle = selector => page.locator(selector).evaluate(el => {
+    const css = getComputedStyle(el);
+    return [css.color, css.backgroundColor, css.borderRadius, css.borderTopWidth, css.fontSize];
+  });
+  const deviceBadgeStyle = await badgeStyle('#device-room');
+  assert.equal(deviceBadgeStyle[3], '0px');
   await page.locator('#announcements-open').click();
   await page.locator('#hidden-announcements-list button').waitFor();
   assert.equal(await page.locator('.announcement-list-icon').evaluate(el=>el.getBoundingClientRect().width),0);
@@ -172,6 +178,8 @@ test('Dark desktop presentation preserves notification reading, field focus and 
   await panel.getByRole('button',{name:'Zamknij powiadomienia'}).click();
   await page.locator('#chat-open').click();
   await page.locator('.discussion-message').first().waitFor();
+  assert.deepEqual(await badgeStyle('#discussion-room'), deviceBadgeStyle);
+  if(output) await page.locator('.discussion-heading').screenshot({path:join(output,'room-badge-dark-desktop.png')});
   assert.equal(await page.locator('#discussion-view').evaluate(el=>Math.round(el.getBoundingClientRect().width)),736);
   assert.equal(await page.locator('.discussion-avatar use').first().getAttribute('href'),'#g19-person-icon');
   assert.equal(await page.locator('.discussion-message').first().evaluate(el=>getComputedStyle(el).borderRadius),'10px');

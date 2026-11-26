@@ -135,7 +135,8 @@ test('Dark desktop presentation preserves notification reading, field focus and 
     return [css.color, css.backgroundColor, css.borderRadius, css.borderTopWidth, css.fontSize];
   });
   const deviceBadgeStyle = await badgeStyle('#device-room');
-  assert.equal(deviceBadgeStyle[3], '0px');
+  assert.deepEqual(deviceBadgeStyle.slice(0,4), ['rgb(180, 238, 238)', 'rgb(23, 67, 74)', '10px', '0px']);
+  assert.equal(await page.locator('#device-room use').getAttribute('href'), '#g19-door-open-icon');
   await page.locator('#announcements-open').click();
   await page.locator('#hidden-announcements-list button').waitFor();
   assert.equal(await page.locator('.announcement-list-icon').evaluate(el=>el.getBoundingClientRect().width),0);
@@ -179,6 +180,7 @@ test('Dark desktop presentation preserves notification reading, field focus and 
   await page.locator('#chat-open').click();
   await page.locator('.discussion-message').first().waitFor();
   assert.deepEqual(await badgeStyle('#discussion-room'), deviceBadgeStyle);
+  assert.equal(await page.locator('#discussion-room use').getAttribute('href'), '#g19-door-open-icon');
   if(output) await page.locator('.discussion-heading').screenshot({path:join(output,'room-badge-dark-desktop.png')});
   assert.equal(await page.locator('#discussion-view').evaluate(el=>Math.round(el.getBoundingClientRect().width)),736);
   assert.equal(await page.locator('.discussion-avatar use').first().getAttribute('href'),'#g19-person-icon');

@@ -424,17 +424,19 @@ body:has(#admin-view:not([hidden]) #admin-login:not([hidden])) #admin-link { col
 :root {
   --state-red: #d44455;
   --state-red-text: var(--state-red);
-  --state-red-ink: #02070a;
+  --withdrawn-bg: color-mix(in srgb, var(--state-red) 12%, var(--surface));
+  --room-badge-bg: #dcefeb;
+  --room-badge-text: #176b70;
   --push-off: var(--state-red);
 }
-[data-theme="dark"] { --state-red-text: #ff6284; }
+[data-theme="dark"] {
+  --state-red-text: #ff6284;
+  --withdrawn-bg: #17434a;
+  --room-badge-bg: #17434a;
+  --room-badge-text: #b4eeee;
+}
 .push-feedback[data-enabled="false"], .push-switch[aria-checked="false"] .push-state {
   color: var(--state-red-text);
-}
-[data-theme="light"] #admin-view:has(#admin-login:not([hidden])) #admin-status:not(:empty) {
-  background: var(--state-red-ink);
-  border-radius: 4px;
-  padding-inline: 4px;
 }
 .push-feedback[data-enabled="true"], .push-switch[aria-checked="true"] .push-state { color: var(--push-on-text); }
 .push-control:has(.push-state) .push-feedback:not([data-enabled="false"]) { color: var(--muted); }
@@ -583,11 +585,11 @@ body:has(#admin-view:not([hidden]) #admin-login:not([hidden])) :is(footer, #admi
 .admin-room-actions { margin-top: 20px; padding-top: 20px; }
 #admin-panel .admin-room-actions button {
   background: transparent;
-  color: var(--state-red-text);
+  color: var(--text);
   border-color: var(--control-edge);
   transition: border-color 150ms ease;
 }
-#admin-panel .admin-room-actions .admin-icon { color: var(--state-red); }
+[data-theme="dark"] #admin-panel .admin-room-actions button { color: #fff; }
 #admin-panel .admin-room-actions button:not(:disabled):hover { border-color: var(--state-red); }
 @media (prefers-reduced-motion: reduce) {
   #admin-panel .admin-room-actions button { transition: none; }
@@ -631,7 +633,7 @@ body:has(#admin-view:not([hidden]) #admin-login:not([hidden])) :is(footer, #admi
 .admin-announcement-badge[data-state="published"] { color: var(--accent-text); background: var(--accent-bg); }
 .admin-announcement-badge[data-state="withdrawn"] {
   color: var(--state-red-text);
-  background: transparent;
+  background: var(--withdrawn-bg);
 }
 #admin-announcement-form:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); gap: 18px; }
 .admin-announcement-fields { display: grid; gap: 10px; align-content: start; }
@@ -1070,15 +1072,23 @@ body:has(#admin-view:not([hidden]) #admin-login:not([hidden])) :is(footer, #admi
 /* Device connection on the home page and the discussion access screen. */
 #ustawienia { scroll-margin-top: 16px; }
 .device-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; }
+.device-heading:has(> .device-room:not([hidden])) { align-items: flex-start; flex-wrap: nowrap; }
 .device-heading h2 { margin-block: 0 8px; }
 #settings-title { font-size: 22px; }
-.device-room {
-  border-radius: 6px;
-  padding: 2px 8px;
-  background: var(--accent-bg);
-  color: var(--accent-text);
+.device-room:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  white-space: nowrap;
+  border-radius: 10px;
+  padding: 4px 10px;
+  background: var(--room-badge-bg);
+  color: var(--room-badge-text);
   font-size: .9rem;
+  font-weight: 600;
 }
+.device-room svg { width: 16px; height: 16px; flex: none; }
 #room-setup legend { padding: 0; margin-block-end: 12px; font-size: 15px; }
 #room-buttons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 #room-buttons button span { display: block; font-size: .85rem; opacity: .85; }

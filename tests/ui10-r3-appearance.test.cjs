@@ -15,6 +15,7 @@ test('UI10-r3 presentation across desktop and mobile, with both themes', async t
   if (screenshots) await mkdir(screenshots, { recursive: true });
 
   async function check(width, theme) {
+    const releasedRooms = [];
     const context = await browser.newContext({ viewport: { width, height: 900 }, serviceWorkers: 'block' });
     try {
       await context.addInitScript(value => localStorage.setItem('cleaning-theme', value), theme);
@@ -30,9 +31,12 @@ test('UI10-r3 presentation across desktop and mobile, with both themes', async t
         }
         if (url.hostname !== 'fixture.supabase.co') return route.abort();
         const endpoint = url.pathname.split('/').at(-1);
+        if (endpoint === 'g19_web_admin_release') releasedRooms.push(route.request().postDataJSON());
         const responses = {
           token: { access_token: 'fixture-admin', expires_in: 3600 },
-          g19_web_admin_rooms: [{room: 2, occupied: true, devices: [{id: 'fixture-device', kind: 'computer'}]}],
+          g19_web_admin_rooms: [{room: 2, generation: 3, occupied: true, devices: [{id: 'fixture-device', kind: 'computer'}]}],
+          g19_my_devices: [{id: 'fixture-device', kind: 'computer', current: true}],
+          g19_read: {room: 1, version: 1, deviceCount: 1, messages: []},
           g19_rooms: [1, 2, 3, 4].map(room => ({ room, occupied: false })),
         };
         return route.fulfill({ json: responses[endpoint] ?? [], headers: { 'Access-Control-Allow-Origin': '*' } });
@@ -232,6 +236,35 @@ test('UI10-r3 presentation across desktop and mobile, with both themes', async t
         assert.equal(await adjacent.evaluate(el => getComputedStyle(el).backgroundColor), 'rgba(0, 0, 0, 0)');
         await page.locator('#calendar-next-month').click();
       }
+      if (!baseline) {
+        await page.evaluate(() => localStorage.setItem('goleszan19-discussion-device', 'fixture-device'));
+        await page.reload();
+        const verifyRoomBadge = async (selector, name) => {
+          const badge = page.locator(selector);
+          await badge.waitFor();
+          assert.equal(await badge.textContent(), 'Pokój nr 1');
+          assert.equal(await badge.locator('use').getAttribute('href'), '#g19-door-open-icon');
+          assert.equal(await css(selector, 'backgroundColor'), dark ? 'rgb(23, 67, 74)' : 'rgb(220, 239, 235)');
+          assert.equal(await css(selector, 'color'), dark ? 'rgb(180, 238, 238)' : 'rgb(23, 107, 112)');
+          assert.equal(await css(selector, 'borderTopWidth'), '0px');
+          assert.equal(await css(selector, 'borderRadius'), '10px');
+          assert.ok(await fits());
+          const heading = badge.locator('..').locator('h1, h2');
+          const aligned = await badge.evaluate(el => {
+            const title = el.parentElement.querySelector('h1, h2').getBoundingClientRect();
+            const badge = el.getBoundingClientRect();
+            return badge.left >= title.right && badge.top < title.bottom && badge.bottom > title.top;
+          });
+          assert.ok(aligned, `${name}: badge stays beside the heading at ${width}px in ${theme}`);
+          if (screenshots) {
+            await heading.blur();
+            await badge.locator('..').screenshot({path: join(screenshots, `room-${name}-${theme}-${width}.png`)});
+          }
+        };
+        await verifyRoomBadge('#device-room', 'devices');
+        await page.locator('#chat-open').click();
+        await verifyRoomBadge('#discussion-room', 'discussion');
+      }
       await page.goto('http://localhost/#administracja');
       await page.getByLabel('Hasło').fill('fixture-password');
       await page.getByRole('button', { name: 'Zaloguj się' }).click();
@@ -240,15 +273,19 @@ test('UI10-r3 presentation across desktop and mobile, with both themes', async t
         const release = page.getByRole('button', {name:'Zwolnij pokój', exact:true});
         const releaseBorder = () => release.evaluate(el => getComputedStyle(el).borderTopColor);
         const normalBorder = await releaseBorder();
+        const releaseColor = () => release.evaluate(el => getComputedStyle(el).color);
+        const normalColor = await releaseColor();
+        if (dark) assert.equal(normalColor, white);
         assert.notEqual(normalBorder, red);
         await release.hover();
         await release.evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished)));
         assert.equal(await releaseBorder(), red);
+        assert.equal(await releaseColor(), normalColor);
         if (screenshots) await release.screenshot({path: join(screenshots, `release-${theme}-${width}.png`)});
         await page.locator('#admin-title').hover();
         await release.evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished)));
         assert.equal(await releaseBorder(), normalBorder);
-        assert.equal(await release.locator('svg').evaluate(el => getComputedStyle(el).stroke), red);
+        assert.equal(await release.locator('svg').evaluate(el => getComputedStyle(el).stroke), normalColor);
         await page.getByRole('button', {name:'Odłącz urządzenie: Komputer 1'}).click();
         const dialog = page.locator('#admin-confirm');
         const cancel = dialog.getByRole('button', {name:'Anuluj'});
@@ -268,10 +305,37 @@ test('UI10-r3 presentation across desktop and mobile, with both themes', async t
         await cancel.evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished)));
         assert.notEqual((await style(cancel))[0], red);
         await cancel.click();
+        await release.click();
+        await dialog.getByRole('button', {name:'Zwolnij pokój', exact:true}).click();
+        await dialog.waitFor({state:'hidden'});
+        assert.deepEqual(releasedRooms, [{p_room:2, p_generation:3, p_devices:['fixture-device']}]);
       }
       await page.locator('#admin-sections [data-section=duties]').click();
       const missed = page.locator('#admin-duty-missed');
+      const switchStyle = () => missed.evaluate(el => {
+        const track = getComputedStyle(el);
+        const knob = getComputedStyle(el, '::after');
+        return [track.backgroundColor, track.borderTopColor, track.boxShadow, knob.backgroundColor];
+      });
+      if (!baseline) {
+        const [fill, edge, shadow, knob] = await switchStyle();
+        assert.equal(fill, edge);
+        assert.notEqual(fill, red);
+        assert.match(shadow, /inset/);
+        assert.equal(knob, white);
+      }
       await missed.check();
+      if (!baseline) {
+        const [fill, edge, shadow, knob] = await switchStyle();
+        assert.equal(fill, red);
+        assert.equal(edge, red);
+        assert.match(shadow, /inset/);
+        assert.equal(knob, white);
+        for (const selector of ['#admin-duty-missed + span', '#admin-duty-preview-status']) {
+          assert.equal(await css(selector, 'backgroundColor'), 'rgba(0, 0, 0, 0)');
+          assert.equal(await css(selector, 'color'), redText);
+        }
+      }
       assert.equal(await page.locator('#admin-duty-preview-status').textContent(), 'Niewykonany');
       const duty = await page.evaluate(() => ({
         checkbox: getComputedStyle(document.getElementById('admin-duty-missed')).backgroundColor,
@@ -285,7 +349,10 @@ test('UI10-r3 presentation across desktop and mobile, with both themes', async t
       });
       const button = page.locator('#admin-refresh');
       const neighbors = () => Promise.all(['#admin-title', '#admin-refresh', '#admin-logout', '#admin-sections']
-        .map(selector => page.locator(selector).boundingBox()));
+        .map(selector => page.locator(selector).evaluate(el => {
+          const {x, y, width, height} = el.getBoundingClientRect();
+          return {x: x + scrollX, y: y + scrollY, width, height};
+        })));
       const before = await neighbors();
       await button.click();
       const feedback = page.getByText('Dane odświeżone.', { exact: true });
@@ -297,6 +364,7 @@ test('UI10-r3 presentation across desktop and mobile, with both themes', async t
         assert.equal(await css('#admin-refresh-status', 'borderTopWidth'), '0px');
         assert.equal(await css('#admin-refresh-status', 'backgroundColor'), 'rgba(0, 0, 0, 0)');
       }
+      if (screenshots && !baseline) await page.locator('#admin-duties').screenshot({path: join(screenshots, `duty-status-${theme}-${width}.png`)});
       await shot('duties');
       await feedback.waitFor({ state: 'detached' });
       if (!baseline) assert.deepEqual(await neighbors(), before);

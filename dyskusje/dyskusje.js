@@ -163,7 +163,7 @@
     boundRoom = room;
     const label = document.getElementById("discussion-room");
     label.hidden = !room;
-    label.textContent = room ? "Pokój nr " + room : "";
+    label.querySelector("span").textContent = room ? "Pokój nr " + room : "";
     window.dispatchEvent(new CustomEvent("g19-bound-room", {detail: room}));
   }
 
@@ -1002,7 +1002,7 @@
         rememberRoom(data.room);
       }
       updateDeviceCount(devices.length);
-      deviceRoom.textContent = "Pokój nr " + boundRoom;
+      deviceRoom.querySelector("span").textContent = "Pokój nr " + boundRoom;
       deviceSettings.hidden = deviceRoom.hidden = false;
       registrationFeedback("");
       const rows = devices.map(device => {

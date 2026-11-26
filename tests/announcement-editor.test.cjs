@@ -264,8 +264,9 @@ test('Announcement editor formats the current block, previews, publishes, hides 
       return [color, backgroundColor];
     });
   });
-  assert.deepEqual(badgePalette, [['rgb(212, 68, 85)', 'rgba(0, 0, 0, 0)'],
-    ['rgb(255, 98, 132)', 'rgba(0, 0, 0, 0)']]);
+  assert.equal(badgePalette[0][0], 'rgb(212, 68, 85)');
+  assert.match(badgePalette[0][1], /^color\(srgb 0\.979[0-9]+ 0\.912 0\.92\)$/);
+  assert.deepEqual(badgePalette[1], ['rgb(255, 98, 132)', 'rgb(23, 67, 74)']);
   if (process.env.G19_VISUAL_SCREENSHOTS) {
     const originalTheme = await page.evaluate(() => document.documentElement.dataset.theme);
     for (const theme of ['light', 'dark']) {

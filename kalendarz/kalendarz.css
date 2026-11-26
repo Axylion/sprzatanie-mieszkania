@@ -229,7 +229,10 @@
   padding: 0;
   margin: 0;
   border-radius: 999px;
-  border-color: var(--control-edge);
+  color: var(--push-on);
+  background: currentColor;
+  border-color: currentColor;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 85%, white);
   cursor: pointer;
 }
 #admin-panel #admin-duty-missed::after {
@@ -240,10 +243,10 @@
   position: absolute;
   inset: 2px auto auto 3px;
   border-radius: 50%;
-  background: var(--muted);
+  background: #fff;
 }
-#admin-panel #admin-duty-missed:checked { background: var(--state-red); border-color: var(--state-red); }
-#admin-panel #admin-duty-missed:checked::after { transform: translateX(17px); background: var(--state-red-ink); }
+#admin-panel #admin-duty-missed:checked { color: var(--state-red); }
+#admin-panel #admin-duty-missed:checked::after { transform: translateX(17px); }
 #admin-panel #admin-duty-missed:checked + span { color: var(--state-red-text); }
 #admin-panel #admin-duty-missed:disabled { opacity: .55; cursor: default; }
 
@@ -253,14 +256,4 @@
 #calendar-days .calendar-holiday.calendar-missed-own .calendar-number {
   text-decoration: underline solid currentColor 2px;
   text-underline-offset: 2px;
-}
-[data-theme="light"] #admin-panel #admin-duty-missed:checked + span,
-[data-theme="light"] #admin-duty-preview dd.duty-preview-missed {
-  background: var(--state-red-ink);
-  border-radius: 4px;
-  padding-inline: 4px;
-}
-[data-theme="light"] #admin-duty-preview dl > div:has(.duty-preview-missed) .duty-icon {
-  background: var(--state-red-ink);
-  border-radius: 4px;
 }

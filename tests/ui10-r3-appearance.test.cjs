@@ -16,6 +16,7 @@ test('UI10-r3 presentation across desktop and mobile, with both themes', async t
 
   async function check(width, theme) {
     const releasedRooms = [];
+    const sentReminders = [];
     const context = await browser.newContext({ viewport: { width, height: 900 }, serviceWorkers: 'block' });
     try {
       await context.addInitScript(value => localStorage.setItem('cleaning-theme', value), theme);
@@ -32,6 +33,12 @@ test('UI10-r3 presentation across desktop and mobile, with both themes', async t
         if (url.hostname !== 'fixture.supabase.co') return route.abort();
         const endpoint = url.pathname.split('/').at(-1);
         if (endpoint === 'g19_web_admin_release') releasedRooms.push(route.request().postDataJSON());
+        if (endpoint === 'g19_web_admin_send_duty') {
+          const args = route.request().postDataJSON();
+          sentReminders.push(args);
+          return route.fulfill({json:{status:'sent',requestId:args.p_request_id,sent:1,total:1},
+            headers:{'Access-Control-Allow-Origin':'*'}});
+        }
         const responses = {
           token: { access_token: 'fixture-admin', expires_in: 3600 },
           g19_web_admin_rooms: [{room: 2, generation: 3, occupied: true, devices: [{id: 'fixture-device', kind: 'computer'}]}],
@@ -347,6 +354,53 @@ test('UI10-r3 presentation across desktop and mobile, with both themes', async t
         text: baseline ? (dark ? 'rgb(255, 157, 167)' : 'rgb(185, 35, 48)') : redText,
         icon: baseline ? (dark ? 'rgb(255, 157, 167)' : 'rgb(185, 35, 48)') : red,
       });
+      if (!baseline) {
+        await page.locator('#admin-duty-send').click();
+        const dialog = page.getByRole('dialog', {name:'Wyślij przypomnienie?'});
+        const send = dialog.getByRole('button', {name:'Wyślij', exact:true});
+        const cancel = dialog.getByRole('button', {name:'Anuluj'});
+        const palette = locator => locator.evaluate(el => {
+          const s = getComputedStyle(el);
+          return [s.backgroundColor, s.borderTopColor, s.boxShadow];
+        });
+        const settle = locator => locator.evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));
+        await page.mouse.move(0, 0);
+        const normal = await palette(send);
+        assert.deepEqual(normal, await palette(cancel));
+        assert.equal(normal[2], 'none');
+        assert.ok(await cancel.evaluate(el => document.activeElement === el));
+        if (screenshots) await dialog.screenshot({path: join(screenshots, `send-normal-${theme}-${width}.png`)});
+        await send.hover();
+        await settle(send);
+        const hovered = await palette(send);
+        assert.notEqual(hovered[0], normal[0]);
+        if (screenshots) await dialog.screenshot({path: join(screenshots, `send-hover-${theme}-${width}.png`)});
+        await page.mouse.down();
+        await settle(send);
+        assert.notEqual((await palette(send))[0], hovered[0]);
+        await page.mouse.move(0, 0);
+        await page.mouse.up();
+        await settle(send);
+        assert.deepEqual(await palette(send), normal);
+        assert.equal(sentReminders.length, 0);
+        await send.evaluate(el => { el.disabled = true; });
+        await send.hover({force:true});
+        await settle(send);
+        assert.notEqual((await palette(send))[0], hovered[0]);
+        await send.evaluate(el => { el.disabled = false; });
+        await page.mouse.move(0, 0);
+        await cancel.focus();
+        await page.keyboard.press('Tab');
+        await settle(send);
+        assert.ok(await send.evaluate(el => el.matches(':focus-visible')));
+        assert.equal(await send.evaluate(el => getComputedStyle(el).outlineStyle), 'solid');
+        assert.equal((await palette(send))[0], normal[0]);
+        await page.keyboard.press('Enter');
+        await dialog.waitFor({state:'hidden'});
+        await page.getByText('Usługa push przyjęła wszystkie powiadomienia.').first().waitFor();
+        assert.equal(sentReminders.length, 1);
+        assert.match(sentReminders[0].p_request_id, /^[0-9a-f-]{36}$/);
+      }
       const button = page.locator('#admin-refresh');
       const neighbors = () => Promise.all(['#admin-title', '#admin-refresh', '#admin-logout', '#admin-sections']
         .map(selector => page.locator(selector).evaluate(el => {

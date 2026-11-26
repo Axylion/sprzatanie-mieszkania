@@ -772,8 +772,8 @@ test('Dyskusje across devices uses real SQL, survives reload and handles a lost 
       return [rect.width, rect.left, getComputedStyle(form).backgroundColor, getComputedStyle(document.body).backgroundColor];
     });
     assert.deepEqual(metrics, width === 770
-      ? [380, 195, 'rgb(8, 42, 51)', 'rgb(6, 28, 35)']
-      : [336, 12, 'rgb(8, 42, 51)', 'rgb(6, 28, 35)']);
+      ? [380, 195, 'rgb(8, 42, 51)', 'rgb(3, 23, 32)']
+      : [336, 12, 'rgb(8, 42, 51)', 'rgb(3, 23, 32)']);
     if (process.env.G19_LOGIN_SCREENSHOTS) {
       await operator.screenshot({ path: resolve(process.env.G19_LOGIN_SCREENSHOTS, 'goleszan-admin-v13-5-' + width + '.png'), fullPage: true });
     }

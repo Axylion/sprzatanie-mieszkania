@@ -143,11 +143,13 @@
     }
     controls();
   }
-  function confirmAction(title, body, action) {
+  function confirmAction(title, body, action, { primary = false } = {}) {
     if (dialog.open) return Promise.resolve(false);
     byId("confirm-title").textContent = title;
     byId("confirm-text").textContent = body;
-    dialog.querySelector('[value="confirm"]').textContent = action;
+    const button = dialog.querySelector('[value="confirm"]');
+    button.textContent = action;
+    button.classList.toggle("announcement-primary", primary);
     dialog.returnValue = "";
     dialog.showModal();
     return new Promise(resolve => {
@@ -156,7 +158,7 @@
   }
   async function canLeave() {
     if (busy) return false;
-    return !dirty() || confirmAction("Odrzucić zmianę?", "Status dyżuru nie został zapisany.", "Odrzuć zmianę");
+    return !dirty() || confirmAction("Odrzucić zmianę?", "Status dyżuru nie został zapisany.", "Odrzuć zmianę", { primary: true });
   }
   function error(err, message) {
     if ([401, 403].includes(err.status)) unauthorized();

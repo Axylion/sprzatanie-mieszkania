@@ -775,7 +775,6 @@ body:has(#admin-view:not([hidden]) #admin-login:not([hidden])) :is(footer, #admi
   [data-theme="dark"] #notification-list a { color: #cde2e5; }
   [data-theme="dark"] #notification-list a[data-unread] strong { color: #ffffff; }
   [data-theme="dark"] #notification-list time { color: #8fb7bf; }
-  [data-theme="dark"] #discussion-view { max-width: 736px; }
   [data-theme="dark"] .discussion-panel { padding: 12px; background: #082025; border-color: #335e65; border-radius: 16px; }
   [data-theme="dark"] #discussion-title { font-size: 28px; margin: 0; }
   [data-theme="dark"] .discussion-history { height: auto; min-height: 180px; max-height: min(55dvh, 520px); margin: 0; padding: 0; border-top: 1px solid #335e65; }
@@ -974,7 +973,7 @@ body:has(#admin-view:not([hidden]) #admin-login:not([hidden])) :is(footer, #admi
     .calendar-month button, .guide-pagination button, .guide-viewer button,
     #discussion-view button:not(#discussion-send, #private-send, .message-quote, .push-switch, [data-reaction], [aria-pressed="true"]),
     #admin-panel button:not(.announcement-primary, .admin-overview, .admin-room-actions button, [aria-pressed="true"]),
-    #admin-confirm button[type="submit"], .admin-announcement-dialog button:is([data-cancel], [value="cancel"])) {
+    #admin-confirm button[type="submit"], #admin-duty-confirm button:not(.announcement-primary), .admin-announcement-dialog button:is([data-cancel], [value="cancel"])) {
   background: var(--surface-alt);
   border: 1px solid var(--control-edge);
   color: var(--text);

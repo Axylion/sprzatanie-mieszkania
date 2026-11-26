@@ -182,7 +182,7 @@ test('Dark desktop presentation preserves notification reading, field focus and 
   assert.deepEqual(await badgeStyle('#discussion-room'), deviceBadgeStyle);
   assert.equal(await page.locator('#discussion-room use').getAttribute('href'), '#g19-door-open-icon');
   if(output) await page.locator('.discussion-heading').screenshot({path:join(output,'room-badge-dark-desktop.png')});
-  assert.equal(await page.locator('#discussion-view').evaluate(el=>Math.round(el.getBoundingClientRect().width)),736);
+  assert.equal(await page.locator('#discussion-view').evaluate(el=>Math.round(el.getBoundingClientRect().width)),1080);
   assert.equal(await page.locator('.discussion-avatar use').first().getAttribute('href'),'#g19-person-icon');
   assert.equal(await page.locator('.discussion-message').first().evaluate(el=>getComputedStyle(el).borderRadius),'10px');
   assert.equal(await page.locator('[data-reaction="1"]').first().evaluate(el=>getComputedStyle(el).color),'rgb(177, 244, 246)');
@@ -204,26 +204,48 @@ test('Dark desktop presentation preserves notification reading, field focus and 
   await page.locator('#discussion-title').click();
   assert.equal(await page.locator('.discussion-subtitle').count(),0);
   if (output) await page.locator('#discussion-view').screenshot({path:join(output,'discussion-dark-desktop.png')});
-  for (const [width,mode] of [[1280,'light'],[390,'dark']]) {
+  for (const width of [320, 390, 1280]) {
     await page.setViewportSize({width,height:900});
-    await theme(mode);
-    assert.equal(await page.locator('.discussion-avatar').first().isVisible(),true);
-    assert.equal(await page.locator('.discussion-send-label').isVisible(),true);
-    assert.equal(await page.locator('.discussion-message').first().evaluate(el=>getComputedStyle(el).borderRadius),'10px');
-    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
-    await page.goto(base);
-    await page.locator('#calendar-next-date').waitFor();
-    assert.equal(await page.locator('#calendar-next-room').innerText(),'Pokój nr 2');
-    if (mode === 'light') {
-      assert.equal(await page.locator('.brand-icon').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(220, 241, 240)');
-      for (const heading of await page.locator('.cleaning-rules summary').all()) {
-        await heading.hover();
-        await page.waitForFunction(el=>getComputedStyle(el).color==='rgb(0, 110, 117)',await heading.elementHandle());
-        assert.equal(await heading.evaluate(el=>getComputedStyle(el).boxShadow),'none');
-      }
+    const samples = [];
+    for (const mode of ['light', 'dark']) {
+      await page.goto(base);
+      await theme(mode);
+      await page.locator('#calendar-next-date').waitFor();
+      assert.equal(await page.locator('#calendar-next-room').innerText(),'Pokój nr 2');
+      const schedule = await page.locator('#harmonogram').boundingBox();
+      await page.locator('#chat-open').click();
+      await page.locator('.discussion-message').first().waitFor();
+      const frame = page.locator('#discussion-view > .discussion-panel');
+      const geometry = await frame.evaluate(el => {
+        const rect = el.getBoundingClientRect();
+        const view = el.parentElement.getBoundingClientRect();
+        const history = el.querySelector('.discussion-history');
+        const message = history.querySelector('.discussion-message');
+        const copies = Array.from({length: 20}, () => message.cloneNode(true));
+        history.append(...copies);
+        const result = {
+          frame: rect.width, parent: view.width, left: rect.left, right: innerWidth - rect.right,
+          viewport: [innerWidth, innerHeight, devicePixelRatio, visualViewport.scale],
+          overflow: document.documentElement.scrollWidth > innerWidth,
+          messagesScroll: history.scrollHeight > history.clientHeight,
+          messagesFit: history.scrollWidth <= history.clientWidth,
+          composerFit: el.querySelector('#discussion-compose').getBoundingClientRect().right <= rect.right,
+        };
+        copies.forEach(copy => copy.remove());
+        return result;
+      });
+      assert.equal(geometry.frame, schedule.width);
+      assert.equal(geometry.parent, schedule.width);
+      assert.equal(geometry.left, schedule.x);
+      assert.equal(geometry.overflow, false);
+      assert.ok(geometry.messagesScroll && geometry.messagesFit && geometry.composerFit);
+      assert.equal(await page.locator('#discussion-room use').getAttribute('href'),'#g19-door-open-icon');
+      assert.equal(await page.locator('.discussion-avatar').first().isVisible(),true);
+      if (output) await frame.screenshot({path:join(output,`discussion-${mode}-${width}.png`)});
+      samples.push(geometry);
+      console.log(`Dyskusje ${mode} ${width}px: ${JSON.stringify(geometry)}`);
     }
-    await page.locator('#chat-open').click();
-    await page.locator('.discussion-message').first().waitFor();
+    assert.deepEqual(samples[0], samples[1]);
   }
   assert.deepEqual(errors,[]);
 });

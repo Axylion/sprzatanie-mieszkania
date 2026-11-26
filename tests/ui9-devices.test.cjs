@@ -201,6 +201,18 @@ for (const [first, second] of [['phone','computer'],['computer','phone'],['phone
       assert.equal(await known.page.getByRole('button',{name:'Podłącz',exact:true}).count(),0);
       await known.page.getByText('Osiągnięto limit dwóch urządzeń.').waitFor();
       if (first === 'computer' && second === 'phone') await capture(known.page.locator('#ustawienia'),'devices-two-desktop');
+      await known.page.getByRole('button', {name:'Odłącz: to urządzenie', exact:true}).click();
+      const confirmation = known.page.locator('#device-confirm');
+      const question = confirmation.locator('#device-confirm-text');
+      const note = confirmation.locator('#device-confirm-note');
+      assert.equal(await question.innerText(), 'Odłączyć to urządzenie?');
+      assert.equal(await note.innerText(), 'Ponowne podłączenie wymaga potwierdzenia na drugim urządzeniu.');
+      const fontSize = locator => locator.evaluate(el => parseFloat(getComputedStyle(el).fontSize));
+      assert.ok(await fontSize(note) < await fontSize(question));
+      const revoke = confirmation.getByRole('button', {name:'Odłącz urządzenie', exact:true});
+      assert.equal(await revoke.evaluate(el => getComputedStyle(el).borderTopColor), 'rgb(253, 106, 158)');
+      await confirmation.getByRole('button', {name:'Anuluj'}).click();
+      await confirmation.waitFor({state:'hidden'});
       assert.equal(attempts,2);
       const third = await fixture(browser, desktop, rpc);
       await third.page.goto(origin + '/#ustawienia');

@@ -77,15 +77,51 @@ test('UI10-r3 presentation across desktop and mobile, with both themes', async t
         mark: await page.locator('#calendar-days .calendar-missed-other').first()
           .evaluate(el => getComputedStyle(el, '::before').backgroundColor),
       };
-      const red = 'rgb(255, 164, 174)';
+      const red = 'rgb(253, 106, 158)';
+      const darkInk = 'rgb(3, 23, 32)';
       const dark = theme === 'dark';
+      if (!baseline) {
+        const announcementTitleSize = await css('#announcements-title', 'fontSize');
+        await page.keyboard.press('Escape');
+        await page.locator('#shortcut-open').click();
+        await page.getByRole('dialog', { name: 'Dodaj Goleszan 19' }).waitFor();
+        assert.equal(await css('#shortcut-title', 'fontSize'), announcementTitleSize);
+        assert.ok(await page.locator('#shortcut-help').evaluate(el => el.scrollWidth <= el.clientWidth));
+        await page.locator('#shortcut-close').click();
+        const titleWeight = await page.locator('#notification-list').evaluate(list => {
+          const title = document.createElement('strong');
+          title.textContent = 'Przypomnienie o niewykonanym dyżurze';
+          const item = document.createElement('li');
+          item.append(title);
+          list.append(item);
+          const weight = getComputedStyle(title).fontWeight;
+          item.remove();
+          return weight;
+        });
+        assert.equal(titleWeight, '700');
+        const tracks = await page.locator('[data-push-category="duties"]').evaluate(el => {
+          const saved = el.getAttribute('aria-checked');
+          const styles = ['true', 'false'].map(state => {
+            el.setAttribute('aria-checked', state);
+            const track = getComputedStyle(el, '::before');
+            return { fill: track.backgroundColor, border: track.borderTopColor, shadow: track.boxShadow };
+          });
+          el.setAttribute('aria-checked', saved);
+          return styles;
+        });
+        assert.notEqual(tracks[0].fill, red);
+        assert.equal(tracks[0].fill, tracks[0].border);
+        assert.equal(tracks[1].fill, red);
+        for (const track of tracks) assert.match(track.shadow, /inset/);
+        await page.locator('#announcements-open').click();
+      }
       assert.deepEqual(notification, {
-        track: dark && !baseline ? red : 'rgb(212, 68, 84)',
-        label: dark ? red : 'rgb(161, 42, 54)',
+        track: baseline ? 'rgb(212, 68, 84)' : red,
+        label: baseline ? (dark ? 'rgb(255, 164, 174)' : 'rgb(161, 42, 54)') : red,
       });
       assert.deepEqual(calendar, {
-        fill: dark ? (baseline ? 'rgb(134, 59, 91)' : red) : 'rgb(141, 54, 88)',
-        mark: dark ? (baseline ? 'rgb(246, 142, 175)' : red) : 'rgb(188, 66, 105)',
+        fill: baseline ? (dark ? 'rgb(134, 59, 91)' : 'rgb(141, 54, 88)') : red,
+        mark: baseline ? (dark ? 'rgb(246, 142, 175)' : 'rgb(188, 66, 105)') : red,
       });
       await shot('notifications');
       await page.keyboard.press('Escape');
@@ -114,14 +150,15 @@ test('UI10-r3 presentation across desktop and mobile, with both themes', async t
         const missedStyle = await appearance(missedDuty);
         const combinedStyle = await appearance(combined);
         assert.equal(holidayStyle.number, dark ? 'rgb(255, 223, 121)' : 'rgb(121, 81, 0)');
-        assert.equal(missedStyle.fill, dark ? red : 'rgb(141, 54, 88)');
+        assert.equal(missedStyle.fill, red);
+        assert.equal(await css('.legend-missed', 'backgroundColor'), red);
         assert.equal(combinedStyle.fill, missedStyle.fill);
         assert.notEqual(holidayStyle.fill, missedStyle.fill);
         assert.equal(missedStyle.mark, 'none');
         assert.equal(holidayStyle.mark, 'none');
-        assert.equal(combinedStyle.mark, dark ? 'underline' : 'none');
-        assert.equal(missedStyle.number, dark ? 'rgb(3, 23, 32)' : 'rgb(255, 255, 255)');
-        assert.equal(combinedStyle.number, dark ? missedStyle.number : 'rgb(255, 223, 121)');
+        assert.equal(combinedStyle.mark, 'underline');
+        assert.equal(missedStyle.number, darkInk);
+        assert.equal(combinedStyle.number, darkInk);
         assert.match(await holiday.getAttribute('aria-label'), /Narodowe Święto Niepodległości/);
         assert.match(await missedDuty.getAttribute('aria-label'), /Dyżur niewykonany/);
         const combinedLabel = await combined.getAttribute('aria-label');
@@ -156,9 +193,9 @@ test('UI10-r3 presentation across desktop and mobile, with both themes', async t
         icon: getComputedStyle(document.querySelector('#admin-duty-preview-status').parentElement.querySelector('svg')).color,
       }));
       assert.deepEqual(duty, {
-        checkbox: dark && !baseline ? red : 'rgb(194, 36, 49)',
-        text: dark ? (baseline ? 'rgb(255, 157, 167)' : red) : 'rgb(185, 35, 48)',
-        icon: dark ? (baseline ? 'rgb(255, 157, 167)' : red) : 'rgb(185, 35, 48)',
+        checkbox: baseline ? 'rgb(194, 36, 49)' : red,
+        text: baseline ? (dark ? 'rgb(255, 157, 167)' : 'rgb(185, 35, 48)') : red,
+        icon: baseline ? (dark ? 'rgb(255, 157, 167)' : 'rgb(185, 35, 48)') : red,
       });
       const button = page.locator('#admin-refresh');
       const neighbors = () => Promise.all(['#admin-title', '#admin-refresh', '#admin-logout', '#admin-sections']

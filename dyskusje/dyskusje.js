@@ -65,6 +65,8 @@
   const deviceList = document.getElementById("device-list");
   const deviceStatus = document.getElementById("device-settings-status");
   const deviceConfirm = document.getElementById("device-confirm");
+  const deviceConfirmText = document.getElementById("device-confirm-text");
+  const deviceConfirmNote = document.getElementById("device-confirm-note");
   const deviceRevoke = document.getElementById("device-revoke");
   const approval = document.getElementById("discussion-approve-form");
   const approvalCode = document.getElementById("discussion-approve-code");
@@ -1012,11 +1014,13 @@
           "urządzenie połączone " + dateFormat.format(new Date(device.createdAt))));
         button.addEventListener("click", () => {
           deviceToRevoke = device;
-          document.getElementById("device-confirm-text").textContent = device.current
+          const [question, note] = device.current
             ? devices.length === 1
-              ? "Odłączyć ostatnie urządzenie? Pokój stanie się wolny i będzie można go ponownie wybrać."
-              : "Odłączyć to urządzenie? Ponowne podłączenie wymaga potwierdzenia na drugim urządzeniu."
-            : "Odłączyć wybrane urządzenie? Straci dostęp do dyskusji i powiadomień.";
+              ? ["Odłączyć ostatnie urządzenie?", "Pokój stanie się wolny i będzie można go ponownie wybrać."]
+              : ["Odłączyć to urządzenie?", "Ponowne podłączenie wymaga potwierdzenia na drugim urządzeniu."]
+            : ["Odłączyć wybrane urządzenie?", "Straci dostęp do dyskusji i powiadomień."];
+          deviceConfirmText.textContent = question;
+          deviceConfirmNote.textContent = note;
           deviceConfirm.hidden = false;
           deviceRevoke.focus();
         });

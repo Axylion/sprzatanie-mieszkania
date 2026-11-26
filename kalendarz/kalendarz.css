@@ -18,7 +18,7 @@
 :root {
   --calendar-duty: var(--accent-bg);
   --calendar-own: var(--accent-fill);
-  --calendar-holiday: #795100;
+  --calendar-holiday: var(--site-yellow-light);
   --calendar-holiday-on-color: #ffdf79;
   --calendar-missed: var(--state-red);
 }
@@ -65,6 +65,12 @@
 [data-theme="dark"] #calendar-days .calendar-adjacent .calendar-number { color: #a5b4bb; }
 #calendar-days .calendar-adjacent.calendar-own .calendar-number { color: #e0e8e9; }
 #calendar-days .calendar-holiday .calendar-number { color: var(--calendar-holiday); font-weight: 750; }
+[data-theme="light"] #calendar-days .calendar-holiday:not(.calendar-missed-own) .calendar-number {
+  color: var(--calendar-holiday);
+  background: var(--state-red-ink);
+  border-radius: 4px;
+  padding-inline: 3px;
+}
 #calendar-days .calendar-holiday.calendar-own .calendar-number {
   color: var(--calendar-holiday-on-color);
 }

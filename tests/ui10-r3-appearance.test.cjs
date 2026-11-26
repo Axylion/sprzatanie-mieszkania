@@ -32,6 +32,7 @@ test('UI10-r3 presentation across desktop and mobile, with both themes', async t
         const endpoint = url.pathname.split('/').at(-1);
         const responses = {
           token: { access_token: 'fixture-admin', expires_in: 3600 },
+          g19_web_admin_rooms: [{room: 2, occupied: true, devices: [{id: 'fixture-device', kind: 'computer'}]}],
           g19_rooms: [1, 2, 3, 4].map(room => ({ room, occupied: false })),
         };
         return route.fulfill({ json: responses[endpoint] ?? [], headers: { 'Access-Control-Allow-Origin': '*' } });
@@ -39,7 +40,7 @@ test('UI10-r3 presentation across desktop and mobile, with both themes', async t
       const page = await context.newPage();
       page.setDefaultTimeout(7000);
       const shot = async name => {
-        if (screenshots && width !== 320) {
+        if (screenshots) {
           await page.screenshot({ path: join(screenshots, `${baseline ? 'before' : 'after'}-${name}-${theme}-${width}.png`), fullPage: true });
         }
       };
@@ -77,8 +78,8 @@ test('UI10-r3 presentation across desktop and mobile, with both themes', async t
         mark: await page.locator('#calendar-days .calendar-missed-other').first()
           .evaluate(el => getComputedStyle(el, '::before').backgroundColor),
       };
-      const red = 'rgb(253, 106, 158)';
-      const darkInk = 'rgb(3, 23, 32)';
+      const red = 'rgb(212, 68, 85)';
+      const darkInk = 'rgb(2, 7, 10)';
       const dark = theme === 'dark';
       if (!baseline) {
         const announcementTitleSize = await css('#announcements-title', 'fontSize');
@@ -99,20 +100,58 @@ test('UI10-r3 presentation across desktop and mobile, with both themes', async t
           return weight;
         });
         assert.equal(titleWeight, '700');
-        const tracks = await page.locator('[data-push-category="duties"]').evaluate(el => {
+        const switchStyles = await page.locator('.push-switch').evaluateAll(switches => switches.map(el => {
           const saved = el.getAttribute('aria-checked');
           const styles = ['true', 'false'].map(state => {
             el.setAttribute('aria-checked', state);
             const track = getComputedStyle(el, '::before');
-            return { fill: track.backgroundColor, border: track.borderTopColor, shadow: track.boxShadow };
+            const knob = getComputedStyle(el, '::after');
+            const label = getComputedStyle(el.querySelector('.push-state') || document.getElementById(el.getAttribute('aria-describedby')));
+            return { fill: track.backgroundColor, border: track.borderTopColor, width: track.width,
+              knob: knob.backgroundColor, knobWidth: knob.width, labelBackground: label.backgroundColor };
           });
           el.setAttribute('aria-checked', saved);
           return styles;
-        });
+        }));
+        const tracks = switchStyles[0];
+        assert.equal(switchStyles.length, 3);
+        for (const item of switchStyles) assert.deepEqual(item, tracks);
         assert.notEqual(tracks[0].fill, red);
         assert.equal(tracks[0].fill, tracks[0].border);
         assert.equal(tracks[1].fill, red);
-        for (const track of tracks) assert.match(track.shadow, /inset/);
+        for (const track of tracks) {
+          assert.equal(track.fill, track.border);
+          assert.equal(track.knob, 'rgb(255, 255, 255)');
+          assert.equal(track.labelBackground, 'rgba(0, 0, 0, 0)');
+        }
+        const dialogs = ['#notification-panel', '#announcements-panel', '#shortcut-help', '#admin-confirm'];
+        for (const [index, selector] of dialogs.entries()) {
+          const dialog = page.locator(selector);
+          const sizes = await dialog.evaluate((el, theme) => {
+            const root = document.documentElement;
+            const initial = root.dataset.theme;
+            el.showModal();
+            const dimensions = () => {
+              const box = el.getBoundingClientRect();
+              const geometry = [box.x, box.y, box.width, box.height];
+              for (const part of el.querySelectorAll('h2, .modal-close, .empty-state-icon')) {
+                const box = part.getBoundingClientRect();
+                const style = getComputedStyle(part);
+                geometry.push(box.x, box.y, box.width, box.height, style.fontSize);
+              }
+              return geometry;
+            };
+            const first = dimensions();
+            root.dataset.theme = theme === 'dark' ? 'light' : 'dark';
+            const second = dimensions();
+            root.dataset.theme = initial;
+            return [first, second, el.scrollWidth <= el.clientWidth];
+          }, theme);
+          assert.deepEqual(sizes[0], sizes[1], selector);
+          assert.equal(sizes[2], true, selector);
+          if (screenshots) await dialog.screenshot({path: join(screenshots, `dialog-${index}-${theme}-${width}.png`)});
+          await dialog.evaluate(el => el.close());
+        }
         await page.locator('#announcements-open').click();
       }
       assert.deepEqual(notification, {
@@ -149,7 +188,7 @@ test('UI10-r3 presentation across desktop and mobile, with both themes', async t
         const holidayStyle = await appearance(holiday);
         const missedStyle = await appearance(missedDuty);
         const combinedStyle = await appearance(combined);
-        assert.equal(holidayStyle.number, dark ? 'rgb(255, 223, 121)' : 'rgb(121, 81, 0)');
+        assert.equal(holidayStyle.number, dark ? 'rgb(255, 223, 121)' : 'rgb(237, 196, 73)');
         assert.equal(missedStyle.fill, red);
         assert.equal(await css('.legend-missed', 'backgroundColor'), red);
         assert.equal(combinedStyle.fill, missedStyle.fill);
@@ -183,6 +222,31 @@ test('UI10-r3 presentation across desktop and mobile, with both themes', async t
       await page.goto('http://localhost/#administracja');
       await page.getByLabel('Hasło').fill('fixture-password');
       await page.getByRole('button', { name: 'Zaloguj się' }).click();
+      if (!baseline) {
+        await page.getByRole('button', {name: /Pokój nr 2/}).click();
+        const release = page.getByRole('button', {name:'Zwolnij pokój', exact:true});
+        assert.equal(await release.evaluate(el => getComputedStyle(el).borderTopColor), red);
+        assert.equal(await release.locator('svg').evaluate(el => getComputedStyle(el).stroke), red);
+        await page.getByRole('button', {name:'Odłącz urządzenie: Komputer 1'}).click();
+        const dialog = page.locator('#admin-confirm');
+        const cancel = dialog.getByRole('button', {name:'Anuluj'});
+        const revoke = dialog.getByRole('button', {name:'Odłącz urządzenie'});
+        const style = locator => locator.evaluate(el => {
+          const css = getComputedStyle(el);
+          return [css.borderTopColor, css.borderTopWidth, css.backgroundColor, css.color];
+        });
+        const normal = await style(revoke);
+        assert.notEqual(normal[0], red);
+        assert.equal(normal[1], (await style(cancel))[1]);
+        await revoke.hover();
+        await revoke.evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished)));
+        assert.deepEqual(await style(revoke), [red, ...normal.slice(1)]);
+        if (screenshots) await dialog.screenshot({path: join(screenshots, `admin-detach-${theme}-${width}.png`)});
+        await cancel.hover();
+        await cancel.evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished)));
+        assert.notEqual((await style(cancel))[0], red);
+        await cancel.click();
+      }
       await page.locator('#admin-sections [data-section=duties]').click();
       const missed = page.locator('#admin-duty-missed');
       await missed.check();

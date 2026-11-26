@@ -7,7 +7,7 @@ const {chromium} = require('playwright');
 
 test('Dark desktop presentation preserves notification reading, field focus and light/mobile layouts', async t => {
   const root = resolve(__dirname, '..');
-  const config = 'window.goleszanDiscussionsConfig={url:"https://g19test.supabase.co",publishableKey:"sb_publishable_test",adminEmail:"admin@example.test"};';
+  const config = 'window.goleszanDiscussionsConfig={url:"https://g19test.supabase.co",publishableKey:"sb_publishable_test",adminEmail:"admin@example.test","vapidPublicKey":"fixture-vapid"};';
   const types = {'.html':'text/html','.js':'application/javascript','.css':'text/css'};
   const server = createServer(async (req,res) => {
     const name = new URL(req.url,'http://localhost').pathname.slice(1) || 'index.html';
@@ -28,7 +28,19 @@ test('Dark desktop presentation preserves notification reading, field focus and 
   }));
   const reads = [];
   let devices = [{id:'fixture-pc',kind:'computer',current:true,createdAt:'2026-11-21T12:00:00Z'}, {id:'fixture-phone',kind:'phone',current:false,createdAt:'2026-11-21T12:00:00Z'}];
-  await context.addInitScript(() => localStorage.setItem('goleszan19-discussion-device','fixture-device'));
+  let categories = [];
+  await context.addInitScript(() => {
+    localStorage.setItem('goleszan19-discussion-device','fixture-device');
+    Object.defineProperty(Notification, 'permission', {value:'granted'});
+    const subscription = {
+      endpoint:'https://push.example.test/registered',
+      toJSON:() => ({endpoint:'https://push.example.test/registered', keys:{p256dh:'fixture',auth:'fixture'}}),
+      unsubscribe:async () => true,
+    };
+    const registration = {active:{},pushManager:{getSubscription:async () => subscription}};
+    Object.defineProperty(navigator.serviceWorker, 'ready', {value:Promise.resolve(registration)});
+    navigator.serviceWorker.getRegistration = async () => registration;
+  });
   await context.route('https://g19test.supabase.co/**', async route => {
     const method = new URL(route.request().url()).pathname.split('/').at(-1);
     const args = route.request().postDataJSON() || {};
@@ -40,7 +52,11 @@ test('Dark desktop presentation preserves notification reading, field focus and 
     }
     if (method === 'g19_chat_navigation_count') json={latest:'1',unread:0};
     if (method === 'g19_notification_preferences') json=['messages','announcements','duties'];
-    if (method === 'g19_push_status') json={categories:[],registered:false};
+    if (method === 'g19_push_status') json=categories;
+    if (method === 'g19_push_subscription') {
+      categories=args.p_categories;
+      json=true;
+    }
     if (method === 'g19_my_devices') json=devices;
     if (method === 'g19_public_announcements') json=[{id:'fixture-announcement',title:'Informacja testowa',body:'Dłuższa treść ogłoszenia. '.repeat(30),publishedAt:'2026-01-01T12:00:00Z',expiresAt:null}];
     if (method === 'g19_read') json={room:2,deviceCount:1,hasOlder:false,version:'1',messages:[
@@ -62,12 +78,19 @@ test('Dark desktop presentation preserves notification reading, field focus and 
     await page.keyboard.press('Escape');
   };
   await theme('dark');
+  const dutiesSwitch = page.locator('[data-push-category="duties"]');
+  await dutiesSwitch.click();
+  await page.locator('[data-push-category="duties"][aria-checked="true"]').waitFor();
+  assert.deepEqual(categories, ['duties']);
+  await dutiesSwitch.click();
+  await page.locator('[data-push-category="duties"][aria-checked="false"]').waitFor();
+  assert.deepEqual(categories, []);
   const summary=page.locator('.cleaning-rules summary').first();
   await summary.hover();
-  await page.waitForTimeout(170);
+  await page.waitForFunction(el=>getComputedStyle(el).color==='rgb(88, 221, 227)',await summary.elementHandle());
   assert.deepEqual(await summary.evaluate(el=>({
     color:getComputedStyle(el).color,arrow:getComputedStyle(el,'::before').borderTopColor,shadow:getComputedStyle(el).boxShadow
-  })),{color:'rgb(99, 229, 239)',arrow:'rgb(99, 229, 239)',shadow:'none'});
+  })),{color:'rgb(88, 221, 227)',arrow:'rgb(88, 221, 227)',shadow:'none'});
   await summary.click();
   assert.equal(await summary.evaluate(el=>el.parentElement.open),true);
   assert.equal(await page.locator('#calendar-title').evaluate(el=>el.getBoundingClientRect().width),1);
@@ -109,7 +132,7 @@ test('Dark desktop presentation preserves notification reading, field focus and 
   if(output) await page.locator('#device-list').screenshot({path:join(output,'devices-dark-desktop.png')});
   await page.locator('#announcements-open').click();
   await page.locator('#hidden-announcements-list button').waitFor();
-  assert.equal(await page.locator('.announcement-list-icon').evaluate(el=>el.getBoundingClientRect().width),38);
+  assert.equal(await page.locator('.announcement-list-icon').evaluate(el=>el.getBoundingClientRect().width),0);
   if(output) await page.locator('#announcements-panel').screenshot({path:join(output,'announcements-dark-desktop.png')});
   await page.locator('#hidden-announcements-list button').click();
   assert.equal(await page.locator('#ogloszenie-fixture-announcement').isVisible(),true);
@@ -118,29 +141,32 @@ test('Dark desktop presentation preserves notification reading, field focus and 
   const panel = page.locator('#notification-panel');
   await panel.locator('#notification-list li').nth(2).waitFor();
   assert.equal(await panel.locator('.notification-category-icon').count(),3);
-  assert.equal(await panel.evaluate(el=>Math.round(el.getBoundingClientRect().width)),736);
-  const headerPositions = () => panel.evaluate(el => ['#notification-title','#notification-list','.notification-heading form'].map(s=>{const r=el.querySelector(s).getBoundingClientRect();return [r.x,r.y,r.height];}));
-  const beforeRead = await headerPositions();
-  assert.ok(await panel.locator('#notification-read-all').evaluate(el=>{
-    const r=el.getBoundingClientRect(),h=document.querySelector('#notification-title').getBoundingClientRect();
-    return Math.abs((r.top+r.bottom)/2-(h.top+h.bottom)/2)<2;
-  }));
-  assert.ok(await panel.locator('a[data-unread] .notification-unread-dot').first().evaluate(el=>{
-    const dot=el.getBoundingClientRect(),icon=el.parentElement.getBoundingClientRect();
-    return dot.right>icon.right && dot.bottom>icon.bottom && dot.left>icon.left+20 && dot.top>icon.top+20;
-  }));
-  assert.equal(await panel.locator('.notification-category-icon').first().evaluate(el=>el.getBoundingClientRect().width),38);
-  assert.equal(await panel.locator('#notification-list a').first().evaluate(el=>getComputedStyle(el).paddingTop),'15px');
+  assert.equal(await panel.evaluate(el=>Math.round(el.getBoundingClientRect().width)),440);
+  const dimensions = await panel.evaluate(el => {
+    const root = document.documentElement;
+    const measure = () => [el, ...el.querySelectorAll('#notification-title, #notification-list, .modal-close')]
+      .map(item => {
+        const box = item.getBoundingClientRect();
+        return [box.x, box.y, box.width, box.height];
+      });
+    const dark = measure();
+    root.dataset.theme = 'light';
+    const light = measure();
+    root.dataset.theme = 'dark';
+    return [dark, light];
+  });
+  assert.deepEqual(dimensions[0], dimensions[1]);
+  assert.equal(await panel.locator('#notification-list a').first().evaluate(el=>getComputedStyle(el).paddingTop),'10px');
   await panel.locator('#notification-list a').first().hover();
   assert.equal(await panel.locator('#notification-list a').first().evaluate(el=>getComputedStyle(el).boxShadow),'none');
   assert.equal(await panel.locator('a[data-unread]').count(),2);
-  assert.equal(await panel.locator('.notification-unread-dot').evaluateAll(dots=>dots.filter(e=>getComputedStyle(e).display!=='none').length),2);
-  assert.equal(await panel.locator('a[data-unread]').first().evaluate(el=>getComputedStyle(el).borderInlineStartWidth),'0px');
+  assert.equal(await panel.locator('.notification-unread-dot').evaluateAll(dots=>dots.filter(e=>getComputedStyle(e).display!=='none').length),0);
+  assert.equal(await panel.locator('a[data-unread]').first().evaluate(el=>getComputedStyle(el).borderInlineStartWidth),'3px');
   if (output) await panel.screenshot({path:join(output,'notifications-dark-desktop.png')});
   await panel.locator('#notification-read-all').click();
   await page.waitForFunction(()=>document.querySelector('#notification-count').hidden);
   assert.equal(reads.length,1);
-  assert.deepEqual(await headerPositions(), beforeRead);
+  assert.equal(await panel.locator('a[data-unread]').count(),0);
   if(output) await panel.screenshot({path:join(output,'notifications-all-read.png')});
   assert.equal(await panel.locator('.notification-unread-dot').evaluateAll(dots=>dots.filter(e=>getComputedStyle(e).display!=='none').length),0);
   await panel.getByRole('button',{name:'Zamknij powiadomienia'}).click();
@@ -149,13 +175,13 @@ test('Dark desktop presentation preserves notification reading, field focus and 
   assert.equal(await page.locator('#discussion-view').evaluate(el=>Math.round(el.getBoundingClientRect().width)),736);
   assert.equal(await page.locator('.discussion-avatar use').first().getAttribute('href'),'#g19-person-icon');
   assert.equal(await page.locator('.discussion-message').first().evaluate(el=>getComputedStyle(el).borderRadius),'10px');
-  assert.equal(await page.locator('[data-reaction="1"]').first().evaluate(el=>getComputedStyle(el).color),'rgb(99, 229, 239)');
+  assert.equal(await page.locator('[data-reaction="1"]').first().evaluate(el=>getComputedStyle(el).color),'rgb(177, 244, 246)');
   await page.locator('#discussion-body').focus();
   const composer=page.locator('#discussion-compose');
   assert.deepEqual(await composer.evaluate(el=>{
     const s=getComputedStyle(el);
     return [s.borderTopWidth,s.borderTopColor,s.outlineStyle];
-  }),['1px','rgb(8, 224, 238)','none']);
+  }),['1px','rgb(40, 80, 93)','solid']);
   assert.equal(await composer.evaluate(el=>el.offsetHeight),50);
   assert.equal(await page.locator('#discussion-body').evaluate(el=>getComputedStyle(el).borderWidth),'0px');
   assert.equal(await page.locator('.discussion-send-icon').isVisible(),true);

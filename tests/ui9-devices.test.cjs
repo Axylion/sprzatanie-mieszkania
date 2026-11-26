@@ -202,6 +202,9 @@ for (const [first, second] of [['phone','computer'],['computer','phone'],['phone
       await known.page.getByText('Osiągnięto limit dwóch urządzeń.').waitFor();
       if (first === 'computer' && second === 'phone') await capture(known.page.locator('#ustawienia'),'devices-two-desktop');
       await known.page.getByRole('button', {name:'Odłącz: to urządzenie', exact:true}).click();
+      const room = known.page.locator('#device-room');
+      assert.equal(await room.innerText(), 'Pokój nr 1');
+      assert.equal(await room.evaluate(el => getComputedStyle(el).borderTopWidth), '1px');
       const confirmation = known.page.locator('#device-confirm');
       const question = confirmation.locator('#device-confirm-text');
       const note = confirmation.locator('#device-confirm-note');
@@ -210,7 +213,13 @@ for (const [first, second] of [['phone','computer'],['computer','phone'],['phone
       const fontSize = locator => locator.evaluate(el => parseFloat(getComputedStyle(el).fontSize));
       assert.ok(await fontSize(note) < await fontSize(question));
       const revoke = confirmation.getByRole('button', {name:'Odłącz urządzenie', exact:true});
-      assert.equal(await revoke.evaluate(el => getComputedStyle(el).borderTopColor), 'rgb(253, 106, 158)');
+      const normal = await revoke.evaluate(el => ({border: getComputedStyle(el).borderTopColor,
+        background: getComputedStyle(el).backgroundColor}));
+      assert.notEqual(normal.border, 'rgb(212, 68, 85)');
+      await revoke.hover();
+      await revoke.evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished)));
+      assert.deepEqual(await revoke.evaluate(el => ({border: getComputedStyle(el).borderTopColor,
+        background: getComputedStyle(el).backgroundColor})), {border:'rgb(212, 68, 85)', background:normal.background});
       await confirmation.getByRole('button', {name:'Anuluj'}).click();
       await confirmation.waitFor({state:'hidden'});
       assert.equal(attempts,2);

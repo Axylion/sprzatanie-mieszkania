@@ -60,7 +60,7 @@
   --guide-line: var(--accent);
   --guide-text: var(--text);
   --guide-divider: var(--border);
-  --guide-yellow: #edc449;
+  --guide-yellow: var(--site-yellow-light);
   color-scheme: light;
 }
 :root[data-theme="light"] #poradnik-view .guide-categories a:is([aria-current], :hover),

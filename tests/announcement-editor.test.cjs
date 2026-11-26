@@ -253,6 +253,8 @@ test('Announcement editor formats the current block, previews, publishes, hides 
   assert.equal(await list.locator('article').count(),0);
   await page.getByRole('button',{name:'Wycofane (1)',exact:true}).click();
   assert.equal(await list.locator('article').count(),1);
+  const withdrawn = list.locator('.admin-announcement-badge[data-state="withdrawn"]');
+  assert.equal(await withdrawn.evaluate(el=>getComputedStyle(el).color), 'rgb(212, 68, 85)');
   const adminHeading = page.locator('#admin-title');
   const headingStyle = () => adminHeading.evaluate(el=>{
     const s=getComputedStyle(el);

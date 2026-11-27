@@ -205,33 +205,30 @@
 
 .guide-illustration {
   --tile-size: 52px;
+  --tile-padding: 4px;
+  --tile-content-size: calc(var(--tile-size) - 2 * var(--tile-padding));
+  box-sizing: border-box;
   flex: none;
   width: var(--tile-size);
   height: var(--tile-size);
+  padding: var(--tile-padding);
   border-radius: 7px;
+  outline: 1px solid color-mix(in srgb, var(--accent) 55%, var(--surface));
+  outline-offset: -1px;
+}
+
+.guide-illustration-crop {
+  display: block;
   overflow: hidden;
+  width: 100%;
+  height: 100%;
 }
 
 .guide-illustration img {
   display: block;
   width: auto;
   height: 100%;
-  transform: translateX(calc(-1 * var(--tile) * var(--tile-size)));
-}
-
-.guide-illustration .guide-illustration-light,
-:root[data-theme="light"] .guide-illustration-dark {
-  display: none;
-}
-
-:root[data-theme="light"] .guide-illustration {
-  background: var(--surface);
-  outline: 1px solid color-mix(in srgb, var(--accent) 55%, var(--surface));
-  outline-offset: -1px;
-}
-
-:root[data-theme="light"] .guide-illustration .guide-illustration-light {
-  display: block;
+  transform: translateX(calc(-1 * var(--tile) * var(--tile-content-size)));
 }
 
 .guide-items {

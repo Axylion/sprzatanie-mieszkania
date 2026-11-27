@@ -114,10 +114,9 @@
 
   function illustration(card, index) {
     if (index === undefined) return "";
-    const image = `./poradnik/media/${card.id}-ikony`;
+    const image = `./poradnik/media/${card.id}-ikony-light.webp`;
     return `<span class="guide-illustration" aria-hidden="true" style="--tile: ${index}">
-      <img class="guide-illustration-dark" src="${image}.webp" alt="" decoding="async">
-      <img class="guide-illustration-light" src="${image}-light.webp" alt="" decoding="async">
+      <span class="guide-illustration-crop"><img src="${image}" alt="" decoding="async"></span>
     </span>`;
   }
 

@@ -207,17 +207,60 @@ test('guide routes, accessible gallery, responsive layout and offline links unde
         }, id === 'zlewozmywak' ? 7 : 3);
         const readIllustrations = () => page.locator('.guide-illustration').evaluateAll(tiles =>
           tiles.map(tile => {
-            const active = [...tile.querySelectorAll('img')].filter(img => getComputedStyle(img).display !== 'none');
-            const { width, height } = tile.getBoundingClientRect();
-            return { sources: active.map(img => new URL(img.currentSrc).pathname), width, height };
+            const img = tile.querySelector('img');
+            const crop = img.parentElement;
+            const rect = tile.getBoundingClientRect();
+            const inner = crop.getBoundingClientRect();
+            const sprite = img.getBoundingClientRect();
+            const style = getComputedStyle(tile);
+            const position = Number(style.getPropertyValue('--tile'));
+            const sourceSize = img.naturalHeight;
+            const canvas = document.createElement('canvas');
+            canvas.width = canvas.height = sourceSize;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, position * sourceSize, 0, sourceSize, sourceSize, 0, 0, sourceSize, sourceSize);
+            const rgba = ctx.getImageData(0, 0, sourceSize, sourceSize).data;
+            let transparent = 0;
+            let opaque = 0;
+            for (let i = 3; i < rgba.length; i += 4) {
+              transparent += Number(rgba[i] === 0);
+              opaque += Number(rgba[i] === 255);
+            }
+            return {
+              source: new URL(img.currentSrc).pathname,
+              size: [rect.width, rect.height],
+              padding: [inner.left - rect.left, rect.right - inner.right, inner.top - rect.top, rect.bottom - inner.bottom],
+              aspectRatioPreserved: Math.abs(sprite.width / sprite.height - img.naturalWidth / img.naturalHeight) < .001,
+              aligned: Math.abs(sprite.left + position * inner.width - inner.left) < .01,
+              transparent, opaque,
+              frame: [style.outlineWidth, style.outlineStyle, style.borderRadius],
+              backgrounds: [style, getComputedStyle(crop), getComputedStyle(img)].map(s => s.backgroundColor),
+            };
           })
         );
         assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
         const dark = await readIllustrations();
-        assert.ok(dark.every(tile => tile.sources.length === 1 && tile.sources[0].endsWith(`/${id}-ikony.webp`)));
+        for (const tile of dark) {
+          assert.ok(tile.source.endsWith(`/${id}-ikony-light.webp`));
+          assert.ok(tile.transparent > 0 && tile.opaque > 0, `${id} tile must contain both transparent and visible pixels`);
+          assert.deepEqual(tile.padding, [4, 4, 4, 4]);
+          assert.ok(tile.size.every(size => size === 39 || size === 52));
+          assert.ok(tile.aspectRatioPreserved && tile.aligned);
+          assert.deepEqual(tile.frame, ['1px', 'solid', '7px']);
+          assert.deepEqual(tile.backgrounds, Array(3).fill('rgba(0, 0, 0, 0)'));
+        }
+        const capture = async theme => {
+          if (process.env.SCREENSHOT_DIR) {
+            await page.locator('.guide-instructions').screenshot({
+              path: path.join(process.env.SCREENSHOT_DIR, `${id}-${theme}-${width}.png`)
+            });
+          }
+          assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        };
+        await capture('dark');
         await setTheme(page, 'light');
-        const light = await readIllustrations();
-        assert.deepEqual(light, dark.map(tile => ({ ...tile, sources: tile.sources.map(src => src.replace('.webp', '-light.webp')) })));
+        assert.deepEqual(await readIllustrations(), dark);
+        await capture('light');
         await setTheme(page, 'dark');
         assert.deepEqual(await readIllustrations(), dark);
         assert.equal(await page.locator('.guide-categories [aria-current]').innerText(), section);
@@ -226,9 +269,7 @@ test('guide routes, accessible gallery, responsive layout and offline links unde
         assert.equal(await next.isDisabled(), index === 7);
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
         assert.equal(await page.locator('.guide-panel h2 svg').first().evaluate(svg => getComputedStyle(svg).width), '36px');
-        if (process.env.SCREENSHOT_DIR && (width === 390 || width === 1280)) {
-          await page.screenshot({ path: path.join(process.env.SCREENSHOT_DIR, `${id}-${width}.png`), fullPage: true });
-        }
+
       }
       // Reloading a direct link requires the cached HTML, CSS, scripts, and photos.
       await page.reload();

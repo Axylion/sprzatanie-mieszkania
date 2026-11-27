@@ -1,3 +1,7 @@
+function g19CanReply(message) {
+  return message?.mine === false && message.former !== true;
+}
+
 function g19EmptyState(icon, title, description) {
   const state = document.getElementById("empty-state-template").content.firstElementChild.cloneNode(true);
   state.querySelector("use").setAttribute("href", "#g19-" + icon + "-icon");

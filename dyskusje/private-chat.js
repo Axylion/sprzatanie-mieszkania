@@ -43,7 +43,10 @@
     $('private-reply-target').hidden=!current?.reply||readOnly;
     window.g19FitComposer?.($('private-body'));
   }
-  function setReply(message){if(!current||current.readOnly)return;current.reply=message;current.request=null;
+  function canReply(message) {
+    return current && !current.readOnly && g19CanReply(message);
+  }
+  function setReply(message){if(!current||(message&&!canReply(message)))return;current.reply=message;current.request=null;
     $('private-reply-target').querySelector('span').textContent=message?'Odpowiedź · Pokój nr '+message.room+': '+message.body.slice(0,160):'';
     updateComposer();saveDraft();
   }
@@ -134,7 +137,7 @@
         quote.dataset.original=message.reply.id;quote.textContent='Pokój nr '+message.reply.room+': '+message.reply.body;card.append(quote);
       }
       const body=document.createElement('p');body.textContent=message.body;card.append(body);
-      if(!current.readOnly){
+      if(canReply(message)){
         const actions=document.createElement('div');actions.className='discussion-reactions';
         const reply=document.createElement('button');reply.type='button';reply.className='message-reply-action';
         reply.dataset.reply=message.id;reply.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#g19-reply-icon"/></svg> Odpowiedz';actions.append(reply);card.append(actions);
@@ -230,7 +233,10 @@
       catch(error){fail(error,key);return;}
     }
     ctx.key=summary.period+':'+ctx.room+':'+(ctx.readOnly?ctx.id:ctx.expectedPeerPeriod);
-    const draft=drafts.get(ctx.key);$('private-body').value=draft?.text||'';ctx.reply=draft?.reply||null;ctx.request=draft?.request||null;
+    const draft=drafts.get(ctx.key);
+    $('private-body').value=draft?.text||'';
+    ctx.reply=canReply(draft?.reply)?draft.reply:null;
+    ctx.request=draft?.reply&&!ctx.reply?null:draft?.request||null;
     $('private-reply-target').querySelector('span').textContent=ctx.reply?'Odpowiedź · Pokój nr '+ctx.reply.room+': '+ctx.reply.body.slice(0,160):'';
     $('private-back').href=ctx.readOnly&&ctx.id?prefix+'/archiwum':prefix;
     describePrivateDialog(ctx.readOnly && ctx.id);
@@ -243,6 +249,7 @@
   $('private-compose').addEventListener('submit',async event=>{
     event.preventDefault();const ctx=current,key=token(),text=$('private-body').value.trim();
     if(!ctx||ctx.readOnly||!text||text.length>1500||pending.has(ctx.key))return;
+    if (ctx.reply && !canReply(ctx.reply)) { setReply(null); return; }
     ctx.request||=crypto.randomUUID();const request=ctx.request,reply=ctx.reply?.id||null;saveDraft();pending.add(ctx.key);updateComposer();
     try{
       const result=await rpc('private_send',{p_token:key,p_peer:ctx.room,p_expected_peer_period:ctx.expectedPeerPeriod,p_request:request,p_body:text,p_reply:reply});
@@ -258,7 +265,12 @@
   $('private-body').addEventListener('input',()=>{if(current){current.request=null;saveDraft();updateComposer();}});
   $('private-reply-target').querySelector('button').addEventListener('click',()=>{setReply(null);$('private-body').focus();});
   $('private-history').addEventListener('click',async event=>{
-    const reply=event.target.closest('[data-reply]');if(reply&&current&&!current.readOnly){setReply(current.items.find(m=>m.id===reply.dataset.reply));$('private-body').focus();return;}
+    const reply=event.target.closest('[data-reply]');
+    if (reply && current) {
+      const message = current.items.find(item => item.id === reply.dataset.reply);
+      if (canReply(message)) { setReply(message); $('private-body').focus(); }
+      return;
+    }
     const original=event.target.closest('[data-original]');if(!original||!current)return;
     const ctx=current,key=token(),version=routeVersion;
     ctx.navigating=true;ctx.readVersion=(ctx.readVersion||0)+1;

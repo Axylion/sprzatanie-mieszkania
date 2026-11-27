@@ -91,6 +91,8 @@ for (const [name, engine, executablePath] of [
       await page.goto(origin + '/');
       const guide = page.getByRole('region',{name:'Jak zacząć?'});
       await guide.waitFor();
+      assert.equal(await guide.locator('li p').first().textContent(),
+        'Na dole strony, w sekcji „Moje urządzenia”, wybierz pokój, w którym mieszkasz.');
       assert.deepEqual(await guide.locator('strong').allTextContents(), [
         'Wybierz swój pokój', 'Podłącz urządzenie', 'Włącz powiadomienia', 'Sprawdź harmonogram'
       ]);

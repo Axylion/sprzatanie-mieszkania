@@ -131,7 +131,11 @@
   let capabilities = {};
   const generalMode = () => !location.hash.startsWith("#dyskusje/prywatne");
   const replyBanner = document.getElementById("discussion-reply-target");
+  function canReply(message) {
+    return capabilities.replies && message?.former === false && g19CanReply(message);
+  }
   function setReply(message) {
+    if (message && !canReply(message)) return;
     replyTarget = message;
     replyBanner.hidden = !message;
     replyBanner.querySelector("span").textContent = message ? "Odpowiedź · Pokój nr " + message.room + ": " + message.body.slice(0,160) : "";
@@ -336,7 +340,7 @@
         quote.textContent="Pokój nr " + message.reply.room + ": " + message.reply.body;
         card.append(quote);
       }
-      if(capabilities.replies) {
+      if (canReply(message)) {
         const reply=document.createElement("button");reply.type="button";reply.className="message-reply-action";reply.dataset.reply=message.id;reply.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#g19-reply-icon"/></svg> Odpowiedz';reactions.append(reply);
       }
       card.append(content, reactions);
@@ -384,6 +388,25 @@
       updateDeviceCount(data.deviceCount);
       if (!general) return;
       if (data.unchanged) return;
+
+      const target = replyTarget;
+      if (target) {
+        const refreshedTarget = data.messages.find(message => message.id === target.id);
+        if (refreshedTarget) {
+          if (!canReply(refreshedTarget)) setReply(null);
+        } else {
+          const clearTarget = () => {
+            if (current() && replyTarget === target) setReply(null);
+          };
+          rpc("general_message", { p_token: usedToken, p_message: target.id })
+            .then(result => {
+              if (!canReply(result.messages.find(message => message.id === target.id))) clearTarget();
+            })
+            .catch(error => {
+              if (error.code === "reply_unavailable") clearTarget();
+            });
+        }
+      }
 
       const nearEnd = history.scrollHeight - history.scrollTop - history.clientHeight < 55;
       const previousNewest = messages.at(-1)?.id;
@@ -858,12 +881,24 @@
     event.preventDefault();
     const text = body.value.trim();
     if (!token || sending || !text || text.length > 1500) return;
-    const reply = replyTarget?.id || null;
-    if (draft?.text !== text || draft?.reply !== reply) draft = { text, reply, id: crypto.randomUUID() };
+    const target = replyTarget;
+    const reply = target?.id || null;
     const usedToken = token;
     sending = true;
     updateSend();
     try {
+      if (target) {
+        // Re-check the author's residency before sending, even when browsing an older page.
+        const data = await rpc("general_message", { p_token: usedToken, p_message: reply });
+        if (token !== usedToken || replyTarget !== target || view.hidden || !generalMode()) return;
+        if (!canReply(data.messages.find(message => message.id === reply))) {
+          setReply(null);
+          status.textContent = "Na tę wiadomość nie można już odpowiedzieć.";
+          await loadHistory();
+          return;
+        }
+      }
+      if (draft?.text !== text || draft?.reply !== reply) draft = { text, reply, id: crypto.randomUUID() };
       await rpc(capabilities.replies ? "send_reply" : "send", { p_token: usedToken, p_request: draft.id, p_body: text, ...(capabilities.replies ? {p_reply:reply} : {}) });
       if(replyTarget?.id === reply) setReply(null);
       if (body.value.trim() === text) body.value = "";
@@ -872,6 +907,7 @@
       before = null;
       await loadHistory({ reset: true, bottom: true });
     } catch (error) {
+      if (token === usedToken && target && replyTarget === target && error.code === "reply_unavailable") setReply(null);
       showRequestError(error, usedToken, "Nie udało się wysłać wiadomości. Możesz spróbować ponownie.");
     } finally {
       sending = false;
@@ -881,7 +917,14 @@
 
   history.addEventListener("click", async event => {
     const reply = event.target.closest("[data-reply]");
-    if(reply && !sending) {setReply(messages.find(m=>m.id===reply.dataset.reply));body.focus();return;}
+    if (reply && !sending) {
+      const message = messages.find(item => item.id === reply.dataset.reply);
+      if (canReply(message)) {
+        setReply(message);
+        body.focus();
+      }
+      return;
+    }
     const quote = event.target.closest("[data-original]");
     if(quote && token) {
       const usedToken=token;

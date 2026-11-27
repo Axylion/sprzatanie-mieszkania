@@ -150,6 +150,7 @@ test('Private UI uses real SQL: replies, drafts, scoped counts, archive and both
  assert.deepEqual(await submitPrivate(b),{body:replyBody,replyTo:originalId});
  const replyCard=b.locator('.private-message').nth(2);
  await replyCard.waitFor();
+ assert.equal(await replyCard.locator('[data-reply]').count(),0);
  const persisted=(await db.query(
   'select body, reply_to from g19_private.private_messages where conversation_id=$1 order by seq',
   [conversation]
@@ -212,6 +213,7 @@ test('Private UI uses real SQL: replies, drafts, scoped counts, archive and both
  await a.locator('#discussion-history [data-message="'+original+'"].message-highlight').waitFor();
  await a.locator('#discussion-history [data-message="'+original+'"] [data-reply]').click();await a.locator('#discussion-body').fill('Ответ через интерфейс');
  await freeRate();await a.locator('#discussion-send').click();await a.locator('#discussion-history p').getByText('Ответ через интерфейс',{exact:true}).waitFor();
+ assert.equal(await a.locator('#discussion-history [data-message]').filter({hasText:'Ответ через интерфейс'}).locator('[data-reply]').count(),0);
  if(output) {
   await a.locator('#discussion-view').screenshot({path:join(output,'general-reply-dark-desktop.png')});
   await b.locator('#discussion-view').screenshot({path:join(output,'private-dialog-dark-desktop.png')});
@@ -223,8 +225,13 @@ test('Private UI uses real SQL: replies, drafts, scoped counts, archive and both
  // A stale author link must not silently target the next resident of that room.
  await a.locator('#discussion-history .message-quote').first().click();
  const staleAuthor=await a.locator('#discussion-history [data-message="'+original+'"] .message-private-link').getAttribute('href');
+ await a.locator('#discussion-history [data-message="'+original+'"] [data-reply]').click();
+ await a.locator('#discussion-body').fill('Szkic po zmianie mieszkańca');
  const thirdGeneration=(await db.query('select generation from g19_private.rooms where room=3')).rows[0].generation;
- await db.query('select public.g19_admin_change_resident(3,$1,1)',[thirdGeneration]);await bind(3);
+ await db.query('select public.g19_admin_change_resident(3,$1,1)',[thirdGeneration]);
+ await a.locator('#discussion-reply-target').waitFor({state:'hidden'});
+ assert.equal(await a.locator('#discussion-body').inputValue(),'Szkic po zmianie mieszkańca');
+ await bind(3);
  await a.goto(base+staleAuthor);
  await a.locator('#private-status').filter({hasText:'Okres pokoju się zmienił.'}).waitFor();
  assert.equal(await a.locator('#private-dialog-view').isVisible(),false);
@@ -234,12 +241,13 @@ test('Private UI uses real SQL: replies, drafts, scoped counts, archive and both
  const oldCard = a.locator('#discussion-history [data-message="'+original+'"]');
  await oldCard.locator('strong').getByText(/poprzedni mieszkaniec/).waitFor();
  assert.equal(await oldCard.locator('.message-private-link').count(), 0);
+ assert.equal(await oldCard.locator('[data-reply]').count(), 0);
  // Closing room 1 keeps room 2's archive but removes every write control.
  const generation=(await db.query('select generation from g19_private.rooms where room=1')).rows[0].generation;
  await db.query('select public.g19_admin_change_resident(1,$1,1)',[generation]);
  await b.locator('#private-readonly').waitFor();assert.equal(await b.locator('#private-compose').isVisible(),false);assert.equal(await b.locator('.private-message [data-reply]').count(),0);
  await b.locator('#private-back').click();await b.locator('#private-archive-list a').waitFor();assert.equal(await b.locator('#private-archive-list a').count(),1);
- for(const theme of['dark','light'])for(const width of[1280,390]){
+ for(const theme of['dark','light'])for(const width of[320,390,1280,1600]){
   await b.setViewportSize({width,height:900});await b.locator('#theme-toggle').click();await b.locator('#theme-menu label:has(input[value="'+theme+'"])').click();await b.keyboard.press('Escape');
   assert.equal(await b.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   if(output)await b.locator('#discussion-view').screenshot({path:join(output,'archive-'+theme+'-'+width+'.png')});

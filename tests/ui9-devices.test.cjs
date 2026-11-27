@@ -93,6 +93,8 @@ for (const [name, engine, executablePath] of [
       await guide.waitFor();
       assert.equal(await guide.locator('li p').first().textContent(),
         'Na dole strony, w sekcji „Moje urządzenia”, wybierz pokój, w którym mieszkasz.');
+      assert.equal(await guide.locator('li p').nth(1).innerText(),
+        'Połącz telefon lub komputer z serwisem.\nMaks. 2 urządzenia.');
       assert.deepEqual(await guide.locator('strong').allTextContents(), [
         'Wybierz swój pokój', 'Podłącz urządzenie', 'Włącz powiadomienia', 'Sprawdź harmonogram'
       ]);

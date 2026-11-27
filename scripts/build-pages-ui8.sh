@@ -12,7 +12,7 @@ staging=$(mktemp -d .dist-ui8.XXXXXX)
 trap 'rm -rf -- "$staging"' EXIT
 
 git ls-files -z -- \
-  index.html sw.js pwa-install.js manifest.webmanifest favicon.svg \
+  _headers index.html sw.js pwa-install.js manifest.webmanifest favicon.svg \
   icon-192.png icon-512.png icon-maskable-512.png announcements.json \
   administracja dyskusje kalendarz ogloszenia poradnik |
 while IFS= read -r -d '' file; do

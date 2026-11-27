@@ -75,7 +75,7 @@ for (const [name, engine, executablePath] of [
       let verified = false, reads = 0, bindCalls = 0;
       let confirmBind;
       const bindResponse = new Promise(resolve => { confirmBind = resolve; });
-      const {page, calls, errors} = await fixture(browser, phone, async (name, args) => {
+      const {context, page, calls, errors} = await fixture(browser, phone, async (name, args) => {
         if (name === 'rooms') return rooms(false);
         if (name === 'bind') {
           assert.equal(args.p_room, 1);
@@ -87,7 +87,9 @@ for (const [name, engine, executablePath] of [
         }
         if (name === 'my_devices') return [device('phone',true,'a')];
         if (name === 'read') { assert.ok(verified); reads++; return read(1); }
+        if (name === 'revoke_device') { verified = false; return {}; }
       });
+      await context.addInitScript(() => localStorage.setItem('goleszan19-first-device-connected','1'));
       await page.goto(origin + '/');
       const guide = page.getByRole('region',{name:'Jak zacząć?'});
       await guide.waitFor();
@@ -155,12 +157,18 @@ for (const [name, engine, executablePath] of [
       await page.reload();
       await page.getByText('Podłączone urządzenia: 1 z 2').waitFor();
       assert.equal(await page.evaluate(key => localStorage.getItem(key),tokenKey),'fixture-connected');
-      assert.equal(await page.evaluate(() => localStorage.getItem('goleszan19-first-device-connected')),'1');
+      assert.equal(await page.evaluate(() => localStorage.getItem('goleszan19-first-device-connected')),null);
       await guide.waitFor({state:'hidden'});
-      await page.evaluate(key => localStorage.removeItem(key), tokenKey);
-      await page.reload();
+      await page.getByRole('button',{name:'Odłącz: to urządzenie',exact:true}).click();
+      await page.getByRole('button',{name:'Odłącz urządzenie',exact:true}).click();
       await page.locator('#room-setup').waitFor();
+      await guide.waitFor();
+      assert.equal(await page.evaluate(key => localStorage.getItem(key),tokenKey),null);
+      await page.locator('#room-buttons').getByRole('button',{name:/Pokój nr 1/}).click();
+      await page.locator('#room-confirm').click();
+      await page.getByText('Podłączone urządzenia: 1 z 2').waitFor();
       await guide.waitFor({state:'hidden'});
+      assert.equal(bindCalls,2);
       assert.deepEqual(errors,[]);
     } finally { await browser.close(); }
   });
@@ -304,6 +312,28 @@ test('pending validation is fail closed, then explicit invalid token shows publi
     response(unavailable('device_invalid',401));
     await page.getByRole('heading',{name:'Dołącz do dyskusji mieszkańców'}).waitFor();
     assert.equal(await page.locator('#discussion-chat').isVisible(),false);
+  } finally { await browser.close(); }
+});
+
+test('a saved registration tolerates an outage and shows the guide after confirmed revocation', async () => {
+  const browser = await chromium.launch({executablePath:process.env.CHROME_PATH});
+  try {
+    let revoked = false;
+    const {context,page} = await fixture(browser, desktop, async name => {
+      if (name === 'rooms') return rooms(false);
+      if (name === 'my_devices') return revoked ? unavailable('device_invalid',401) : unavailable('temporary',503);
+    }, {token:'fixture-before-admin-release'});
+    await context.addInitScript(() => localStorage.setItem('goleszan19-first-device-connected','1'));
+    await page.goto(origin+'/');
+    const guide = page.getByRole('region',{name:'Jak zacząć?'});
+    await page.getByText('Nie udało się sprawdzić rejestracji. Sprawdź połączenie z internetem.').waitFor();
+    assert.equal(await guide.isVisible(),false);
+    assert.equal(await page.evaluate(key=>localStorage.getItem(key),tokenKey),'fixture-before-admin-release');
+    revoked = true;
+    await page.evaluate(()=>window.dispatchEvent(new Event('online')));
+    await guide.waitFor();
+    assert.equal(await page.evaluate(key=>localStorage.getItem(key),tokenKey),null);
+    assert.equal(await page.evaluate(()=>localStorage.getItem('goleszan19-first-device-connected')),null);
   } finally { await browser.close(); }
 });
 

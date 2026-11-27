@@ -10,19 +10,9 @@
   const join = document.getElementById("discussion-join");
   const home = document.getElementById("harmonogram");
   const gettingStarted = document.getElementById("getting-started");
-  const firstConnectionKey = "goleszan19-first-device-connected";
-  try { gettingStarted.hidden = localStorage.getItem(firstConnectionKey) === "1"; }
-  catch { /* Show the guide when storage cannot be read. */ }
-
-  function completeGettingStarted() {
-    if (gettingStarted.hidden) return;
-    gettingStarted.hidden = true;
-    try { localStorage.setItem(firstConnectionKey, "1"); }
-    catch { /* Keep the guide hidden for this visit. */ }
-  }
-  window.addEventListener("storage", event => {
-    if (event.key === firstConnectionKey && event.newValue === "1") gettingStarted.hidden = true;
-  });
+  // Remove the old one-time flag. Only the current device token controls the guide.
+  try { localStorage.removeItem("goleszan19-first-device-connected"); }
+  catch { /* A historical flag never controls visibility. */ }
 
   const roomSetup = document.getElementById("room-setup");
   const rooms = document.getElementById("room-buttons");
@@ -118,7 +108,13 @@
   const dateFormat = new Intl.DateTimeFormat("pl-PL", {
     dateStyle: "short", timeStyle: "short", timeZone: "Europe/Warsaw"
   });
-  let token = localStorage.getItem(tokenKey);
+  let token;
+  function setDeviceToken(value) {
+    token = value;
+    // Keep the guide hidden while an existing token is checked or the network is unavailable.
+    gettingStarted.hidden = Boolean(token);
+  }
+  setDeviceToken(localStorage.getItem(tokenKey));
   let before = null;
   let version = null;
   let messages = [];
@@ -219,7 +215,8 @@
     localStorage.removeItem(tokenKey);
     localStorage.removeItem(enrollmentKey);
     localStorage.removeItem(pairingKey);
-    token = pairing = null;
+    setDeviceToken(null);
+    pairing = null;
     setBoundRoom(null);
     setReply(null);
     body.value = "";
@@ -384,7 +381,6 @@
       window.dispatchEvent(new Event("g19-chat-connected"));
       join.hidden = pairPanel.hidden = true;
       if (data.room) rememberRoom(data.room);
-      if (boundRoom) completeGettingStarted();
       updateDeviceCount(data.deviceCount);
       if (!general) return;
       if (data.unchanged) return;
@@ -561,8 +557,7 @@
     localStorage.setItem(tokenKey, data.token);
     localStorage.removeItem(enrollmentKey);
     finishPairing();
-    token = data.token;
-    completeGettingStarted();
+    setDeviceToken(data.token);
     connectionStatus.textContent = "";
     connectionStatus.hidden = true;
     window.dispatchEvent(new Event("g19-device-changed"));
@@ -682,7 +677,7 @@
       async function joinDevice() {
         const stored = localStorage.getItem(tokenKey);
         if (stored) {
-          token = stored;
+          setDeviceToken(stored);
           await loadDevices();
           return;
         }
@@ -741,7 +736,7 @@
       async function renew() {
         const stored = localStorage.getItem(tokenKey);
         if (stored) {
-          token = stored;
+          setDeviceToken(stored);
           expiredRoom = null;
           await loadDevices();
           return;
@@ -1061,7 +1056,6 @@
         if (![1, 2, 3, 4].includes(Number(data?.room))) throw new Error("Unverified room");
         rememberRoom(data.room);
       }
-      completeGettingStarted();
       updateDeviceCount(devices.length);
       deviceRoom.querySelector("span").textContent = "Pokój nr " + boundRoom;
       deviceSettings.hidden = deviceRoom.hidden = false;
@@ -1180,7 +1174,7 @@
         deviceRequest++;
         loadingDevices = false;
       }
-      token = stored;
+      setDeviceToken(stored);
       pairing = storedPairing();
       if (pairing && !home.hidden) renderPairing();
       else if (!expiredRoom) {

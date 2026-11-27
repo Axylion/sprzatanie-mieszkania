@@ -259,14 +259,13 @@ test('Announcement editor formats the current block, previews, publishes, hides 
     const original = root.dataset.theme;
     return ['light', 'dark'].map(theme => {
       root.dataset.theme = theme;
-      const {color, backgroundColor} = getComputedStyle(el);
+      const {backgroundColor} = getComputedStyle(el);
       root.dataset.theme = original;
-      return [color, backgroundColor];
+      return backgroundColor;
     });
   });
-  assert.equal(badgePalette[0][0], 'rgb(212, 68, 85)');
-  assert.match(badgePalette[0][1], /^color\(srgb 0\.979[0-9]+ 0\.912 0\.92\)$/);
-  assert.deepEqual(badgePalette[1], ['rgb(255, 98, 132)', 'rgb(23, 67, 74)']);
+  assert.match(badgePalette[0], /^color\(srgb 0\.979[0-9]+ 0\.912 0\.92\)$/);
+  assert.equal(badgePalette[1], 'rgb(23, 67, 74)');
   if (process.env.G19_VISUAL_SCREENSHOTS) {
     const originalTheme = await page.evaluate(() => document.documentElement.dataset.theme);
     for (const theme of ['light', 'dark']) {
@@ -307,6 +306,21 @@ test('Announcement editor formats the current block, previews, publishes, hides 
   await filters.getByRole('button',{name:'Wszystkie (4)',exact:true}).click();
   assert.deepEqual(await list.locator('article').evaluateAll(rows => rows.map(row => row.dataset.state)),
     ['published','draft','expired','withdrawn']);
+  await list.locator('.admin-announcement-badge[data-state="expired"]').evaluate(expired => {
+    const root = document.documentElement;
+    const original = root.dataset.theme;
+    const withdrawn = document.querySelector('.admin-announcement-badge[data-state="withdrawn"]');
+    try {
+      return ['light', 'dark'].map(theme => {
+        root.dataset.theme = theme;
+        return [theme, getComputedStyle(expired).color, getComputedStyle(withdrawn).color];
+      });
+    } finally {
+      root.dataset.theme = original;
+    }
+  }).then(colors => {
+    for (const [theme, expired, withdrawn] of colors) assert.equal(withdrawn, expired, theme);
+  });
   for (const [label,status] of [['Opublikowane','published'],['Szkice','draft'],['Wygasłe','expired'],['Wycofane','withdrawn']]) {
     await filters.getByRole('button',{name:label+' (1)',exact:true}).click();
     assert.deepEqual(await list.locator('article').evaluateAll(rows => rows.map(row => row.dataset.state)), [status]);

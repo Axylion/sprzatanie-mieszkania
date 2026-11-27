@@ -685,7 +685,6 @@ body:has(#admin-view:not([hidden]) #admin-login:not([hidden])) :is(footer, #admi
 .admin-announcement-badge { display: inline-block; padding: 2px 8px; border-radius: 20px; background: var(--admin-inset); }
 .admin-announcement-badge[data-state="published"] { color: var(--accent-text); background: var(--accent-bg); }
 .admin-announcement-badge[data-state="withdrawn"] {
-  color: var(--state-red-text);
   background: var(--withdrawn-bg);
 }
 #admin-announcement-form:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); gap: 18px; }

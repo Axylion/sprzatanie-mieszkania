@@ -206,7 +206,7 @@ test('Private UI uses real SQL: replies, drafts, scoped counts, archive and both
  // General quote navigation also loads an original outside the latest 40 rows.
  await freeRate();const original=await rpc('send',[token[3],randomUUID(),'Oryginał poza bieżącą stroną']);
  for(let i=0;i<42;i++){await freeRate();await rpc('send',[token[1],randomUUID(),'Ogólna '+i]);}
- await freeRate();await rpc('send_reply',[token[3],randomUUID(),'Odpowiedź do starego oryginału',original]);
+ await freeRate();await rpc('send_reply',[token[2],randomUUID(),'Odpowiedź do starego oryginału',original]);
  await a.goto(base+'#dyskusje');await a.locator('#discussion-history .message-quote').waitFor();
  assert.equal(await a.locator('#discussion-history [data-message="'+original+'"]').count(),0);
  await a.locator('#discussion-history .message-quote').first().click();

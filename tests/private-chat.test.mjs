@@ -116,3 +116,77 @@ test('Old public authors cannot silently become a new private recipient; private
  assert.equal((await rpc('private_read',[token[2],first.conversation,null,null])).readOnly,true);
  assert.ok(last.id);await freeRate();
 });
+
+test('Reply eligibility follows residency across devices and refusals preserve database state',async t=>{
+ const {db,rpc,token,pair,send,bind,freeRate}=await setup(t);
+ const second=await pair(token[1],1);
+ const general=await rpc('send',[token[1],randomUUID(),'Ogólny oryginał']);
+ const privateOriginal=await send(token[1],2,'Prywatny oryginał');
+ const generalReply=(actor,id,key=randomUUID())=>rpc('send_reply',[actor,key,'Odpowiedź ogólna',id]);
+ const state=async()=> (await db.query(`select jsonb_build_object(
+  'general',(select jsonb_agg(to_jsonb(m) order by id) from g19_private.messages m),
+  'private',(select jsonb_agg(to_jsonb(m) order by id) from g19_private.private_messages m),
+  'privateRevision',(select jsonb_agg(to_jsonb(c) order by id) from g19_private.private_conversations c),
+  'revision',(select version from g19_private.chat_revision),
+  'notifications',(select jsonb_agg(to_jsonb(n) order by id) from g19_private.notification_inbox n),
+  'delivery',(select count(*) from g19_private.push_delivery),
+  'rate',(select jsonb_agg(next_message_at order by id) from g19_private.devices)) v`)).rows[0].v;
+ const refuse=async action=>{
+  await freeRate();
+  const before=await state();
+  await assert.rejects(action,{code:'PT404',message:'reply_unavailable'});
+  assert.deepEqual(await state(),before);
+ };
+ for(const actor of [token[1],second]){
+  await refuse(()=>generalReply(actor,general));
+  const expected=(await rpc('private_list',[actor])).items.find(x=>x.room===2).peerPeriod;
+  await refuse(()=>rpc('private_send',[actor,2,expected,randomUUID(),'Prywatna odpowiedź',privateOriginal.id]));
+ }
+ await refuse(()=>generalReply(token[2],'9999999'));
+ await refuse(async()=>{
+  const expected=(await rpc('private_list',[token[2]])).items.find(x=>x.room===1).peerPeriod;
+  return rpc('private_send',[token[2],1,expected,randomUUID(),'Brak oryginału',randomUUID()]);
+ });
+ const key=randomUUID(), reply=await generalReply(token[2],general,key);
+ const generation=(await db.query('select generation from g19_private.rooms where room=1')).rows[0].generation;
+ await db.query('select public.g19_admin_change_resident(1,$1,2)',[generation]);
+ await refuse(()=>generalReply(token[2],general));
+ const newcomer=await bind(1);
+ await refuse(()=>generalReply(token[2],general));
+ assert.equal(await generalReply(token[2],general,key),reply);
+ const history=(await rpc('read',[newcomer,null,null])).messages;
+ assert.equal(history.find(m=>m.id===reply).reply.id,general);
+});
+
+test('Reply migration and rollback preserve stored rows, RPC grants and RLS',async t=>{
+ const {readFile}=await import('node:fs/promises');
+ const {db,rpc,token,send}=await setup(t);
+ await rpc('send',[token[1],randomUUID(),'Zapis ogólny']);
+ await send(token[2],1,'Zapis prywatny');
+ const migration=await readFile(new URL('../supabase/migrations/202611270025_reply_eligibility.sql',import.meta.url),'utf8');
+ const rollback=await readFile(new URL('../supabase/maintenance/rollback-reply-eligibility.sql',import.meta.url),'utf8');
+ const metadata=async()=> (await db.query(`select p.oid::text,p.proname,p.proacl::text,p.prosecdef,p.proconfig
+  from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+  where n.nspname='public' and p.proname in ('g19_send_reply','g19_private_send','g19_legacy_send') order by p.proname`)).rows;
+ const policies=async()=> (await db.query("select * from pg_policies where schemaname='g19_private' order by tablename,policyname")).rows;
+ const contents=async()=> (await db.query(`select (select jsonb_agg(to_jsonb(m) order by id) from g19_private.messages m) as general,
+  (select jsonb_agg(to_jsonb(m) order by id) from g19_private.private_messages m) as private,
+  (select bool_and(relrowsecurity) from pg_class where oid in ('g19_private.messages'::regclass,'g19_private.private_messages'::regclass)) as rls`)).rows;
+ const functions=async()=> (await db.query("select proname,prosrc from pg_proc where pronamespace='public'::regnamespace and proname in ('g19_send_reply','g19_private_send') order by proname")).rows;
+ const before=await contents(), grants=await metadata(), rls=await policies(), hardened=await functions();
+ assert.equal(before[0].rls,true);
+ const acl=(await db.query(`select role,
+  has_table_privilege(role,'g19_private.messages','INSERT') as general,
+  has_table_privilege(role,'g19_private.private_messages','INSERT') as private
+  from unnest(array['anon','authenticated','service_role']) as role`)).rows;
+ assert.ok(acl.every(row=>!row.general&&!row.private));
+ await db.exec(rollback);
+ assert.notDeepEqual(await functions(),hardened);
+ assert.deepEqual(await metadata(),grants);
+ assert.deepEqual(await contents(),before);
+ await db.exec(migration);
+ assert.deepEqual(await functions(),hardened);
+ assert.deepEqual(await metadata(),grants);
+ assert.deepEqual(await contents(),before);
+ assert.deepEqual(await policies(),rls);
+});

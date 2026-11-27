@@ -73,12 +73,15 @@ for (const [name, engine, executablePath] of [
     const browser = await engine.launch({executablePath});
     try {
       let verified = false, reads = 0, bindCalls = 0;
+      let confirmBind;
+      const bindResponse = new Promise(resolve => { confirmBind = resolve; });
       const {page, calls, errors} = await fixture(browser, phone, async (name, args) => {
         if (name === 'rooms') return rooms(false);
         if (name === 'bind') {
           assert.equal(args.p_room, 1);
           assert.equal(args.p_proof.length,64);
           bindCalls++;
+          await bindResponse;
           verified = true;
           return {token:'fixture-connected', room:1};
         }
@@ -86,6 +89,29 @@ for (const [name, engine, executablePath] of [
         if (name === 'read') { assert.ok(verified); reads++; return read(1); }
       });
       await page.goto(origin + '/');
+      const guide = page.getByRole('region',{name:'Jak zacząć?'});
+      await guide.waitFor();
+      assert.deepEqual(await guide.locator('strong').allTextContents(), [
+        'Wybierz swój pokój', 'Podłącz urządzenie', 'Włącz powiadomienia', 'Sprawdź harmonogram'
+      ]);
+      for (const theme of ['light', 'dark']) {
+        await page.evaluate(theme => document.documentElement.dataset.theme = theme, theme);
+        for (const width of [320, 390, 1280, 1600]) {
+          await page.setViewportSize({width,height:844});
+          const layout = await guide.evaluate(el => {
+            const bounds = el.getBoundingClientRect();
+            const home = el.parentElement.getBoundingClientRect();
+            const rows = [...el.querySelectorAll('li')].map(li => li.getBoundingClientRect().top);
+            return {width:bounds.width, homeWidth:home.width, x:bounds.x, homeX:home.x, rows:new Set(rows).size,
+              overflow:el.scrollWidth > el.clientWidth || document.documentElement.scrollWidth > innerWidth};
+          });
+          assert.equal(layout.width, layout.homeWidth);
+          assert.equal(layout.x, layout.homeX);
+          assert.equal(layout.rows, width < 680 ? 4 : 1);
+          assert.equal(layout.overflow, false);
+          if (name === 'Chromium') await capture(guide, `getting-started-${theme}-${width}`);
+        }
+      }
       await page.locator('#chat-open').click();
       await page.getByRole('heading',{name:'Dołącz do dyskusji mieszkańców'}).waitFor();
       for (const theme of ['light','dark']) {
@@ -106,8 +132,15 @@ for (const [name, engine, executablePath] of [
       await page.getByRole('button',{name:/Pokój nr 1 Wolny/}).waitFor();
       assert.equal(await page.locator('#room-confirm').isDisabled(),true);
       await page.getByRole('button',{name:/Pokój nr 1 Wolny/}).click();
+      assert.ok(await guide.isVisible());
+      const started = page.waitForRequest(request => request.url().endsWith('/g19_bind'));
       await page.locator('#room-confirm').click();
+      await started;
+      assert.ok(await guide.isVisible());
+      assert.equal(await page.evaluate(() => localStorage.getItem('goleszan19-first-device-connected')),null);
+      confirmBind();
       await page.waitForURL('**/#dyskusje');
+      assert.equal(await page.evaluate(() => document.getElementById('getting-started').hidden),true);
       await page.locator('#discussion-chat').waitFor();
       assert.equal(await page.locator('#discussion-join').isVisible(),false);
       assert.equal(bindCalls,1);
@@ -118,6 +151,12 @@ for (const [name, engine, executablePath] of [
       await page.reload();
       await page.getByText('Podłączone urządzenia: 1 z 2').waitFor();
       assert.equal(await page.evaluate(key => localStorage.getItem(key),tokenKey),'fixture-connected');
+      assert.equal(await page.evaluate(() => localStorage.getItem('goleszan19-first-device-connected')),'1');
+      await guide.waitFor({state:'hidden'});
+      await page.evaluate(key => localStorage.removeItem(key), tokenKey);
+      await page.reload();
+      await page.locator('#room-setup').waitFor();
+      await guide.waitFor({state:'hidden'});
       assert.deepEqual(errors,[]);
     } finally { await browser.close(); }
   });
@@ -163,13 +202,16 @@ for (const [first, second] of [['phone','computer'],['computer','phone'],['phone
       await known.page.goto(origin + '/#ustawienia');
       await known.page.evaluate(() => document.documentElement.dataset.theme = 'dark');
       await known.page.getByText('Podłączone urządzenia: 1 z 2').waitFor();
+      assert.equal(await known.page.evaluate(() => document.getElementById('getting-started').hidden),true);
       assert.equal(await known.page.locator('#device-list strong').allTextContents().then(x=>x.join(',')),label[first]+',Drugie urządzenie');
       if (first === 'phone' && second === 'computer') await capture(known.page.locator('#ustawienia'),'devices-one-mobile');
       await next.page.goto(origin + '/');
+      await next.page.getByRole('region',{name:'Jak zacząć?'}).waitFor();
       await openFromDiscussion(next.page);
       await next.page.getByRole('button',{name:/Pokój nr 1 Zajęty/}).click();
       await next.page.getByRole('button',{name:'Podłącz kolejne urządzenie',exact:true}).click();
       await next.page.locator('#discussion-pair-code').waitFor();
+      assert.ok(await next.page.getByRole('region',{name:'Jak zacząć?'}).isVisible());
       if (first === 'computer' && second === 'phone') await capture(next.page.locator('#discussion-pair'),'pair-code-mobile');
       assert.equal(await next.page.locator('#discussion-pair-code').innerText(),'012 345');
       assert.equal(await next.page.locator('#discussion-chat').isVisible(),false);
@@ -196,6 +238,7 @@ for (const [first, second] of [['phone','computer'],['computer','phone'],['phone
       await modal.getByRole('button',{name:'Potwierdź podłączenie'}).click();
       await next.page.waitForURL('**/#dyskusje');
       await next.page.locator('#discussion-chat').waitFor();
+      assert.equal(await next.page.evaluate(() => document.getElementById('getting-started').hidden),true);
       await known.page.getByText('Podłączone urządzenia: 2 z 2').waitFor();
       assert.deepEqual(await known.page.locator('#device-list strong').allTextContents(),[label[first],label[second]]);
       assert.equal(await known.page.getByRole('button',{name:'Podłącz',exact:true}).count(),0);
@@ -280,11 +323,13 @@ test('error or cancellation never opens chat or redirects to it', {timeout:20000
     await page.locator('#room-confirm').click();
     await page.getByText('Nie udało się połączyć urządzenia. Spróbuj ponownie.').waitFor();
     assert.ok(page.url().endsWith('#ustawienia'));
+    assert.ok(await page.getByRole('region',{name:'Jak zacząć?'}).isVisible());
     status = 'retry';
     await page.locator('#room-confirm').click();
     await page.locator('#discussion-pair-code').waitFor();
     await page.getByRole('button',{name:'Anuluj',exact:true}).click();
     await page.getByText('Prośba o podłączenie została anulowana.').waitFor();
+    assert.ok(await page.getByRole('region',{name:'Jak zacząć?'}).isVisible());
     assert.ok(page.url().endsWith('#ustawienia'));
     assert.equal(await page.evaluate(key=>localStorage.getItem(key),tokenKey),null);
     assert.ok(!calls.includes('read') && !calls.includes('private_read'));

@@ -9,6 +9,21 @@
   const checkingRegistration = "Sprawdzanie połączenia urządzenia…";
   const join = document.getElementById("discussion-join");
   const home = document.getElementById("harmonogram");
+  const gettingStarted = document.getElementById("getting-started");
+  const firstConnectionKey = "goleszan19-first-device-connected";
+  try { gettingStarted.hidden = localStorage.getItem(firstConnectionKey) === "1"; }
+  catch { /* Show the guide when storage cannot be read. */ }
+
+  function completeGettingStarted() {
+    if (gettingStarted.hidden) return;
+    gettingStarted.hidden = true;
+    try { localStorage.setItem(firstConnectionKey, "1"); }
+    catch { /* Keep the guide hidden for this visit. */ }
+  }
+  window.addEventListener("storage", event => {
+    if (event.key === firstConnectionKey && event.newValue === "1") gettingStarted.hidden = true;
+  });
+
   const roomSetup = document.getElementById("room-setup");
   const rooms = document.getElementById("room-buttons");
   const joinAction = document.getElementById("room-confirm");
@@ -365,6 +380,7 @@
       window.dispatchEvent(new Event("g19-chat-connected"));
       join.hidden = pairPanel.hidden = true;
       if (data.room) rememberRoom(data.room);
+      if (boundRoom) completeGettingStarted();
       updateDeviceCount(data.deviceCount);
       if (!general) return;
       if (data.unchanged) return;
@@ -523,6 +539,7 @@
     localStorage.removeItem(enrollmentKey);
     finishPairing();
     token = data.token;
+    completeGettingStarted();
     connectionStatus.textContent = "";
     connectionStatus.hidden = true;
     window.dispatchEvent(new Event("g19-device-changed"));
@@ -1001,6 +1018,7 @@
         if (![1, 2, 3, 4].includes(Number(data?.room))) throw new Error("Unverified room");
         rememberRoom(data.room);
       }
+      completeGettingStarted();
       updateDeviceCount(devices.length);
       deviceRoom.querySelector("span").textContent = "Pokój nr " + boundRoom;
       deviceSettings.hidden = deviceRoom.hidden = false;

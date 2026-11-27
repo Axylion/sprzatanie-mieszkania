@@ -406,11 +406,11 @@
   <link rel="stylesheet" href="./poradnik/poradnik.css?v=ui10-r5-guide">
   <script defer src="./poradnik/dane.js"></script>
   <script defer src="./poradnik/poradnik.js?v=ui10-r5-guide"></script>
-  <link rel="stylesheet" href="./dyskusje/dyskusje.css?v=ui10-r5-geometry">
+  <link rel="stylesheet" href="./dyskusje/dyskusje.css?v=ui10-r5-onboarding">
   <link rel="stylesheet" href="./kalendarz/kalendarz.css?v=ui10-r5-geometry">
   <script defer src="./dyskusje/ui-components.js?v=ui10-r2"></script>
   <script defer src="./dyskusje/config.js"></script>
-  <script defer src="./dyskusje/dyskusje.js?v=ui10-r5-addendum"></script>
+  <script defer src="./dyskusje/dyskusje.js?v=ui10-r5-onboarding"></script>
   <script defer src="./dyskusje/private-chat.js?v=ui10-r2"></script>
   <script defer src="./dyskusje/notifications.js?v=ui10"></script>
   <script defer src="./ogloszenia/content.js"></script>
@@ -492,6 +492,21 @@
 </dialog>
 
 <main class="container" id="harmonogram">
+  <section class="card getting-started" id="getting-started" aria-labelledby="getting-started-title">
+    <div class="getting-started-heading">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2M12 15l-3-3m3 3a22 22 0 0 0 4-2.4C19.5 10 21 6 21 3c-3 0-7 1.5-9.6 5a22 22 0 0 0-2.4 4m3 3v4l-3 2v-5m0-4H5L3 15h5"/><circle cx="16" cy="8" r="1.5"/></svg>
+      <div>
+        <h2 id="getting-started-title">Jak zacząć?</h2>
+        <p>Kilka prostych kroków, aby w pełni korzystać z serwisu.</p>
+      </div>
+    </div>
+    <ol class="getting-started-steps">
+      <li><div><strong>Wybierz swój pokój</strong><p>Zaznacz pokój, w którym mieszkasz.</p></div></li>
+      <li><div><strong>Podłącz urządzenie</strong><p>Połącz telefon lub komputer z serwisem.</p></div></li>
+      <li><div><strong>Włącz powiadomienia</strong><p>Zezwól na powiadomienia w przeglądarce.</p></div></li>
+      <li><div><strong>Sprawdź harmonogram</strong><p>Poznaj terminy dyżurów i zasady sprzątania.</p></div></li>
+    </ol>
+  </section>
   <section class="card announcement-card" id="announcements-card" aria-labelledby="announcements-heading" hidden>
     <h2 class="announcement-heading" id="announcements-heading">Ważna informacja dla mieszkańców</h2>
     <div class="announcement-slider single" role="group" aria-label="Przeglądanie ogłoszeń">

@@ -41,7 +41,10 @@ test('UI10-r3 presentation across desktop and mobile, with both themes', async t
         }
         const responses = {
           token: { access_token: 'fixture-admin', expires_in: 3600 },
-          g19_web_admin_rooms: [{room: 2, generation: 3, occupied: true, devices: [{id: 'fixture-device', kind: 'computer'}]}],
+          g19_web_admin_rooms: [1, 2, 3, 4].map(room => {
+            const occupied = room === 2 && !releasedRooms.length;
+            return {room, generation:3, occupied, devices:occupied ? [{id:'fixture-device', kind:'computer'}] : []};
+          }),
           g19_my_devices: [{id: 'fixture-device', kind: 'computer', current: true}],
           g19_read: {room: 1, version: 1, deviceCount: 1, messages: []},
           g19_rooms: [1, 2, 3, 4].map(room => ({ room, occupied: false })),
@@ -316,6 +319,11 @@ test('UI10-r3 presentation across desktop and mobile, with both themes', async t
         await dialog.getByRole('button', {name:'Zwolnij pokój', exact:true}).click();
         await dialog.waitFor({state:'hidden'});
         assert.deepEqual(releasedRooms, [{p_room:2, p_generation:3, p_devices:['fixture-device']}]);
+        const rooms = page.locator('.admin-overview');
+        const freed = rooms.filter({hasText:'Pokój nr 2'});
+        await freed.getByText('Wolny', {exact:true}).waitFor();
+        assert.equal(await rooms.count(), 4);
+        assert.equal(await freed.locator('.admin-count').textContent(), '0 urządzeń');
       }
       await page.locator('#admin-sections [data-section=duties]').click();
       const missed = page.locator('#admin-duty-missed');

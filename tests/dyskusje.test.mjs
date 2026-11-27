@@ -723,6 +723,12 @@ test('Dyskusje across devices uses real SQL, survives reload and handles a lost 
   let signIns = 0;
   let adminAuthorized = true;
   let released = false;
+  let releaseRequests = 0;
+  let rejectRelease = true;
+  let resolveRelease;
+  const releaseResponse = new Promise(resolve => { resolveRelease = resolve; });
+  let releaseStarted;
+  const startedRelease = new Promise(resolve => { releaseStarted = resolve; });
   await operator.context().route('https://g19test.supabase.co/auth/v1/**', async route => {
     if (route.request().url().includes('logout')) {
       loggedOut = true;
@@ -739,6 +745,11 @@ test('Dyskusje across devices uses real SQL, survives reload and handles a lost 
     if (route.request().url().endsWith('_release')) {
       const args = route.request().postDataJSON();
       assert.equal(args.p_room, 1);
+      assert.deepEqual(args.p_devices, ['fixture-device-1-0', 'fixture-device-1-1']);
+      releaseRequests++;
+      if (rejectRelease) return route.fulfill({ status: 409, json: {} });
+      releaseStarted();
+      await releaseResponse;
       released = true;
       return route.fulfill({ json: 1 });
     }
@@ -855,14 +866,41 @@ test('Dyskusje across devices uses real SQL, survives reload and handles a lost 
     assert.ok(await operator.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     if (width !== 360) await operator.getByRole('button', {name:'Pokoje',exact:true}).click();
   }
-  await operator.getByRole('button', { name: 'Zwolnij pokój', exact: true }).click();
+  const release = operator.getByRole('button', { name: 'Zwolnij pokój', exact: true });
+  const roomDetail = operator.getByRole('heading', { name: 'Pokój nr 1' });
   const confirm = operator.locator('#admin-confirm');
+  const confirmRelease = confirm.getByRole('button', { name: 'Zwolnij pokój', exact: true });
+  await release.click();
   await confirm.getByRole('button', { name: 'Anuluj' }).click();
-  assert.equal(released, false);
-  await operator.getByRole('button', { name: 'Zwolnij pokój', exact: true }).click();
-  await confirm.getByRole('button', { name: 'Zwolnij pokój', exact: true }).click();
-  await operator.getByRole('heading', { name: 'Pokój nr 1' }).waitFor();
-  await operator.getByText('Wolny', { exact: true }).waitFor();
+  assert.equal(releaseRequests, 0);
+  assert.ok(await roomDetail.isVisible());
+
+  await release.click();
+  await confirmRelease.click();
+  await operator.getByText('Stan pokoju zmienił się. Sprawdź aktualną listę.', {exact:true}).waitFor();
+  assert.ok(await roomDetail.isVisible());
+  assert.equal(await operator.locator('.admin-overview').count(), 0);
+
+  rejectRelease = false;
+  await release.click();
+  await confirmRelease.click();
+  await startedRelease;
+  try {
+    assert.ok(await roomDetail.isVisible());
+    assert.equal(await operator.locator('.admin-overview').count(), 0);
+  } finally {
+    resolveRelease();
+  }
+  const rooms = operator.locator('.admin-overview');
+  const freed = rooms.filter({hasText:'Pokój nr 1'});
+  await freed.getByText('Wolny', {exact:true}).waitFor();
+  assert.equal(await rooms.count(), 4);
+  assert.equal(await freed.locator('.admin-count').textContent(), '0 urządzeń');
+  assert.equal(releaseRequests, 2);
+  await freed.click();
+  await roomDetail.waitFor();
+  assert.ok(await operator.getByText('Brak podłączonych urządzeń', {exact:true}).isVisible());
+  assert.equal(await release.count(), 0);
   await operator.getByRole('button', { name: 'Wyloguj' }).click();
   await operator.getByLabel('Hasło').waitFor();
   await operator.waitForFunction(() => !document.querySelector('#admin-login').hidden);

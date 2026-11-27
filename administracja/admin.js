@@ -390,7 +390,10 @@
     try {
       const args = { p_room: room.room, p_generation: room.generation };
       if (device) await rpc("detach", { ...args, p_device: device.id });
-      else await rpc("release", { ...args, p_devices: room.devices.map(item => item.id) });
+      else {
+        await rpc("release", { ...args, p_devices: room.devices.map(item => item.id) });
+        if (chosen === room.room) chosen = null;
+      }
       setStatus(device ? "Urządzenie zostało odłączone." : "Pokój został zwolniony.", true);
     } catch (error) {
       setStatus(error.status === 409

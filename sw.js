@@ -1,5 +1,5 @@
 // Goleszan 19: offline schedule and guide; public announcements always use the network.
-const CACHE_NAME = "goleszan19-shell-v13-11-0-f1-ui10-r5-guide-state";
+const CACHE_NAME = "goleszan19-shell-v13-11-0-f1-ui10-r5-push-click";
 const SHELL = [
   "./", "./index.html", "./favicon.svg", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./manifest.webmanifest",
   "./dyskusje/ui-components.js?v=ui10-r5-replies", "./dyskusje/notifications.js?v=ui10", "./administracja/admin.js?v=ui10-r5-rooms", "./administracja/dyzury.js?v=ui10-r5-geometry", "./administracja/announcements.js?v=ui10-r2", "./ogloszenia/content.js", "./pwa-install.js?v=ui10",
@@ -119,16 +119,32 @@ function notificationText(value) {
 self.addEventListener("notificationclick", event => {
   event.notification.close();
   const hash = event.notification.data?.target;
-  if (!/^#(dyskusje(?:\/prywatne\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})?|calendar-title|ogloszenie-.+)$/i.test(hash || "")) return;
+  if (typeof hash !== "string" || !/^#(dyskusje(?:\/prywatne\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})?|calendar-title|ogloszenie-.+)$/i.test(hash)) return;
   const target = new URL(self.registration.scope);
   target.hash = hash;
   event.waitUntil((async () => {
     const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
     const existing = windows.find(client => client.url.startsWith(self.registration.scope));
     if (existing) {
-      const navigated = await existing.navigate(target.href);
-      if (navigated) { await navigated.focus(); return; }
+      let navigated;
+      try {
+        navigated = await existing.navigate(target.href);
+      } catch {
+        // An existing window may disappear before navigation finishes.
+      }
+      if (typeof navigated?.focus === "function") {
+        try {
+          await navigated.focus();
+        } catch {
+          // Navigation worked. Avoid opening a duplicate when focus is denied.
+        }
+        return;
+      }
     }
-    await self.clients.openWindow(target.href);
+    try {
+      await self.clients.openWindow(target.href);
+    } catch {
+      // The browser can deny opening a window.
+    }
   })());
 });

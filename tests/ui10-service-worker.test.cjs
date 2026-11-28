@@ -4,12 +4,14 @@ const { readFile } = require('node:fs/promises');
 const { createServer } = require('node:http');
 const { extname, join } = require('node:path');
 const { test } = require('node:test');
-const { chromium } = require('playwright');
+const { chromium, firefox } = require('playwright');
 
 const root = join(__dirname, '..');
 const ui9 = '87e2ee10e8e69195919adbde196ea72ef52c7eb0';
 const mime = {'.html':'text/html', '.css':'text/css', '.js':'text/javascript', '.json':'application/json'};
 const registration = 'local-ui10-test-device';
+
+const engine = process.env.G19_BROWSER === 'firefox' ? firefox : chromium;
 
 test('UI9 to UI10 on one origin activates the new shell and retains local registration', async t => {
   let serveUi10 = false;
@@ -45,7 +47,7 @@ test('UI9 to UI10 on one origin activates the new shell and retains local regist
   });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   t.after(() => new Promise(resolve => { server.closeAllConnections(); server.close(resolve); }));
-  const browser = await chromium.launch({executablePath:process.env.CHROME_PATH});
+  const browser = await engine.launch({executablePath:engine === chromium ? process.env.CHROME_PATH : undefined});
   t.after(() => browser.close());
   const context = await browser.newContext();
   await context.addInitScript(() => {
@@ -72,7 +74,7 @@ test('UI9 to UI10 on one origin activates the new shell and retains local regist
   }, registration);
   serveUi10 = true;
   await page.evaluate(async () => (await navigator.serviceWorker.ready).update().then(() => undefined));
-  await activeCache('goleszan19-shell-v13-11-0-f1-ui10-r5-guide-state');
+  await activeCache('goleszan19-shell-v13-11-0-f1-ui10-r5-push-click');
   await page.reload();
   await page.locator('#chat-open').click();
   await page.locator('#discussion-room').waitFor();
@@ -82,7 +84,7 @@ test('UI9 to UI10 on one origin activates the new shell and retains local regist
     localStorage.getItem('cleaning-theme'), localStorage.getItem('goleszan19-guide-supplies-v1')
   ]), [registration, '1', 'light', '{}']);
   assert.equal(await page.evaluate(async () => {
-    const cache = await caches.open('goleszan19-shell-v13-11-0-f1-ui10-r5-guide-state');
+    const cache = await caches.open('goleszan19-shell-v13-11-0-f1-ui10-r5-push-click');
     return Boolean(await cache.match('./dyskusje/ui-components.js?v=ui10-r5-replies')) &&
       !await cache.match('./dyskusje/dyskusje.css?v=ui9');
   }), true);

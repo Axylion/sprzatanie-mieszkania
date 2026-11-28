@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {readFile,readdir} from 'node:fs/promises';
+import {readFile} from 'node:fs/promises';
 import {randomUUID,randomBytes} from 'node:crypto';
 const {PGlite}=await import(process.env.G19_PGLITE||'@electric-sql/pglite');
 export async function setupPrivateDatabase(t){
@@ -8,8 +8,9 @@ export async function setupPrivateDatabase(t){
  create schema auth;create table auth.users(id uuid primary key);create table auth.sessions(id uuid primary key,user_id uuid references auth.users,created_at timestamptz not null default now());
  create function auth.jwt() returns jsonb language sql as $$select coalesce(nullif(current_setting('request.jwt.claims',true),''),'{}')::jsonb$$;
  create function auth.uid() returns uuid language sql as $$select (auth.jwt()->>'sub')::uuid$$;`);
- const dir=new URL('../../supabase/migrations/',import.meta.url);
- for(const name of(await readdir(dir)).filter(n=>n.endsWith('.sql')).sort())await db.exec(await readFile(new URL(name,dir),'utf8'));
+ const baseline=new URL('../../supabase/migrations/202611280001_f1_schema_baseline.sql',import.meta.url);
+ await db.exec('BEGIN;\n'+await readFile(baseline,'utf8')+'\nCOMMIT;');
+ await db.exec(await readFile(new URL('../../supabase/bootstrap/initialize.sql',import.meta.url),'utf8'));
  const rpc=(name,args=[],role='anon',claims={})=>db.transaction(async tx=>{
   await tx.exec('set local role '+role);await tx.query("select set_config('request.jwt.claims',$1,true)",[JSON.stringify(claims)]);
   return(await tx.query('select public.g19_'+name+'('+args.map((_,i)=>'$'+(i+1)).join(',')+') v',args)).rows[0].v;

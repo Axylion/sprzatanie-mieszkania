@@ -14,10 +14,10 @@ async function setTheme(page, theme) {
   await page.locator('#theme-menu label:has(input[value="' + theme + '"])').click();
 }
 
-const migration = await readFile(new URL('../supabase/migrations/202611130001_dyskusje.sql', import.meta.url), 'utf8');
-const numericMigration = await readFile(new URL('../supabase/migrations/202611130002_pairing_codes.sql', import.meta.url), 'utf8');
-const revisionMigration = await readFile(new URL('../supabase/migrations/202611130003_scope_chat_revision_updates.sql', import.meta.url), 'utf8');
-const devicesMigration = await readFile(new URL('../supabase/migrations/202611130004_devices_and_reactions.sql', import.meta.url), 'utf8');
+const migration = await readFile(new URL('../supabase/history/001-025/202611130001_dyskusje.sql', import.meta.url), 'utf8');
+const numericMigration = await readFile(new URL('../supabase/history/001-025/202611130002_pairing_codes.sql', import.meta.url), 'utf8');
+const revisionMigration = await readFile(new URL('../supabase/history/001-025/202611130003_scope_chat_revision_updates.sql', import.meta.url), 'utf8');
+const devicesMigration = await readFile(new URL('../supabase/history/001-025/202611130004_devices_and_reactions.sql', import.meta.url), 'utf8');
 const signatures = {
   rooms: [],
   bind: ['p_room', 'p_proof', 'p_browser'],
@@ -48,9 +48,9 @@ async function database(t, legacy = false, beforeAccess = null) {
     await db.exec(numericMigration);
     await db.exec(revisionMigration);
     await db.exec(devicesMigration);
-    await db.exec(await readFile(new URL('../supabase/migrations/202611130005_notification_inbox.sql', import.meta.url), 'utf8'));
+    await db.exec(await readFile(new URL('../supabase/history/001-025/202611130005_notification_inbox.sql', import.meta.url), 'utf8'));
     for (const file of ['202611130006_web_push.sql', '202611130007_unified_notifications.sql', '202611130008_device_revocation_audit.sql', '202611130009_push_message_preview.sql']) {
-      await db.exec(await readFile(new URL('../supabase/migrations/' + file, import.meta.url), 'utf8'));
+      await db.exec(await readFile(new URL('../supabase/history/001-025/' + file, import.meta.url), 'utf8'));
     }
     await beforeAccess?.(db);
     await db.exec(`create schema auth;
@@ -59,10 +59,10 @@ async function database(t, legacy = false, beforeAccess = null) {
       create function auth.jwt() returns jsonb language sql as $$select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb$$;
       create function auth.uid() returns uuid language sql as $$select (auth.jwt()->>'sub')::uuid$$;`);
     for (const file of ['202611140010_room_access.sql', '202611140011_admin_panel.sql', '202611140012_device_push_categories.sql', '202611140013_admin_history.sql']) {
-      await db.exec(await readFile(new URL('../supabase/migrations/' + file, import.meta.url), 'utf8'));
+      await db.exec(await readFile(new URL('../supabase/history/001-025/' + file, import.meta.url), 'utf8'));
     }
   }
-  if (!legacy) await db.exec(await readFile(new URL('../supabase/migrations/202611190019_chat_navigation_count.sql', import.meta.url), 'utf8'));
+  if (!legacy) await db.exec(await readFile(new URL('../supabase/history/001-025/202611190019_chat_navigation_count.sql', import.meta.url), 'utf8'));
   const rpc = (method, args) => db.transaction(async tx => {
     await tx.exec('set local role anon');
     const signature = legacy ? signatures[method].filter(key => key !== 'p_browser') : signatures[method];

@@ -1,0 +1,4235 @@
+{
+  "constraints": [
+    {
+      "definition": "PRIMARY KEY (id)",
+      "name": "announcements_pkey",
+      "relation": "g19_private.announcements",
+      "validated": true
+    },
+    {
+      "definition": "CHECK ((state = ANY (ARRAY['draft'::text, 'published'::text, 'withdrawn'::text])))",
+      "name": "announcements_state_check",
+      "relation": "g19_private.announcements",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (device_id) REFERENCES g19_private.devices(id)",
+      "name": "blocked_attempts_device_id_fkey",
+      "relation": "g19_private.blocked_attempts",
+      "validated": true
+    },
+    {
+      "definition": "PRIMARY KEY (id)",
+      "name": "blocked_attempts_pkey",
+      "relation": "g19_private.blocked_attempts",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (room) REFERENCES g19_private.rooms(room)",
+      "name": "blocked_attempts_room_fkey",
+      "relation": "g19_private.blocked_attempts",
+      "validated": true
+    },
+    {
+      "definition": "PRIMARY KEY (room, browser_hash)",
+      "name": "blocked_browsers_pkey",
+      "relation": "g19_private.blocked_browsers",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (room) REFERENCES g19_private.rooms(room)",
+      "name": "blocked_browsers_room_fkey",
+      "relation": "g19_private.blocked_browsers",
+      "validated": true
+    },
+    {
+      "definition": "PRIMARY KEY (singleton)",
+      "name": "chat_revision_pkey",
+      "relation": "g19_private.chat_revision",
+      "validated": true
+    },
+    {
+      "definition": "CHECK (singleton)",
+      "name": "chat_revision_singleton_check",
+      "relation": "g19_private.chat_revision",
+      "validated": true
+    },
+    {
+      "definition": "CHECK ((device_kind = ANY (ARRAY['phone'::text, 'computer'::text, 'other'::text])))",
+      "name": "devices_device_kind_check",
+      "relation": "g19_private.devices",
+      "validated": true
+    },
+    {
+      "definition": "UNIQUE (enrollment_hash)",
+      "name": "devices_enrollment_hash_key",
+      "relation": "g19_private.devices",
+      "validated": true
+    },
+    {
+      "definition": "PRIMARY KEY (id)",
+      "name": "devices_pkey",
+      "relation": "g19_private.devices",
+      "validated": true
+    },
+    {
+      "definition": "CHECK ((revoke_reason = ANY (ARRAY['resident'::text, 'admin'::text])))",
+      "name": "devices_revoke_reason_check",
+      "relation": "g19_private.devices",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (room) REFERENCES g19_private.rooms(room)",
+      "name": "devices_room_fkey",
+      "relation": "g19_private.devices",
+      "validated": true
+    },
+    {
+      "definition": "UNIQUE (token_hash)",
+      "name": "devices_token_hash_key",
+      "relation": "g19_private.devices",
+      "validated": true
+    },
+    {
+      "definition": "PRIMARY KEY (request_id)",
+      "name": "manual_duty_push_pkey",
+      "relation": "g19_private.manual_duty_push",
+      "validated": true
+    },
+    {
+      "definition": "CHECK (((room >= 1) AND (room <= 4)))",
+      "name": "manual_duty_push_room_check",
+      "relation": "g19_private.manual_duty_push",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (job_id) REFERENCES g19_private.manual_duty_push(request_id)",
+      "name": "manual_duty_push_aliases_job_id_fkey",
+      "relation": "g19_private.manual_duty_push_aliases",
+      "validated": true
+    },
+    {
+      "definition": "PRIMARY KEY (request_id)",
+      "name": "manual_duty_push_aliases_pkey",
+      "relation": "g19_private.manual_duty_push_aliases",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (notification_id) REFERENCES g19_private.notification_inbox(id) ON DELETE CASCADE",
+      "name": "manual_duty_recipients_notification_id_fkey",
+      "relation": "g19_private.manual_duty_recipients",
+      "validated": true
+    },
+    {
+      "definition": "CHECK ((outcome = ANY (ARRAY['sent'::text, 'failed'::text, 'gone'::text])))",
+      "name": "manual_duty_recipients_outcome_check",
+      "relation": "g19_private.manual_duty_recipients",
+      "validated": true
+    },
+    {
+      "definition": "PRIMARY KEY (notification_id)",
+      "name": "manual_duty_recipients_pkey",
+      "relation": "g19_private.manual_duty_recipients",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (request_id) REFERENCES g19_private.manual_duty_push(request_id)",
+      "name": "manual_duty_recipients_request_id_fkey",
+      "relation": "g19_private.manual_duty_recipients",
+      "validated": true
+    },
+    {
+      "definition": "CHECK (((char_length(body) >= 1) AND (char_length(body) <= 1500)))",
+      "name": "messages_body_check",
+      "relation": "g19_private.messages",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (device_id) REFERENCES g19_private.devices(id)",
+      "name": "messages_device_id_fkey",
+      "relation": "g19_private.messages",
+      "validated": true
+    },
+    {
+      "definition": "UNIQUE (device_id, request_id)",
+      "name": "messages_device_id_request_id_key",
+      "relation": "g19_private.messages",
+      "validated": true
+    },
+    {
+      "definition": "PRIMARY KEY (id)",
+      "name": "messages_pkey",
+      "relation": "g19_private.messages",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (reply_to) REFERENCES g19_private.messages(id)",
+      "name": "messages_reply_to_fkey",
+      "relation": "g19_private.messages",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (sender_period) REFERENCES g19_private.private_periods(id)",
+      "name": "messages_sender_period_fkey",
+      "relation": "g19_private.messages",
+      "validated": true
+    },
+    {
+      "definition": "PRIMARY KEY (room, starts_on)",
+      "name": "missed_duties_pkey",
+      "relation": "g19_private.missed_duties",
+      "validated": true
+    },
+    {
+      "definition": "CHECK (((room >= 1) AND (room <= 4)))",
+      "name": "missed_duties_room_check",
+      "relation": "g19_private.missed_duties",
+      "validated": true
+    },
+    {
+      "definition": "CHECK ((category = ANY (ARRAY['messages'::text, 'announcements'::text, 'duties'::text])))",
+      "name": "notification_inbox_category_check",
+      "relation": "g19_private.notification_inbox",
+      "validated": true
+    },
+    {
+      "definition": "UNIQUE (device_id, category, event_key)",
+      "name": "notification_inbox_device_id_category_event_key_key",
+      "relation": "g19_private.notification_inbox",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (device_id) REFERENCES g19_private.devices(id)",
+      "name": "notification_inbox_device_id_fkey",
+      "relation": "g19_private.notification_inbox",
+      "validated": true
+    },
+    {
+      "definition": "PRIMARY KEY (id)",
+      "name": "notification_inbox_pkey",
+      "relation": "g19_private.notification_inbox",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (private_conversation_id, private_message_id) REFERENCES g19_private.private_messages(conversation_id, id)",
+      "name": "private_notification_message",
+      "relation": "g19_private.notification_inbox",
+      "validated": true
+    },
+    {
+      "definition": "CHECK ((((private_conversation_id IS NULL) AND (private_message_id IS NULL)) OR ((private_conversation_id IS NOT NULL) AND (private_message_id IS NOT NULL) AND (category = 'messages'::text) AND (event_key = ('private:'::text || (private_message_id)::text)) AND (target = ('#dyskusje/prywatne/'::text || (private_conversation_id)::text)) AND (title = 'Nowa wiadomość prywatna'::text) AND (description ~ '^Pokój nr [1-4]$'::text))))",
+      "name": "private_notification_shape",
+      "relation": "g19_private.notification_inbox",
+      "validated": true
+    },
+    {
+      "definition": "PRIMARY KEY (room, generation)",
+      "name": "notification_preferences_pkey",
+      "relation": "g19_private.notification_preferences",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (room) REFERENCES g19_private.rooms(room)",
+      "name": "notification_preferences_room_fkey",
+      "relation": "g19_private.notification_preferences",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (device_id) REFERENCES g19_private.devices(id)",
+      "name": "notification_presence_device_id_fkey",
+      "relation": "g19_private.notification_presence",
+      "validated": true
+    },
+    {
+      "definition": "PRIMARY KEY (device_id, tab)",
+      "name": "notification_presence_pkey",
+      "relation": "g19_private.notification_presence",
+      "validated": true
+    },
+    {
+      "definition": "PRIMARY KEY (room)",
+      "name": "pair_attempts_pkey",
+      "relation": "g19_private.pair_attempts",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (room) REFERENCES g19_private.rooms(room)",
+      "name": "pair_attempts_room_fkey",
+      "relation": "g19_private.pair_attempts",
+      "validated": true
+    },
+    {
+      "definition": "UNIQUE (claim_hash)",
+      "name": "pairings_claim_hash_key",
+      "relation": "g19_private.pairings",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (device_id) REFERENCES g19_private.devices(id)",
+      "name": "pairings_device_id_fkey",
+      "relation": "g19_private.pairings",
+      "validated": true
+    },
+    {
+      "definition": "CHECK ((numeric_code ~ '^[0-9]{6}$'::text))",
+      "name": "pairings_numeric_code_check",
+      "relation": "g19_private.pairings",
+      "validated": true
+    },
+    {
+      "definition": "UNIQUE (numeric_code)",
+      "name": "pairings_numeric_code_key",
+      "relation": "g19_private.pairings",
+      "validated": true
+    },
+    {
+      "definition": "PRIMARY KEY (id)",
+      "name": "pairings_pkey",
+      "relation": "g19_private.pairings",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (room) REFERENCES g19_private.rooms(room)",
+      "name": "pairings_room_fkey",
+      "relation": "g19_private.pairings",
+      "validated": true
+    },
+    {
+      "definition": "CHECK ((state = ANY (ARRAY['pending'::text, 'approved'::text, 'rejected'::text, 'claimed'::text, 'cancelled'::text])))",
+      "name": "pairings_state_check",
+      "relation": "g19_private.pairings",
+      "validated": true
+    },
+    {
+      "definition": "PRIMARY KEY (singleton)",
+      "name": "private_chat_settings_pkey",
+      "relation": "g19_private.private_chat_settings",
+      "validated": true
+    },
+    {
+      "definition": "CHECK (singleton)",
+      "name": "private_chat_settings_singleton_check",
+      "relation": "g19_private.private_chat_settings",
+      "validated": true
+    },
+    {
+      "definition": "CHECK ((room_low < room_high))",
+      "name": "private_conversations_check",
+      "relation": "g19_private.private_conversations",
+      "validated": true
+    },
+    {
+      "definition": "PRIMARY KEY (id)",
+      "name": "private_conversations_pkey",
+      "relation": "g19_private.private_conversations",
+      "validated": true
+    },
+    {
+      "definition": "CHECK ((revision >= 0))",
+      "name": "private_conversations_revision_check",
+      "relation": "g19_private.private_conversations",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (room_high, period_high) REFERENCES g19_private.private_periods(room, id)",
+      "name": "private_conversations_room_high_period_high_fkey",
+      "relation": "g19_private.private_conversations",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (room_low, period_low) REFERENCES g19_private.private_periods(room, id)",
+      "name": "private_conversations_room_low_period_low_fkey",
+      "relation": "g19_private.private_conversations",
+      "validated": true
+    },
+    {
+      "definition": "UNIQUE (room_low, period_low, room_high, period_high)",
+      "name": "private_conversations_room_low_period_low_room_high_period__key",
+      "relation": "g19_private.private_conversations",
+      "validated": true
+    },
+    {
+      "definition": "UNIQUE (period_id)",
+      "name": "private_current_period_period_id_key",
+      "relation": "g19_private.private_current_period",
+      "validated": true
+    },
+    {
+      "definition": "PRIMARY KEY (room)",
+      "name": "private_current_period_pkey",
+      "relation": "g19_private.private_current_period",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (room) REFERENCES g19_private.rooms(room)",
+      "name": "private_current_period_room_fkey",
+      "relation": "g19_private.private_current_period",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (room, period_id) REFERENCES g19_private.private_periods(room, id)",
+      "name": "private_current_period_room_period_id_fkey",
+      "relation": "g19_private.private_current_period",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (conversation_id) REFERENCES g19_private.private_conversations(id)",
+      "name": "private_members_conversation_id_fkey",
+      "relation": "g19_private.private_members",
+      "validated": true
+    },
+    {
+      "definition": "UNIQUE (conversation_id, room, period_id)",
+      "name": "private_members_conversation_id_room_period_id_key",
+      "relation": "g19_private.private_members",
+      "validated": true
+    },
+    {
+      "definition": "PRIMARY KEY (conversation_id, room)",
+      "name": "private_members_pkey",
+      "relation": "g19_private.private_members",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (room, period_id) REFERENCES g19_private.private_periods(room, id)",
+      "name": "private_members_room_period_id_fkey",
+      "relation": "g19_private.private_members",
+      "validated": true
+    },
+    {
+      "definition": "CHECK (((char_length(body) >= 1) AND (char_length(body) <= 1500)))",
+      "name": "private_messages_body_check",
+      "relation": "g19_private.private_messages",
+      "validated": true
+    },
+    {
+      "definition": "CHECK (((reply_to IS NULL) OR (reply_to <> id)))",
+      "name": "private_messages_check",
+      "relation": "g19_private.private_messages",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (conversation_id) REFERENCES g19_private.private_conversations(id)",
+      "name": "private_messages_conversation_id_fkey",
+      "relation": "g19_private.private_messages",
+      "validated": true
+    },
+    {
+      "definition": "UNIQUE (conversation_id, id)",
+      "name": "private_messages_conversation_id_id_key",
+      "relation": "g19_private.private_messages",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (conversation_id, reply_to) REFERENCES g19_private.private_messages(conversation_id, id)",
+      "name": "private_messages_conversation_id_reply_to_fkey",
+      "relation": "g19_private.private_messages",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (conversation_id, sender_room, sender_period) REFERENCES g19_private.private_members(conversation_id, room, period_id)",
+      "name": "private_messages_conversation_id_sender_room_sender_period_fkey",
+      "relation": "g19_private.private_messages",
+      "validated": true
+    },
+    {
+      "definition": "UNIQUE (conversation_id, seq)",
+      "name": "private_messages_conversation_id_seq_key",
+      "relation": "g19_private.private_messages",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (device_id) REFERENCES g19_private.devices(id)",
+      "name": "private_messages_device_id_fkey",
+      "relation": "g19_private.private_messages",
+      "validated": true
+    },
+    {
+      "definition": "UNIQUE (device_id, request_id)",
+      "name": "private_messages_device_id_request_id_key",
+      "relation": "g19_private.private_messages",
+      "validated": true
+    },
+    {
+      "definition": "PRIMARY KEY (id)",
+      "name": "private_messages_pkey",
+      "relation": "g19_private.private_messages",
+      "validated": true
+    },
+    {
+      "definition": "CHECK ((seq > 0))",
+      "name": "private_messages_seq_check",
+      "relation": "g19_private.private_messages",
+      "validated": true
+    },
+    {
+      "definition": "CHECK (((ended_at IS NULL) OR (ended_at >= started_at)))",
+      "name": "private_periods_check",
+      "relation": "g19_private.private_periods",
+      "validated": true
+    },
+    {
+      "definition": "PRIMARY KEY (id)",
+      "name": "private_periods_pkey",
+      "relation": "g19_private.private_periods",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (room) REFERENCES g19_private.rooms(room)",
+      "name": "private_periods_room_fkey",
+      "relation": "g19_private.private_periods",
+      "validated": true
+    },
+    {
+      "definition": "UNIQUE (room, id)",
+      "name": "private_periods_room_id_key",
+      "relation": "g19_private.private_periods",
+      "validated": true
+    },
+    {
+      "definition": "CHECK ((active_until >= active_since))",
+      "name": "private_presence_check",
+      "relation": "g19_private.private_presence",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (conversation_id) REFERENCES g19_private.private_conversations(id)",
+      "name": "private_presence_conversation_id_fkey",
+      "relation": "g19_private.private_presence",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (device_id) REFERENCES g19_private.devices(id)",
+      "name": "private_presence_device_id_fkey",
+      "relation": "g19_private.private_presence",
+      "validated": true
+    },
+    {
+      "definition": "PRIMARY KEY (device_id, tab)",
+      "name": "private_presence_pkey",
+      "relation": "g19_private.private_presence",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (conversation_id, last_read_seq) REFERENCES g19_private.private_messages(conversation_id, seq)",
+      "name": "private_read_cursors_conversation_id_last_read_seq_fkey",
+      "relation": "g19_private.private_read_cursors",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (conversation_id, room, period_id) REFERENCES g19_private.private_members(conversation_id, room, period_id)",
+      "name": "private_read_cursors_conversation_id_room_period_id_fkey",
+      "relation": "g19_private.private_read_cursors",
+      "validated": true
+    },
+    {
+      "definition": "PRIMARY KEY (conversation_id, room, period_id)",
+      "name": "private_read_cursors_pkey",
+      "relation": "g19_private.private_read_cursors",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (notification_id) REFERENCES g19_private.notification_inbox(id)",
+      "name": "push_delivery_notification_id_fkey",
+      "relation": "g19_private.push_delivery",
+      "validated": true
+    },
+    {
+      "definition": "PRIMARY KEY (notification_id)",
+      "name": "push_delivery_pkey",
+      "relation": "g19_private.push_delivery",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (device_id) REFERENCES g19_private.devices(id)",
+      "name": "push_subscriptions_device_id_fkey",
+      "relation": "g19_private.push_subscriptions",
+      "validated": true
+    },
+    {
+      "definition": "UNIQUE (endpoint)",
+      "name": "push_subscriptions_endpoint_key",
+      "relation": "g19_private.push_subscriptions",
+      "validated": true
+    },
+    {
+      "definition": "PRIMARY KEY (device_id)",
+      "name": "push_subscriptions_pkey",
+      "relation": "g19_private.push_subscriptions",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (message_id) REFERENCES g19_private.messages(id)",
+      "name": "reactions_message_id_fkey",
+      "relation": "g19_private.reactions",
+      "validated": true
+    },
+    {
+      "definition": "PRIMARY KEY (message_id, room, generation)",
+      "name": "reactions_pkey",
+      "relation": "g19_private.reactions",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (room) REFERENCES g19_private.rooms(room)",
+      "name": "reactions_room_fkey",
+      "relation": "g19_private.reactions",
+      "validated": true
+    },
+    {
+      "definition": "CHECK ((vote = ANY (ARRAY['-1'::integer, 1])))",
+      "name": "reactions_vote_check",
+      "relation": "g19_private.reactions",
+      "validated": true
+    },
+    {
+      "definition": "CHECK ((action = ANY (ARRAY['release_room'::text, 'detach_device'::text])))",
+      "name": "room_reset_audit_action_check",
+      "relation": "g19_private.room_reset_audit",
+      "validated": true
+    },
+    {
+      "definition": "PRIMARY KEY (id)",
+      "name": "room_reset_audit_pkey",
+      "relation": "g19_private.room_reset_audit",
+      "validated": true
+    },
+    {
+      "definition": "CHECK ((result = 'revoked'::text))",
+      "name": "room_reset_audit_result_check",
+      "relation": "g19_private.room_reset_audit",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (room) REFERENCES g19_private.rooms(room)",
+      "name": "room_reset_audit_room_fkey",
+      "relation": "g19_private.room_reset_audit",
+      "validated": true
+    },
+    {
+      "definition": "PRIMARY KEY (room)",
+      "name": "rooms_pkey",
+      "relation": "g19_private.rooms",
+      "validated": true
+    },
+    {
+      "definition": "CHECK (((room >= 1) AND (room <= 4)))",
+      "name": "rooms_room_check",
+      "relation": "g19_private.rooms",
+      "validated": true
+    },
+    {
+      "definition": "PRIMARY KEY (singleton)",
+      "name": "web_admin_pkey",
+      "relation": "g19_private.web_admin",
+      "validated": true
+    },
+    {
+      "definition": "CHECK (singleton)",
+      "name": "web_admin_singleton_check",
+      "relation": "g19_private.web_admin",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id)",
+      "name": "web_admin_user_id_fkey",
+      "relation": "g19_private.web_admin",
+      "validated": true
+    }
+  ],
+  "func": [
+    {
+      "acl": [
+        "postgres:EXECUTE:f"
+      ],
+      "args": "p_room smallint, p_generation integer",
+      "body": "2b88c9dd87c59dc2e9b6fe60143a8927",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": false,
+      "name": "active_devices",
+      "owner": "postgres",
+      "returns": "bigint",
+      "schema": "g19_private",
+      "volatility": "s"
+    },
+    {
+      "acl": [
+        "postgres:EXECUTE:f"
+      ],
+      "args": "p_published_at timestamp with time zone",
+      "body": "e5922c200a389b5ef308d8c18bcc8c2b",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": false,
+      "name": "announcement_default_expiry",
+      "owner": "postgres",
+      "returns": "timestamp with time zone",
+      "schema": "g19_private",
+      "volatility": "s"
+    },
+    {
+      "acl": [
+        "postgres:EXECUTE:f"
+      ],
+      "args": "p_id text, p_for_push boolean",
+      "body": "faccf48ba6f676e6d2f6528e7a39bef8",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": false,
+      "name": "announcement_is_active",
+      "owner": "postgres",
+      "returns": "boolean",
+      "schema": "g19_private",
+      "volatility": "s"
+    },
+    {
+      "acl": [
+        "postgres:EXECUTE:f"
+      ],
+      "args": "p_nodes jsonb",
+      "body": "343825907f49a74de8a02f1ae5437f9a",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": false,
+      "name": "announcement_plain_text",
+      "owner": "postgres",
+      "returns": "text",
+      "schema": "g19_private",
+      "volatility": "i"
+    },
+    {
+      "acl": [
+        "postgres:EXECUTE:f"
+      ],
+      "args": "",
+      "body": "cab3b20668434acf55044451d04b50b8",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": false,
+      "name": "classify_browser",
+      "owner": "postgres",
+      "returns": "trigger",
+      "schema": "g19_private",
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        "postgres:EXECUTE:f"
+      ],
+      "args": "p_body text",
+      "body": "438f092fbdaacdd450b6d861ee032872",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": false,
+      "name": "clean_message",
+      "owner": "postgres",
+      "returns": "text",
+      "schema": "g19_private",
+      "volatility": "i"
+    },
+    {
+      "acl": [
+        "postgres:EXECUTE:f"
+      ],
+      "args": "",
+      "body": "079d8c8e32105c2303c1f028e2108804",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": false,
+      "name": "drop_private_presence_revoked",
+      "owner": "postgres",
+      "returns": "trigger",
+      "schema": "g19_private",
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        "postgres:EXECUTE:f"
+      ],
+      "args": "",
+      "body": "dd5ab72272adc319cadfdd91e46b6c93",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": false,
+      "name": "drop_revoked_subscription",
+      "owner": "postgres",
+      "returns": "trigger",
+      "schema": "g19_private",
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        "postgres:EXECUTE:f"
+      ],
+      "args": "p_now timestamp with time zone",
+      "body": "7caa582dc1f3caedf97babbee24574dd",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": false,
+      "name": "duty_reminder",
+      "owner": "postgres",
+      "returns": "TABLE(duty_room integer, saturday date, due_at timestamp with time zone)",
+      "schema": "g19_private",
+      "volatility": "s"
+    },
+    {
+      "acl": [
+        "postgres:EXECUTE:f"
+      ],
+      "args": "p_token text, p_categories text[], p_private boolean",
+      "body": "7bcc4be046011588df3b463c48c700bd",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": false,
+      "name": "inbox_snapshot",
+      "owner": "postgres",
+      "returns": "jsonb",
+      "schema": "g19_private",
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        "postgres:EXECUTE:f"
+      ],
+      "args": "p_token text",
+      "body": "26d2bd662ebec879991d710e39d4e2a8",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": false,
+      "name": "lock_device",
+      "owner": "postgres",
+      "returns": "g19_private.devices",
+      "schema": "g19_private",
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        "postgres:EXECUTE:f"
+      ],
+      "args": "p_token text",
+      "body": "eb766b3bb9bd9eac9169afaab8c11e96",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": false,
+      "name": "lock_device_room",
+      "owner": "postgres",
+      "returns": "g19_private.devices",
+      "schema": "g19_private",
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        "postgres:EXECUTE:f"
+      ],
+      "args": "p_request_id uuid",
+      "body": "2d629adbf9ddecb2d6babb3f678d9299",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": false,
+      "name": "manual_duty_result",
+      "owner": "postgres",
+      "returns": "jsonb",
+      "schema": "g19_private",
+      "volatility": "s"
+    },
+    {
+      "acl": [
+        "postgres:EXECUTE:f"
+      ],
+      "args": "p_actor g19_private.devices, p_conversation uuid, p_seen bigint",
+      "body": "73fa82d3c87394a83a5db7d816837aa3",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": false,
+      "name": "mark_private_read",
+      "owner": "postgres",
+      "returns": "void",
+      "schema": "g19_private",
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        "postgres:EXECUTE:f"
+      ],
+      "args": "p_room smallint, p_generation integer, p_category text",
+      "body": "36788f88936cdaeac7d5e519c67d3b33",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": false,
+      "name": "notification_enabled",
+      "owner": "postgres",
+      "returns": "boolean",
+      "schema": "g19_private",
+      "volatility": "s"
+    },
+    {
+      "acl": [
+        "postgres:EXECUTE:f"
+      ],
+      "args": "",
+      "body": "b7e6aee7a8a57916aa3ec88122a0fb28",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": false,
+      "name": "notify_message",
+      "owner": "postgres",
+      "returns": "trigger",
+      "schema": "g19_private",
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        "postgres:EXECUTE:f"
+      ],
+      "args": "",
+      "body": "c1af4b2d9948993f913ce15dcdfce340",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": false,
+      "name": "notify_private_message",
+      "owner": "postgres",
+      "returns": "trigger",
+      "schema": "g19_private",
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        "postgres:EXECUTE:f"
+      ],
+      "args": "p_device uuid, p_conversation uuid",
+      "body": "82bbe763e1867bb96300e72ad3a6b04e",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": false,
+      "name": "private_readable",
+      "owner": "postgres",
+      "returns": "boolean",
+      "schema": "g19_private",
+      "volatility": "s"
+    },
+    {
+      "acl": [
+        "postgres:EXECUTE:f"
+      ],
+      "args": "p_room smallint, p_period uuid, p_conversation uuid",
+      "body": "aa8bf8fe5de44a43229cf417b368eeac",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": false,
+      "name": "private_unread",
+      "owner": "postgres",
+      "returns": "bigint",
+      "schema": "g19_private",
+      "volatility": "s"
+    },
+    {
+      "acl": [
+        "postgres:EXECUTE:f"
+      ],
+      "args": "p_conversation uuid",
+      "body": "b4f24918cd4f1b70af5464c2fb71125f",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": false,
+      "name": "private_writable",
+      "owner": "postgres",
+      "returns": "boolean",
+      "schema": "g19_private",
+      "volatility": "s"
+    },
+    {
+      "acl": [
+        "postgres:EXECUTE:f"
+      ],
+      "args": "p_room smallint, p_generation integer, p_hash bytea",
+      "body": "29334ce8b358fe661182e6a6e664cda5",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": false,
+      "name": "record_blocked_attempt",
+      "owner": "postgres",
+      "returns": "void",
+      "schema": "g19_private",
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        "postgres:EXECUTE:f"
+      ],
+      "args": "p_room smallint, p_generation integer",
+      "body": "81fa160d8cbaa1be7d3bf3afd3409011",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": false,
+      "name": "release_empty_room",
+      "owner": "postgres",
+      "returns": "void",
+      "schema": "g19_private",
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        "postgres:EXECUTE:f"
+      ],
+      "args": "p_token text, p_conversation uuid",
+      "body": "17be61e150b2e0b0e130c3ec79b9ccd6",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": false,
+      "name": "require_private_conversation",
+      "owner": "postgres",
+      "returns": "g19_private.private_conversations",
+      "schema": "g19_private",
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        "postgres:EXECUTE:f"
+      ],
+      "args": "",
+      "body": "c9d008abc36b45dfa9e116d8f5760e68",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": false,
+      "name": "require_private_enabled",
+      "owner": "postgres",
+      "returns": "void",
+      "schema": "g19_private",
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        "postgres:EXECUTE:f"
+      ],
+      "args": "",
+      "body": "38f82d18cafcf021571f2324f3cfd3dc",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": false,
+      "name": "require_web_admin",
+      "owner": "postgres",
+      "returns": "uuid",
+      "schema": "g19_private",
+      "volatility": "s"
+    },
+    {
+      "acl": [
+        "postgres:EXECUTE:f"
+      ],
+      "args": "p_token text, p_conversation uuid",
+      "body": "45900206ebebfc41f81113417973e5c7",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": false,
+      "name": "require_writable_private_conversation",
+      "owner": "postgres",
+      "returns": "g19_private.private_conversations",
+      "schema": "g19_private",
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        "postgres:EXECUTE:f"
+      ],
+      "args": "",
+      "body": "9e6dd0fa13d4175aaa02545a756f1b1c",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": false,
+      "name": "rotate_private_period",
+      "owner": "postgres",
+      "returns": "trigger",
+      "schema": "g19_private",
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        "postgres:EXECUTE:f"
+      ],
+      "args": "",
+      "body": "997e2d70efa51918bb6cde6afbe473d5",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": false,
+      "name": "seed_private_members",
+      "owner": "postgres",
+      "returns": "trigger",
+      "schema": "g19_private",
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        "postgres:EXECUTE:f"
+      ],
+      "args": "p_token text",
+      "body": "fba3d3fee07bfdde5c42af668507765b",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": false,
+      "name": "token_hash",
+      "owner": "postgres",
+      "returns": "bytea",
+      "schema": "g19_private",
+      "volatility": "i"
+    },
+    {
+      "acl": [
+        "postgres:EXECUTE:f"
+      ],
+      "args": "p_room integer, p_starts_on date",
+      "body": "5ceb299d0fef5044d5bf6addb8d43a44",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": false,
+      "name": "valid_duty",
+      "owner": "postgres",
+      "returns": "boolean",
+      "schema": "g19_private",
+      "volatility": "i"
+    },
+    {
+      "acl": [
+        "postgres:EXECUTE:f"
+      ],
+      "args": "p_nodes jsonb, p_depth integer",
+      "body": "87aa7d018c8b66b5776e5e9aa4c02e05",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": false,
+      "name": "validate_announcement_nodes",
+      "owner": "postgres",
+      "returns": "void",
+      "schema": "g19_private",
+      "volatility": "i"
+    },
+    {
+      "acl": [
+        "postgres:EXECUTE:f"
+      ],
+      "args": "",
+      "body": "86a9f09e3d1536f5ea6dfa18cae04932",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": false,
+      "name": "validate_private_message",
+      "owner": "postgres",
+      "returns": "trigger",
+      "schema": "g19_private",
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        "g19_room_admin:EXECUTE:f",
+        "postgres:EXECUTE:f"
+      ],
+      "args": "p_room integer, p_generation integer, p_active_devices integer",
+      "body": "b3e399e3a66454be63482b31c0da4248",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": true,
+      "name": "g19_admin_change_resident",
+      "owner": "postgres",
+      "returns": "integer",
+      "schema": "public",
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        "g19_room_admin:EXECUTE:f",
+        "postgres:EXECUTE:f"
+      ],
+      "args": "",
+      "body": "d5e6e2dc95362a3d5d2e9b8b70016ab0",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": true,
+      "name": "g19_admin_rooms",
+      "owner": "postgres",
+      "returns": "TABLE(room smallint, generation integer, active_devices bigint, occupied boolean)",
+      "schema": "public",
+      "volatility": "s"
+    },
+    {
+      "acl": [
+        "postgres:EXECUTE:f",
+        "service_role:EXECUTE:f"
+      ],
+      "args": "p_id bigint",
+      "body": "af10d7042e627ba8f8b8cc1c04a12785",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": true,
+      "name": "g19_announcement_delivery_active",
+      "owner": "postgres",
+      "returns": "boolean",
+      "schema": "public",
+      "volatility": "s"
+    },
+    {
+      "acl": [
+        "anon:EXECUTE:f",
+        "postgres:EXECUTE:f"
+      ],
+      "args": "p_room integer, p_proof text, p_browser text",
+      "body": "4ca61d13a4c3c695733559bffd204205",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": true,
+      "name": "g19_bind",
+      "owner": "postgres",
+      "returns": "jsonb",
+      "schema": "public",
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        "anon:EXECUTE:f",
+        "postgres:EXECUTE:f"
+      ],
+      "args": "",
+      "body": "c008a654be288e6ceb88f83dd676d41c",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": true,
+      "name": "g19_chat_capabilities",
+      "owner": "postgres",
+      "returns": "jsonb",
+      "schema": "public",
+      "volatility": "s"
+    },
+    {
+      "acl": [
+        "anon:EXECUTE:f",
+        "postgres:EXECUTE:f"
+      ],
+      "args": "p_token text, p_seen bigint",
+      "body": "ff841570bf4c1516ccadd88bb5d0f464",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": true,
+      "name": "g19_chat_navigation_count",
+      "owner": "postgres",
+      "returns": "jsonb",
+      "schema": "public",
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        "postgres:EXECUTE:f",
+        "service_role:EXECUTE:f"
+      ],
+      "args": "p_duty_enabled boolean",
+      "body": "215c56c0345f1a66585f163a302f686a",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": true,
+      "name": "g19_db_notification_tick",
+      "owner": "postgres",
+      "returns": "void",
+      "schema": "public",
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        "anon:EXECUTE:f",
+        "postgres:EXECUTE:f"
+      ],
+      "args": "p_token text, p_message bigint",
+      "body": "11cee969657c2fb04e6f493c83898ab5",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": true,
+      "name": "g19_general_message",
+      "owner": "postgres",
+      "returns": "jsonb",
+      "schema": "public",
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        "postgres:EXECUTE:f"
+      ],
+      "args": "p_token text, p_before bigint, p_version bigint",
+      "body": "f25069bab968be3de8c3ca6579e80788",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": true,
+      "name": "g19_legacy_read",
+      "owner": "postgres",
+      "returns": "jsonb",
+      "schema": "public",
+      "volatility": "s"
+    },
+    {
+      "acl": [
+        "postgres:EXECUTE:f"
+      ],
+      "args": "p_token text, p_request uuid, p_body text",
+      "body": "fe220a72756f1b9113fa87262ac8eaae",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": true,
+      "name": "g19_legacy_send",
+      "owner": "postgres",
+      "returns": "text",
+      "schema": "public",
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        "postgres:EXECUTE:f",
+        "service_role:EXECUTE:f"
+      ],
+      "args": "p_notification bigint",
+      "body": "857d77872d308e0e6ac3e41c88d625d2",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": true,
+      "name": "g19_manual_duty_delivery_active",
+      "owner": "postgres",
+      "returns": "boolean",
+      "schema": "public",
+      "volatility": "s"
+    },
+    {
+      "acl": [
+        "anon:EXECUTE:f",
+        "authenticated:EXECUTE:f",
+        "postgres:EXECUTE:f"
+      ],
+      "args": "",
+      "body": "da9dd77fa8c36cc77af841ec11dfe246",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": true,
+      "name": "g19_missed_duties",
+      "owner": "postgres",
+      "returns": "jsonb",
+      "schema": "public",
+      "volatility": "s"
+    },
+    {
+      "acl": [
+        "anon:EXECUTE:f",
+        "postgres:EXECUTE:f"
+      ],
+      "args": "p_token text, p_kind text, p_browser text",
+      "body": "b838de65c12a963756280faa46551ad3",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": true,
+      "name": "g19_my_devices",
+      "owner": "postgres",
+      "returns": "jsonb",
+      "schema": "public",
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        "anon:EXECUTE:f",
+        "postgres:EXECUTE:f"
+      ],
+      "args": "p_token text, p_tab uuid, p_active boolean, p_seen bigint, p_presented bigint[]",
+      "body": "d45a2fc7292aaa2aec68be202835a6dc",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": true,
+      "name": "g19_notification_activity",
+      "owner": "postgres",
+      "returns": "void",
+      "schema": "public",
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        "anon:EXECUTE:f",
+        "postgres:EXECUTE:f"
+      ],
+      "args": "p_token text, p_tab uuid, p_active boolean, p_seen bigint, p_presented bigint[]",
+      "body": "ce56ef8c7d323931028139b7dd43d878",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": true,
+      "name": "g19_notification_activity_v2",
+      "owner": "postgres",
+      "returns": "void",
+      "schema": "public",
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        "anon:EXECUTE:f",
+        "postgres:EXECUTE:f"
+      ],
+      "args": "p_token text, p_categories text[], p_initialize boolean",
+      "body": "5817eaab6211027ca4d0abd309491677",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": true,
+      "name": "g19_notification_preferences",
+      "owner": "postgres",
+      "returns": "text[]",
+      "schema": "public",
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        "anon:EXECUTE:f",
+        "postgres:EXECUTE:f"
+      ],
+      "args": "p_token text, p_id bigint, p_categories text[]",
+      "body": "3119269b090cbb3836c4e28af5f607a3",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": true,
+      "name": "g19_notification_read",
+      "owner": "postgres",
+      "returns": "void",
+      "schema": "public",
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        "anon:EXECUTE:f",
+        "postgres:EXECUTE:f"
+      ],
+      "args": "p_token text, p_id bigint, p_categories text[]",
+      "body": "eaff94988ff988404b155cefdd569f1f",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": true,
+      "name": "g19_notification_read_v2",
+      "owner": "postgres",
+      "returns": "void",
+      "schema": "public",
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        "postgres:EXECUTE:f",
+        "service_role:EXECUTE:f"
+      ],
+      "args": "p_announcements jsonb, p_duty_enabled boolean",
+      "body": "68a328b229b3d797f55222812e56a5a2",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": true,
+      "name": "g19_notification_tick",
+      "owner": "postgres",
+      "returns": "void",
+      "schema": "public",
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        "anon:EXECUTE:f",
+        "postgres:EXECUTE:f"
+      ],
+      "args": "p_token text, p_categories text[]",
+      "body": "dea31170e75867108635a431e8ba1aab",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": true,
+      "name": "g19_notifications",
+      "owner": "postgres",
+      "returns": "jsonb",
+      "schema": "public",
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        "anon:EXECUTE:f",
+        "postgres:EXECUTE:f"
+      ],
+      "args": "p_token text, p_categories text[]",
+      "body": "f8509df284f51e873b7f6529c6e9e4f0",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": true,
+      "name": "g19_notifications_v2",
+      "owner": "postgres",
+      "returns": "jsonb",
+      "schema": "public",
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        "anon:EXECUTE:f",
+        "postgres:EXECUTE:f"
+      ],
+      "args": "p_secret text",
+      "body": "db02e8f72848ba73ef1d64633a3c2013",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": true,
+      "name": "g19_pair_cancel",
+      "owner": "postgres",
+      "returns": "jsonb",
+      "schema": "public",
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        "anon:EXECUTE:f",
+        "postgres:EXECUTE:f"
+      ],
+      "args": "p_secret text",
+      "body": "391645214d3edacc5cd2cf6a4b9e040e",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": true,
+      "name": "g19_pair_claim",
+      "owner": "postgres",
+      "returns": "jsonb",
+      "schema": "public",
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        "anon:EXECUTE:f",
+        "postgres:EXECUTE:f"
+      ],
+      "args": "p_token text, p_code text, p_approve boolean",
+      "body": "2b8b3a787c6af221c9c042eb4c32ee7f",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": true,
+      "name": "g19_pair_decide",
+      "owner": "postgres",
+      "returns": "jsonb",
+      "schema": "public",
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        "anon:EXECUTE:f",
+        "postgres:EXECUTE:f"
+      ],
+      "args": "p_room integer, p_browser text",
+      "body": "145c23135412d7d36669c7c5284a2b75",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": true,
+      "name": "g19_pair_start",
+      "owner": "postgres",
+      "returns": "jsonb",
+      "schema": "public",
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        "anon:EXECUTE:f",
+        "postgres:EXECUTE:f"
+      ],
+      "args": "p_token text, p_tab uuid, p_conversation uuid, p_seen_seq bigint, p_active boolean",
+      "body": "d3ec724824c01e5c86b5351b294116a2",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": true,
+      "name": "g19_private_activity",
+      "owner": "postgres",
+      "returns": "void",
+      "schema": "public",
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        "anon:EXECUTE:f",
+        "postgres:EXECUTE:f"
+      ],
+      "args": "p_token text, p_before uuid",
+      "body": "75fc979db7f8b1d88d9f58411d4319f7",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": true,
+      "name": "g19_private_archive",
+      "owner": "postgres",
+      "returns": "jsonb",
+      "schema": "public",
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        "postgres:EXECUTE:f",
+        "service_role:EXECUTE:f"
+      ],
+      "args": "p_notification bigint",
+      "body": "0a53678577dfc73d84bdc088d6015795",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": true,
+      "name": "g19_private_delivery_active",
+      "owner": "postgres",
+      "returns": "boolean",
+      "schema": "public",
+      "volatility": "s"
+    },
+    {
+      "acl": [
+        "anon:EXECUTE:f",
+        "postgres:EXECUTE:f"
+      ],
+      "args": "p_token text",
+      "body": "0067c6a894864878626edc3e87863e70",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": true,
+      "name": "g19_private_list",
+      "owner": "postgres",
+      "returns": "jsonb",
+      "schema": "public",
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        "anon:EXECUTE:f",
+        "postgres:EXECUTE:f"
+      ],
+      "args": "p_token text, p_conversation uuid, p_message uuid",
+      "body": "f7e91ce8e44519bab4aa44de1b440006",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": true,
+      "name": "g19_private_message",
+      "owner": "postgres",
+      "returns": "jsonb",
+      "schema": "public",
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        "anon:EXECUTE:f",
+        "postgres:EXECUTE:f"
+      ],
+      "args": "p_token text, p_conversation uuid, p_before_seq bigint, p_revision bigint",
+      "body": "bc6ac079e8c4e4fa3d910a7cef1790c3",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": true,
+      "name": "g19_private_read",
+      "owner": "postgres",
+      "returns": "jsonb",
+      "schema": "public",
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        "anon:EXECUTE:f",
+        "postgres:EXECUTE:f"
+      ],
+      "args": "p_token text, p_peer integer, p_expected_peer_period uuid, p_request uuid, p_body text, p_reply uuid",
+      "body": "f9f919c0db7e029443a9ba5cf5037881",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": true,
+      "name": "g19_private_send",
+      "owner": "postgres",
+      "returns": "jsonb",
+      "schema": "public",
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        "anon:EXECUTE:f",
+        "authenticated:EXECUTE:f",
+        "postgres:EXECUTE:f"
+      ],
+      "args": "",
+      "body": "ccdbf286b54f827d5e524d883e0229ea",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": true,
+      "name": "g19_public_announcements",
+      "owner": "postgres",
+      "returns": "jsonb",
+      "schema": "public",
+      "volatility": "s"
+    },
+    {
+      "acl": [
+        "postgres:EXECUTE:f",
+        "service_role:EXECUTE:f"
+      ],
+      "args": "p_id bigint, p_lease uuid, p_outcome text",
+      "body": "d5d9f89fb2c2da10d6cc41f6ee0c716d",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": true,
+      "name": "g19_push_finish",
+      "owner": "postgres",
+      "returns": "void",
+      "schema": "public",
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        "anon:EXECUTE:f",
+        "postgres:EXECUTE:f"
+      ],
+      "args": "p_token text, p_endpoint text",
+      "body": "2df7ef9843ed8b06c26f799b9dcbd7fe",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": true,
+      "name": "g19_push_status",
+      "owner": "postgres",
+      "returns": "text[]",
+      "schema": "public",
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        "anon:EXECUTE:f",
+        "postgres:EXECUTE:f"
+      ],
+      "args": "p_token text, p_endpoint text, p_p256dh text, p_auth text, p_categories text[]",
+      "body": "fc788d18c7b584186826660e3cdf8dba",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": true,
+      "name": "g19_push_subscription",
+      "owner": "postgres",
+      "returns": "void",
+      "schema": "public",
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        "postgres:EXECUTE:f",
+        "service_role:EXECUTE:f"
+      ],
+      "args": "",
+      "body": "ca78301f7591f3c62cdd8af69cb86506",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": true,
+      "name": "g19_push_take",
+      "owner": "postgres",
+      "returns": "jsonb",
+      "schema": "public",
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        "anon:EXECUTE:f",
+        "postgres:EXECUTE:f"
+      ],
+      "args": "p_token text, p_message bigint, p_vote integer",
+      "body": "6ab676870aad38b57abb9f996419deac",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": true,
+      "name": "g19_react",
+      "owner": "postgres",
+      "returns": "void",
+      "schema": "public",
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        "anon:EXECUTE:f",
+        "postgres:EXECUTE:f"
+      ],
+      "args": "p_token text, p_before bigint, p_version bigint",
+      "body": "8739ca395135a625f30867245c0a5817",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": true,
+      "name": "g19_read",
+      "owner": "postgres",
+      "returns": "jsonb",
+      "schema": "public",
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        "anon:EXECUTE:f",
+        "postgres:EXECUTE:f"
+      ],
+      "args": "p_token text, p_device uuid",
+      "body": "a8eb8931d6a11535cc007ccb318376f4",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": true,
+      "name": "g19_revoke_device",
+      "owner": "postgres",
+      "returns": "void",
+      "schema": "public",
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        "anon:EXECUTE:f",
+        "postgres:EXECUTE:f"
+      ],
+      "args": "",
+      "body": "6f6470c9fd80e6087f42c7eee31677b2",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": true,
+      "name": "g19_rooms",
+      "owner": "postgres",
+      "returns": "TABLE(room smallint, occupied boolean)",
+      "schema": "public",
+      "volatility": "s"
+    },
+    {
+      "acl": [
+        "anon:EXECUTE:f",
+        "postgres:EXECUTE:f"
+      ],
+      "args": "p_token text, p_request uuid, p_body text",
+      "body": "e078f63dc41d3fe8cfc5a0a863b6875e",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": true,
+      "name": "g19_send",
+      "owner": "postgres",
+      "returns": "text",
+      "schema": "public",
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        "anon:EXECUTE:f",
+        "postgres:EXECUTE:f"
+      ],
+      "args": "p_token text, p_request uuid, p_body text, p_reply bigint",
+      "body": "ce61fe37c5a8473ec5041f09953ab9ec",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": true,
+      "name": "g19_send_reply",
+      "owner": "postgres",
+      "returns": "text",
+      "schema": "public",
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        "authenticated:EXECUTE:f",
+        "postgres:EXECUTE:f"
+      ],
+      "args": "",
+      "body": "5ae9f4192e0af33c8e4000c68d7f577f",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": true,
+      "name": "g19_web_admin_announcements",
+      "owner": "postgres",
+      "returns": "jsonb",
+      "schema": "public",
+      "volatility": "s"
+    },
+    {
+      "acl": [
+        "authenticated:EXECUTE:f",
+        "postgres:EXECUTE:f"
+      ],
+      "args": "p_id text, p_revision integer",
+      "body": "32a2486374bd3108b6217d16ba3cc44a",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": true,
+      "name": "g19_web_admin_delete_announcement",
+      "owner": "postgres",
+      "returns": "void",
+      "schema": "public",
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        "authenticated:EXECUTE:f",
+        "postgres:EXECUTE:f"
+      ],
+      "args": "p_room integer, p_generation integer, p_device uuid",
+      "body": "c68b53f8656d25aecf4025978f189ee5",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": true,
+      "name": "g19_web_admin_detach",
+      "owner": "postgres",
+      "returns": "void",
+      "schema": "public",
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        "authenticated:EXECUTE:f",
+        "postgres:EXECUTE:f"
+      ],
+      "args": "p_request_id uuid",
+      "body": "14c90361420112c594d013d999ac4a26",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": true,
+      "name": "g19_web_admin_duty_push_request",
+      "owner": "postgres",
+      "returns": "jsonb",
+      "schema": "public",
+      "volatility": "s"
+    },
+    {
+      "acl": [
+        "authenticated:EXECUTE:f",
+        "postgres:EXECUTE:f"
+      ],
+      "args": "p_room integer, p_starts_on date",
+      "body": "5890aa5dd54fbd80b01a5af4e553bedb",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": true,
+      "name": "g19_web_admin_duty_push_result",
+      "owner": "postgres",
+      "returns": "jsonb",
+      "schema": "public",
+      "volatility": "s"
+    },
+    {
+      "acl": [
+        "authenticated:EXECUTE:f",
+        "postgres:EXECUTE:f"
+      ],
+      "args": "p_room integer, p_before_time timestamp with time zone, p_before_key text",
+      "body": "45eeefd4fd2ad6bcc6b4181df03915c9",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": true,
+      "name": "g19_web_admin_history",
+      "owner": "postgres",
+      "returns": "jsonb",
+      "schema": "public",
+      "volatility": "s"
+    },
+    {
+      "acl": [
+        "authenticated:EXECUTE:f",
+        "postgres:EXECUTE:f"
+      ],
+      "args": "p_room integer, p_generation integer, p_devices uuid[]",
+      "body": "85ecea655eb4bd95c2409ac11dc1b5bd",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": true,
+      "name": "g19_web_admin_release",
+      "owner": "postgres",
+      "returns": "integer",
+      "schema": "public",
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        "authenticated:EXECUTE:f",
+        "postgres:EXECUTE:f"
+      ],
+      "args": "",
+      "body": "a021a032eee5eb875c7f526b9142239a",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": true,
+      "name": "g19_web_admin_rooms",
+      "owner": "postgres",
+      "returns": "jsonb",
+      "schema": "public",
+      "volatility": "s"
+    },
+    {
+      "acl": [
+        "authenticated:EXECUTE:f",
+        "postgres:EXECUTE:f"
+      ],
+      "args": "p_id text, p_revision integer, p_title text, p_content jsonb, p_ends_on date, p_publish boolean",
+      "body": "77926668e771820a5668134b1fc693f5",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": true,
+      "name": "g19_web_admin_save_announcement",
+      "owner": "postgres",
+      "returns": "text",
+      "schema": "public",
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        "authenticated:EXECUTE:f",
+        "postgres:EXECUTE:f"
+      ],
+      "args": "p_room integer, p_starts_on date, p_missed boolean",
+      "body": "0ae0c49cecb65248daaad97be81ade4c",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": true,
+      "name": "g19_web_admin_save_duty",
+      "owner": "postgres",
+      "returns": "boolean",
+      "schema": "public",
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        "authenticated:EXECUTE:f",
+        "postgres:EXECUTE:f"
+      ],
+      "args": "p_room integer, p_starts_on date, p_request_id uuid",
+      "body": "919eadd803645537d053a947984fa71f",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": true,
+      "name": "g19_web_admin_send_duty",
+      "owner": "postgres",
+      "returns": "jsonb",
+      "schema": "public",
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        "authenticated:EXECUTE:f",
+        "postgres:EXECUTE:f"
+      ],
+      "args": "p_id text, p_revision integer",
+      "body": "2af1b9f1f3e3d793ae441f4c286f3f2c",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": true,
+      "name": "g19_web_admin_withdraw_announcement",
+      "owner": "postgres",
+      "returns": "void",
+      "schema": "public",
+      "volatility": "v"
+    }
+  ],
+  "indexes": [
+    {
+      "definition": "CREATE UNIQUE INDEX announcements_pkey ON g19_private.announcements USING btree (id)",
+      "name": "announcements_pkey",
+      "relation": "announcements"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX blocked_attempts_pkey ON g19_private.blocked_attempts USING btree (id)",
+      "name": "blocked_attempts_pkey",
+      "relation": "blocked_attempts"
+    },
+    {
+      "definition": "CREATE INDEX g19_blocked_attempt_history ON g19_private.blocked_attempts USING btree (room, occurred_at DESC)",
+      "name": "g19_blocked_attempt_history",
+      "relation": "blocked_attempts"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX blocked_browsers_pkey ON g19_private.blocked_browsers USING btree (room, browser_hash)",
+      "name": "blocked_browsers_pkey",
+      "relation": "blocked_browsers"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX chat_revision_pkey ON g19_private.chat_revision USING btree (singleton)",
+      "name": "chat_revision_pkey",
+      "relation": "chat_revision"
+    },
+    {
+      "definition": "CREATE INDEX devices_by_room ON g19_private.devices USING btree (room, created_at DESC)",
+      "name": "devices_by_room",
+      "relation": "devices"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX devices_enrollment_hash_key ON g19_private.devices USING btree (enrollment_hash)",
+      "name": "devices_enrollment_hash_key",
+      "relation": "devices"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX devices_pkey ON g19_private.devices USING btree (id)",
+      "name": "devices_pkey",
+      "relation": "devices"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX devices_token_hash_key ON g19_private.devices USING btree (token_hash)",
+      "name": "devices_token_hash_key",
+      "relation": "devices"
+    },
+    {
+      "definition": "CREATE INDEX g19_device_browser_history ON g19_private.devices USING btree (browser_hash) WHERE (browser_hash IS NOT NULL)",
+      "name": "g19_device_browser_history",
+      "relation": "devices"
+    },
+    {
+      "definition": "CREATE INDEX manual_duty_push_period ON g19_private.manual_duty_push USING btree (room, starts_on, created_at DESC)",
+      "name": "manual_duty_push_period",
+      "relation": "manual_duty_push"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX manual_duty_push_pkey ON g19_private.manual_duty_push USING btree (request_id)",
+      "name": "manual_duty_push_pkey",
+      "relation": "manual_duty_push"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX manual_duty_push_aliases_pkey ON g19_private.manual_duty_push_aliases USING btree (request_id)",
+      "name": "manual_duty_push_aliases_pkey",
+      "relation": "manual_duty_push_aliases"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX manual_duty_recipients_pkey ON g19_private.manual_duty_recipients USING btree (notification_id)",
+      "name": "manual_duty_recipients_pkey",
+      "relation": "manual_duty_recipients"
+    },
+    {
+      "definition": "CREATE INDEX manual_duty_recipients_request ON g19_private.manual_duty_recipients USING btree (request_id)",
+      "name": "manual_duty_recipients_request",
+      "relation": "manual_duty_recipients"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX messages_device_id_request_id_key ON g19_private.messages USING btree (device_id, request_id)",
+      "name": "messages_device_id_request_id_key",
+      "relation": "messages"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX messages_pkey ON g19_private.messages USING btree (id)",
+      "name": "messages_pkey",
+      "relation": "messages"
+    },
+    {
+      "definition": "CREATE INDEX messages_reply_to ON g19_private.messages USING btree (reply_to) WHERE (reply_to IS NOT NULL)",
+      "name": "messages_reply_to",
+      "relation": "messages"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX missed_duties_pkey ON g19_private.missed_duties USING btree (room, starts_on)",
+      "name": "missed_duties_pkey",
+      "relation": "missed_duties"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX notification_inbox_device_id_category_event_key_key ON g19_private.notification_inbox USING btree (device_id, category, event_key)",
+      "name": "notification_inbox_device_id_category_event_key_key",
+      "relation": "notification_inbox"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX notification_inbox_pkey ON g19_private.notification_inbox USING btree (id)",
+      "name": "notification_inbox_pkey",
+      "relation": "notification_inbox"
+    },
+    {
+      "definition": "CREATE INDEX notification_recent ON g19_private.notification_inbox USING btree (device_id, created_at DESC, id DESC)",
+      "name": "notification_recent",
+      "relation": "notification_inbox"
+    },
+    {
+      "definition": "CREATE INDEX private_notification_lookup ON g19_private.notification_inbox USING btree (private_conversation_id, device_id) WHERE (private_conversation_id IS NOT NULL)",
+      "name": "private_notification_lookup",
+      "relation": "notification_inbox"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX notification_preferences_pkey ON g19_private.notification_preferences USING btree (room, generation)",
+      "name": "notification_preferences_pkey",
+      "relation": "notification_preferences"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX notification_presence_pkey ON g19_private.notification_presence USING btree (device_id, tab)",
+      "name": "notification_presence_pkey",
+      "relation": "notification_presence"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX pair_attempts_pkey ON g19_private.pair_attempts USING btree (room)",
+      "name": "pair_attempts_pkey",
+      "relation": "pair_attempts"
+    },
+    {
+      "definition": "CREATE INDEX pairings_by_room ON g19_private.pairings USING btree (room, created_at DESC)",
+      "name": "pairings_by_room",
+      "relation": "pairings"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX pairings_claim_hash_key ON g19_private.pairings USING btree (claim_hash)",
+      "name": "pairings_claim_hash_key",
+      "relation": "pairings"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX pairings_numeric_code_key ON g19_private.pairings USING btree (numeric_code)",
+      "name": "pairings_numeric_code_key",
+      "relation": "pairings"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX pairings_pkey ON g19_private.pairings USING btree (id)",
+      "name": "pairings_pkey",
+      "relation": "pairings"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX private_chat_settings_pkey ON g19_private.private_chat_settings USING btree (singleton)",
+      "name": "private_chat_settings_pkey",
+      "relation": "private_chat_settings"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX private_conversations_pkey ON g19_private.private_conversations USING btree (id)",
+      "name": "private_conversations_pkey",
+      "relation": "private_conversations"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX private_conversations_room_low_period_low_room_high_period__key ON g19_private.private_conversations USING btree (room_low, period_low, room_high, period_high)",
+      "name": "private_conversations_room_low_period_low_room_high_period__key",
+      "relation": "private_conversations"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX private_current_period_period_id_key ON g19_private.private_current_period USING btree (period_id)",
+      "name": "private_current_period_period_id_key",
+      "relation": "private_current_period"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX private_current_period_pkey ON g19_private.private_current_period USING btree (room)",
+      "name": "private_current_period_pkey",
+      "relation": "private_current_period"
+    },
+    {
+      "definition": "CREATE INDEX private_members_by_period ON g19_private.private_members USING btree (room, period_id, conversation_id)",
+      "name": "private_members_by_period",
+      "relation": "private_members"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX private_members_conversation_id_room_period_id_key ON g19_private.private_members USING btree (conversation_id, room, period_id)",
+      "name": "private_members_conversation_id_room_period_id_key",
+      "relation": "private_members"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX private_members_pkey ON g19_private.private_members USING btree (conversation_id, room)",
+      "name": "private_members_pkey",
+      "relation": "private_members"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX private_messages_conversation_id_id_key ON g19_private.private_messages USING btree (conversation_id, id)",
+      "name": "private_messages_conversation_id_id_key",
+      "relation": "private_messages"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX private_messages_conversation_id_seq_key ON g19_private.private_messages USING btree (conversation_id, seq)",
+      "name": "private_messages_conversation_id_seq_key",
+      "relation": "private_messages"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX private_messages_device_id_request_id_key ON g19_private.private_messages USING btree (device_id, request_id)",
+      "name": "private_messages_device_id_request_id_key",
+      "relation": "private_messages"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX private_messages_pkey ON g19_private.private_messages USING btree (id)",
+      "name": "private_messages_pkey",
+      "relation": "private_messages"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX private_periods_pkey ON g19_private.private_periods USING btree (id)",
+      "name": "private_periods_pkey",
+      "relation": "private_periods"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX private_periods_room_id_key ON g19_private.private_periods USING btree (room, id)",
+      "name": "private_periods_room_id_key",
+      "relation": "private_periods"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX private_presence_pkey ON g19_private.private_presence USING btree (device_id, tab)",
+      "name": "private_presence_pkey",
+      "relation": "private_presence"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX private_read_cursors_pkey ON g19_private.private_read_cursors USING btree (conversation_id, room, period_id)",
+      "name": "private_read_cursors_pkey",
+      "relation": "private_read_cursors"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX push_delivery_pkey ON g19_private.push_delivery USING btree (notification_id)",
+      "name": "push_delivery_pkey",
+      "relation": "push_delivery"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX push_subscriptions_endpoint_key ON g19_private.push_subscriptions USING btree (endpoint)",
+      "name": "push_subscriptions_endpoint_key",
+      "relation": "push_subscriptions"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX push_subscriptions_pkey ON g19_private.push_subscriptions USING btree (device_id)",
+      "name": "push_subscriptions_pkey",
+      "relation": "push_subscriptions"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX reactions_pkey ON g19_private.reactions USING btree (message_id, room, generation)",
+      "name": "reactions_pkey",
+      "relation": "reactions"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX room_reset_audit_pkey ON g19_private.room_reset_audit USING btree (id)",
+      "name": "room_reset_audit_pkey",
+      "relation": "room_reset_audit"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX rooms_pkey ON g19_private.rooms USING btree (room)",
+      "name": "rooms_pkey",
+      "relation": "rooms"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX web_admin_pkey ON g19_private.web_admin USING btree (singleton)",
+      "name": "web_admin_pkey",
+      "relation": "web_admin"
+    }
+  ],
+  "policies": [],
+  "tables": [
+    {
+      "acl": [
+        "postgres:DELETE:f",
+        "postgres:INSERT:f",
+        "postgres:MAINTAIN:f",
+        "postgres:REFERENCES:f",
+        "postgres:SELECT:f",
+        "postgres:TRIGGER:f",
+        "postgres:TRUNCATE:f",
+        "postgres:UPDATE:f"
+      ],
+      "columns": [
+        [
+          "id",
+          "text",
+          true,
+          "",
+          "",
+          "(gen_random_uuid())::text"
+        ],
+        [
+          "title",
+          "text",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "content",
+          "jsonb",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "state",
+          "text",
+          true,
+          "",
+          "",
+          "'draft'::text"
+        ],
+        [
+          "created_at",
+          "timestamp with time zone",
+          true,
+          "",
+          "",
+          "statement_timestamp()"
+        ],
+        [
+          "updated_at",
+          "timestamp with time zone",
+          true,
+          "",
+          "",
+          "statement_timestamp()"
+        ],
+        [
+          "published_at",
+          "timestamp with time zone",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "expires_at",
+          "timestamp with time zone",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "ends_on",
+          "date",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "withdrawn_at",
+          "timestamp with time zone",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "changed_by",
+          "uuid",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "content_version",
+          "integer",
+          true,
+          "",
+          "",
+          "1"
+        ],
+        [
+          "revision",
+          "integer",
+          true,
+          "",
+          "",
+          "1"
+        ],
+        [
+          "legacy_hide_key",
+          "text",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "push_title",
+          "text",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "push_body",
+          "text",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "deleted_at",
+          "timestamp with time zone",
+          false,
+          "",
+          "",
+          null
+        ]
+      ],
+      "force_rls": false,
+      "name": "announcements",
+      "owner": "postgres",
+      "rls": true
+    },
+    {
+      "acl": [
+        "postgres:DELETE:f",
+        "postgres:INSERT:f",
+        "postgres:MAINTAIN:f",
+        "postgres:REFERENCES:f",
+        "postgres:SELECT:f",
+        "postgres:TRIGGER:f",
+        "postgres:TRUNCATE:f",
+        "postgres:UPDATE:f"
+      ],
+      "columns": [
+        [
+          "id",
+          "bigint",
+          true,
+          "a",
+          "",
+          null
+        ],
+        [
+          "room",
+          "smallint",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "generation",
+          "integer",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "device_id",
+          "uuid",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "occurred_at",
+          "timestamp with time zone",
+          true,
+          "",
+          "",
+          "clock_timestamp()"
+        ]
+      ],
+      "force_rls": false,
+      "name": "blocked_attempts",
+      "owner": "postgres",
+      "rls": true
+    },
+    {
+      "acl": [
+        "postgres:DELETE:f",
+        "postgres:INSERT:f",
+        "postgres:MAINTAIN:f",
+        "postgres:REFERENCES:f",
+        "postgres:SELECT:f",
+        "postgres:TRIGGER:f",
+        "postgres:TRUNCATE:f",
+        "postgres:UPDATE:f"
+      ],
+      "columns": [
+        [
+          "room",
+          "smallint",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "browser_hash",
+          "bytea",
+          true,
+          "",
+          "",
+          null
+        ]
+      ],
+      "force_rls": false,
+      "name": "blocked_browsers",
+      "owner": "postgres",
+      "rls": true
+    },
+    {
+      "acl": [
+        "postgres:DELETE:f",
+        "postgres:INSERT:f",
+        "postgres:MAINTAIN:f",
+        "postgres:REFERENCES:f",
+        "postgres:SELECT:f",
+        "postgres:TRIGGER:f",
+        "postgres:TRUNCATE:f",
+        "postgres:UPDATE:f"
+      ],
+      "columns": [
+        [
+          "singleton",
+          "boolean",
+          true,
+          "",
+          "",
+          "true"
+        ],
+        [
+          "version",
+          "bigint",
+          true,
+          "",
+          "",
+          "0"
+        ]
+      ],
+      "force_rls": false,
+      "name": "chat_revision",
+      "owner": "postgres",
+      "rls": true
+    },
+    {
+      "acl": [
+        "postgres:DELETE:f",
+        "postgres:INSERT:f",
+        "postgres:MAINTAIN:f",
+        "postgres:REFERENCES:f",
+        "postgres:SELECT:f",
+        "postgres:TRIGGER:f",
+        "postgres:TRUNCATE:f",
+        "postgres:UPDATE:f"
+      ],
+      "columns": [
+        [
+          "id",
+          "uuid",
+          true,
+          "",
+          "",
+          "gen_random_uuid()"
+        ],
+        [
+          "room",
+          "smallint",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "generation",
+          "integer",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "token_hash",
+          "bytea",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "created_at",
+          "timestamp with time zone",
+          true,
+          "",
+          "",
+          "clock_timestamp()"
+        ],
+        [
+          "revoked_at",
+          "timestamp with time zone",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "next_message_at",
+          "timestamp with time zone",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "next_reaction_at",
+          "timestamp with time zone",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "enrollment_hash",
+          "bytea",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "enrollment_nonce",
+          "uuid",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "device_kind",
+          "text",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "browser_hash",
+          "bytea",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "revoke_reason",
+          "text",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "browser_known",
+          "boolean",
+          false,
+          "",
+          "",
+          null
+        ]
+      ],
+      "force_rls": false,
+      "name": "devices",
+      "owner": "postgres",
+      "rls": true
+    },
+    {
+      "acl": [
+        "postgres:DELETE:f",
+        "postgres:INSERT:f",
+        "postgres:MAINTAIN:f",
+        "postgres:REFERENCES:f",
+        "postgres:SELECT:f",
+        "postgres:TRIGGER:f",
+        "postgres:TRUNCATE:f",
+        "postgres:UPDATE:f"
+      ],
+      "columns": [
+        [
+          "request_id",
+          "uuid",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "room",
+          "smallint",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "starts_on",
+          "date",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "missed",
+          "boolean",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "created_at",
+          "timestamp with time zone",
+          true,
+          "",
+          "",
+          "clock_timestamp()"
+        ]
+      ],
+      "force_rls": false,
+      "name": "manual_duty_push",
+      "owner": "postgres",
+      "rls": true
+    },
+    {
+      "acl": [
+        "postgres:DELETE:f",
+        "postgres:INSERT:f",
+        "postgres:MAINTAIN:f",
+        "postgres:REFERENCES:f",
+        "postgres:SELECT:f",
+        "postgres:TRIGGER:f",
+        "postgres:TRUNCATE:f",
+        "postgres:UPDATE:f"
+      ],
+      "columns": [
+        [
+          "request_id",
+          "uuid",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "job_id",
+          "uuid",
+          true,
+          "",
+          "",
+          null
+        ]
+      ],
+      "force_rls": false,
+      "name": "manual_duty_push_aliases",
+      "owner": "postgres",
+      "rls": true
+    },
+    {
+      "acl": [
+        "postgres:DELETE:f",
+        "postgres:INSERT:f",
+        "postgres:MAINTAIN:f",
+        "postgres:REFERENCES:f",
+        "postgres:SELECT:f",
+        "postgres:TRIGGER:f",
+        "postgres:TRUNCATE:f",
+        "postgres:UPDATE:f"
+      ],
+      "columns": [
+        [
+          "request_id",
+          "uuid",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "notification_id",
+          "bigint",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "outcome",
+          "text",
+          false,
+          "",
+          "",
+          null
+        ]
+      ],
+      "force_rls": false,
+      "name": "manual_duty_recipients",
+      "owner": "postgres",
+      "rls": true
+    },
+    {
+      "acl": [
+        "postgres:DELETE:f",
+        "postgres:INSERT:f",
+        "postgres:MAINTAIN:f",
+        "postgres:REFERENCES:f",
+        "postgres:SELECT:f",
+        "postgres:TRIGGER:f",
+        "postgres:TRUNCATE:f",
+        "postgres:UPDATE:f"
+      ],
+      "columns": [
+        [
+          "id",
+          "bigint",
+          true,
+          "a",
+          "",
+          null
+        ],
+        [
+          "device_id",
+          "uuid",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "request_id",
+          "uuid",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "body",
+          "text",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "created_at",
+          "timestamp with time zone",
+          true,
+          "",
+          "",
+          "clock_timestamp()"
+        ],
+        [
+          "reply_to",
+          "bigint",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "sender_period",
+          "uuid",
+          false,
+          "",
+          "",
+          null
+        ]
+      ],
+      "force_rls": false,
+      "name": "messages",
+      "owner": "postgres",
+      "rls": true
+    },
+    {
+      "acl": [
+        "postgres:DELETE:f",
+        "postgres:INSERT:f",
+        "postgres:MAINTAIN:f",
+        "postgres:REFERENCES:f",
+        "postgres:SELECT:f",
+        "postgres:TRIGGER:f",
+        "postgres:TRUNCATE:f",
+        "postgres:UPDATE:f"
+      ],
+      "columns": [
+        [
+          "room",
+          "smallint",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "starts_on",
+          "date",
+          true,
+          "",
+          "",
+          null
+        ]
+      ],
+      "force_rls": false,
+      "name": "missed_duties",
+      "owner": "postgres",
+      "rls": true
+    },
+    {
+      "acl": [
+        "postgres:DELETE:f",
+        "postgres:INSERT:f",
+        "postgres:MAINTAIN:f",
+        "postgres:REFERENCES:f",
+        "postgres:SELECT:f",
+        "postgres:TRIGGER:f",
+        "postgres:TRUNCATE:f",
+        "postgres:UPDATE:f"
+      ],
+      "columns": [
+        [
+          "id",
+          "bigint",
+          true,
+          "a",
+          "",
+          null
+        ],
+        [
+          "device_id",
+          "uuid",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "category",
+          "text",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "event_key",
+          "text",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "title",
+          "text",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "description",
+          "text",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "target",
+          "text",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "created_at",
+          "timestamp with time zone",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "read_at",
+          "timestamp with time zone",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "received_at",
+          "timestamp with time zone",
+          true,
+          "",
+          "",
+          "statement_timestamp()"
+        ],
+        [
+          "presented_at",
+          "timestamp with time zone",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "announcement_push_summary",
+          "text",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "private_conversation_id",
+          "uuid",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "private_message_id",
+          "uuid",
+          false,
+          "",
+          "",
+          null
+        ]
+      ],
+      "force_rls": false,
+      "name": "notification_inbox",
+      "owner": "postgres",
+      "rls": true
+    },
+    {
+      "acl": [
+        "postgres:DELETE:f",
+        "postgres:INSERT:f",
+        "postgres:MAINTAIN:f",
+        "postgres:REFERENCES:f",
+        "postgres:SELECT:f",
+        "postgres:TRIGGER:f",
+        "postgres:TRUNCATE:f",
+        "postgres:UPDATE:f"
+      ],
+      "columns": [
+        [
+          "room",
+          "smallint",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "generation",
+          "integer",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "categories",
+          "text[]",
+          true,
+          "",
+          "",
+          null
+        ]
+      ],
+      "force_rls": false,
+      "name": "notification_preferences",
+      "owner": "postgres",
+      "rls": true
+    },
+    {
+      "acl": [
+        "postgres:DELETE:f",
+        "postgres:INSERT:f",
+        "postgres:MAINTAIN:f",
+        "postgres:REFERENCES:f",
+        "postgres:SELECT:f",
+        "postgres:TRIGGER:f",
+        "postgres:TRUNCATE:f",
+        "postgres:UPDATE:f"
+      ],
+      "columns": [
+        [
+          "device_id",
+          "uuid",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "tab",
+          "uuid",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "active_since",
+          "timestamp with time zone",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "active_until",
+          "timestamp with time zone",
+          true,
+          "",
+          "",
+          null
+        ]
+      ],
+      "force_rls": false,
+      "name": "notification_presence",
+      "owner": "postgres",
+      "rls": true
+    },
+    {
+      "acl": [
+        "postgres:DELETE:f",
+        "postgres:INSERT:f",
+        "postgres:MAINTAIN:f",
+        "postgres:REFERENCES:f",
+        "postgres:SELECT:f",
+        "postgres:TRIGGER:f",
+        "postgres:TRUNCATE:f",
+        "postgres:UPDATE:f"
+      ],
+      "columns": [
+        [
+          "room",
+          "smallint",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "generation",
+          "integer",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "window_start",
+          "timestamp with time zone",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "attempts",
+          "integer",
+          true,
+          "",
+          "",
+          null
+        ]
+      ],
+      "force_rls": false,
+      "name": "pair_attempts",
+      "owner": "postgres",
+      "rls": true
+    },
+    {
+      "acl": [
+        "postgres:DELETE:f",
+        "postgres:INSERT:f",
+        "postgres:MAINTAIN:f",
+        "postgres:REFERENCES:f",
+        "postgres:SELECT:f",
+        "postgres:TRIGGER:f",
+        "postgres:TRUNCATE:f",
+        "postgres:UPDATE:f"
+      ],
+      "columns": [
+        [
+          "id",
+          "uuid",
+          true,
+          "",
+          "",
+          "gen_random_uuid()"
+        ],
+        [
+          "room",
+          "smallint",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "generation",
+          "integer",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "claim_hash",
+          "bytea",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "claim_nonce",
+          "uuid",
+          true,
+          "",
+          "",
+          "gen_random_uuid()"
+        ],
+        [
+          "device_id",
+          "uuid",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "state",
+          "text",
+          true,
+          "",
+          "",
+          "'pending'::text"
+        ],
+        [
+          "created_at",
+          "timestamp with time zone",
+          true,
+          "",
+          "",
+          "clock_timestamp()"
+        ],
+        [
+          "expires_at",
+          "timestamp with time zone",
+          true,
+          "",
+          "",
+          "(clock_timestamp() + '00:02:00'::interval)"
+        ],
+        [
+          "numeric_code",
+          "text",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "browser_hash",
+          "bytea",
+          false,
+          "",
+          "",
+          null
+        ]
+      ],
+      "force_rls": false,
+      "name": "pairings",
+      "owner": "postgres",
+      "rls": true
+    },
+    {
+      "acl": [
+        "postgres:DELETE:f",
+        "postgres:INSERT:f",
+        "postgres:MAINTAIN:f",
+        "postgres:REFERENCES:f",
+        "postgres:SELECT:f",
+        "postgres:TRIGGER:f",
+        "postgres:TRUNCATE:f",
+        "postgres:UPDATE:f"
+      ],
+      "columns": [
+        [
+          "singleton",
+          "boolean",
+          true,
+          "",
+          "",
+          "true"
+        ],
+        [
+          "enabled",
+          "boolean",
+          true,
+          "",
+          "",
+          "false"
+        ]
+      ],
+      "force_rls": false,
+      "name": "private_chat_settings",
+      "owner": "postgres",
+      "rls": true
+    },
+    {
+      "acl": [
+        "postgres:DELETE:f",
+        "postgres:INSERT:f",
+        "postgres:MAINTAIN:f",
+        "postgres:REFERENCES:f",
+        "postgres:SELECT:f",
+        "postgres:TRIGGER:f",
+        "postgres:TRUNCATE:f",
+        "postgres:UPDATE:f"
+      ],
+      "columns": [
+        [
+          "id",
+          "uuid",
+          true,
+          "",
+          "",
+          "gen_random_uuid()"
+        ],
+        [
+          "room_low",
+          "smallint",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "period_low",
+          "uuid",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "room_high",
+          "smallint",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "period_high",
+          "uuid",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "created_at",
+          "timestamp with time zone",
+          true,
+          "",
+          "",
+          "clock_timestamp()"
+        ],
+        [
+          "revision",
+          "bigint",
+          true,
+          "",
+          "",
+          "0"
+        ]
+      ],
+      "force_rls": false,
+      "name": "private_conversations",
+      "owner": "postgres",
+      "rls": true
+    },
+    {
+      "acl": [
+        "postgres:DELETE:f",
+        "postgres:INSERT:f",
+        "postgres:MAINTAIN:f",
+        "postgres:REFERENCES:f",
+        "postgres:SELECT:f",
+        "postgres:TRIGGER:f",
+        "postgres:TRUNCATE:f",
+        "postgres:UPDATE:f"
+      ],
+      "columns": [
+        [
+          "room",
+          "smallint",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "period_id",
+          "uuid",
+          true,
+          "",
+          "",
+          null
+        ]
+      ],
+      "force_rls": false,
+      "name": "private_current_period",
+      "owner": "postgres",
+      "rls": true
+    },
+    {
+      "acl": [
+        "postgres:DELETE:f",
+        "postgres:INSERT:f",
+        "postgres:MAINTAIN:f",
+        "postgres:REFERENCES:f",
+        "postgres:SELECT:f",
+        "postgres:TRIGGER:f",
+        "postgres:TRUNCATE:f",
+        "postgres:UPDATE:f"
+      ],
+      "columns": [
+        [
+          "conversation_id",
+          "uuid",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "room",
+          "smallint",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "period_id",
+          "uuid",
+          true,
+          "",
+          "",
+          null
+        ]
+      ],
+      "force_rls": false,
+      "name": "private_members",
+      "owner": "postgres",
+      "rls": true
+    },
+    {
+      "acl": [
+        "postgres:DELETE:f",
+        "postgres:INSERT:f",
+        "postgres:MAINTAIN:f",
+        "postgres:REFERENCES:f",
+        "postgres:SELECT:f",
+        "postgres:TRIGGER:f",
+        "postgres:TRUNCATE:f",
+        "postgres:UPDATE:f"
+      ],
+      "columns": [
+        [
+          "id",
+          "uuid",
+          true,
+          "",
+          "",
+          "gen_random_uuid()"
+        ],
+        [
+          "conversation_id",
+          "uuid",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "seq",
+          "bigint",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "device_id",
+          "uuid",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "sender_room",
+          "smallint",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "sender_period",
+          "uuid",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "request_id",
+          "uuid",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "body",
+          "text",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "reply_to",
+          "uuid",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "created_at",
+          "timestamp with time zone",
+          true,
+          "",
+          "",
+          "clock_timestamp()"
+        ]
+      ],
+      "force_rls": false,
+      "name": "private_messages",
+      "owner": "postgres",
+      "rls": true
+    },
+    {
+      "acl": [
+        "postgres:DELETE:f",
+        "postgres:INSERT:f",
+        "postgres:MAINTAIN:f",
+        "postgres:REFERENCES:f",
+        "postgres:SELECT:f",
+        "postgres:TRIGGER:f",
+        "postgres:TRUNCATE:f",
+        "postgres:UPDATE:f"
+      ],
+      "columns": [
+        [
+          "id",
+          "uuid",
+          true,
+          "",
+          "",
+          "gen_random_uuid()"
+        ],
+        [
+          "room",
+          "smallint",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "started_at",
+          "timestamp with time zone",
+          true,
+          "",
+          "",
+          "clock_timestamp()"
+        ],
+        [
+          "ended_at",
+          "timestamp with time zone",
+          false,
+          "",
+          "",
+          null
+        ]
+      ],
+      "force_rls": false,
+      "name": "private_periods",
+      "owner": "postgres",
+      "rls": true
+    },
+    {
+      "acl": [
+        "postgres:DELETE:f",
+        "postgres:INSERT:f",
+        "postgres:MAINTAIN:f",
+        "postgres:REFERENCES:f",
+        "postgres:SELECT:f",
+        "postgres:TRIGGER:f",
+        "postgres:TRUNCATE:f",
+        "postgres:UPDATE:f"
+      ],
+      "columns": [
+        [
+          "device_id",
+          "uuid",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "tab",
+          "uuid",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "conversation_id",
+          "uuid",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "active_since",
+          "timestamp with time zone",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "active_until",
+          "timestamp with time zone",
+          true,
+          "",
+          "",
+          null
+        ]
+      ],
+      "force_rls": false,
+      "name": "private_presence",
+      "owner": "postgres",
+      "rls": true
+    },
+    {
+      "acl": [
+        "postgres:DELETE:f",
+        "postgres:INSERT:f",
+        "postgres:MAINTAIN:f",
+        "postgres:REFERENCES:f",
+        "postgres:SELECT:f",
+        "postgres:TRIGGER:f",
+        "postgres:TRUNCATE:f",
+        "postgres:UPDATE:f"
+      ],
+      "columns": [
+        [
+          "conversation_id",
+          "uuid",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "room",
+          "smallint",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "period_id",
+          "uuid",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "last_read_seq",
+          "bigint",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "read_at",
+          "timestamp with time zone",
+          false,
+          "",
+          "",
+          null
+        ]
+      ],
+      "force_rls": false,
+      "name": "private_read_cursors",
+      "owner": "postgres",
+      "rls": true
+    },
+    {
+      "acl": [
+        "postgres:DELETE:f",
+        "postgres:INSERT:f",
+        "postgres:MAINTAIN:f",
+        "postgres:REFERENCES:f",
+        "postgres:SELECT:f",
+        "postgres:TRIGGER:f",
+        "postgres:TRUNCATE:f",
+        "postgres:UPDATE:f"
+      ],
+      "columns": [
+        [
+          "notification_id",
+          "bigint",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "attempts",
+          "integer",
+          true,
+          "",
+          "",
+          "0"
+        ],
+        [
+          "next_attempt_at",
+          "timestamp with time zone",
+          true,
+          "",
+          "",
+          "now()"
+        ],
+        [
+          "lease",
+          "uuid",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "endpoint",
+          "text",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "finished",
+          "boolean",
+          true,
+          "",
+          "",
+          "false"
+        ]
+      ],
+      "force_rls": false,
+      "name": "push_delivery",
+      "owner": "postgres",
+      "rls": true
+    },
+    {
+      "acl": [
+        "postgres:DELETE:f",
+        "postgres:INSERT:f",
+        "postgres:MAINTAIN:f",
+        "postgres:REFERENCES:f",
+        "postgres:SELECT:f",
+        "postgres:TRIGGER:f",
+        "postgres:TRUNCATE:f",
+        "postgres:UPDATE:f"
+      ],
+      "columns": [
+        [
+          "device_id",
+          "uuid",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "endpoint",
+          "text",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "p256dh",
+          "text",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "auth",
+          "text",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "categories",
+          "text[]",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "enabled_at",
+          "timestamp with time zone",
+          true,
+          "",
+          "",
+          "clock_timestamp()"
+        ]
+      ],
+      "force_rls": false,
+      "name": "push_subscriptions",
+      "owner": "postgres",
+      "rls": true
+    },
+    {
+      "acl": [
+        "postgres:DELETE:f",
+        "postgres:INSERT:f",
+        "postgres:MAINTAIN:f",
+        "postgres:REFERENCES:f",
+        "postgres:SELECT:f",
+        "postgres:TRIGGER:f",
+        "postgres:TRUNCATE:f",
+        "postgres:UPDATE:f"
+      ],
+      "columns": [
+        [
+          "message_id",
+          "bigint",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "room",
+          "smallint",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "generation",
+          "integer",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "vote",
+          "smallint",
+          true,
+          "",
+          "",
+          null
+        ]
+      ],
+      "force_rls": false,
+      "name": "reactions",
+      "owner": "postgres",
+      "rls": true
+    },
+    {
+      "acl": [
+        "postgres:DELETE:f",
+        "postgres:INSERT:f",
+        "postgres:MAINTAIN:f",
+        "postgres:REFERENCES:f",
+        "postgres:SELECT:f",
+        "postgres:TRIGGER:f",
+        "postgres:TRUNCATE:f",
+        "postgres:UPDATE:f"
+      ],
+      "columns": [
+        [
+          "id",
+          "bigint",
+          true,
+          "a",
+          "",
+          null
+        ],
+        [
+          "room",
+          "smallint",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "generation",
+          "integer",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "performed_at",
+          "timestamp with time zone",
+          true,
+          "",
+          "",
+          "clock_timestamp()"
+        ],
+        [
+          "administrator",
+          "name",
+          true,
+          "",
+          "",
+          "SESSION_USER"
+        ],
+        [
+          "result",
+          "text",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "devices_revoked",
+          "integer",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "action",
+          "text",
+          true,
+          "",
+          "",
+          "'release_room'::text"
+        ],
+        [
+          "auth_user_id",
+          "uuid",
+          false,
+          "",
+          "",
+          null
+        ]
+      ],
+      "force_rls": false,
+      "name": "room_reset_audit",
+      "owner": "postgres",
+      "rls": true
+    },
+    {
+      "acl": [
+        "postgres:DELETE:f",
+        "postgres:INSERT:f",
+        "postgres:MAINTAIN:f",
+        "postgres:REFERENCES:f",
+        "postgres:SELECT:f",
+        "postgres:TRIGGER:f",
+        "postgres:TRUNCATE:f",
+        "postgres:UPDATE:f"
+      ],
+      "columns": [
+        [
+          "room",
+          "smallint",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "generation",
+          "integer",
+          true,
+          "",
+          "",
+          "1"
+        ],
+        [
+          "occupied",
+          "boolean",
+          true,
+          "",
+          "",
+          "false"
+        ]
+      ],
+      "force_rls": false,
+      "name": "rooms",
+      "owner": "postgres",
+      "rls": true
+    },
+    {
+      "acl": [
+        "postgres:DELETE:f",
+        "postgres:INSERT:f",
+        "postgres:MAINTAIN:f",
+        "postgres:REFERENCES:f",
+        "postgres:SELECT:f",
+        "postgres:TRIGGER:f",
+        "postgres:TRUNCATE:f",
+        "postgres:UPDATE:f"
+      ],
+      "columns": [
+        [
+          "singleton",
+          "boolean",
+          true,
+          "",
+          "",
+          "true"
+        ],
+        [
+          "user_id",
+          "uuid",
+          true,
+          "",
+          "",
+          null
+        ]
+      ],
+      "force_rls": false,
+      "name": "web_admin",
+      "owner": "postgres",
+      "rls": true
+    }
+  ],
+  "triggers": [
+    {
+      "definition": "CREATE TRIGGER g19_classify_browser BEFORE INSERT ON g19_private.devices FOR EACH ROW EXECUTE FUNCTION g19_private.classify_browser()",
+      "enabled": "O",
+      "name": "g19_classify_browser",
+      "relation": "g19_private.devices"
+    },
+    {
+      "definition": "CREATE TRIGGER g19_drop_private_presence AFTER UPDATE OF revoked_at ON g19_private.devices FOR EACH ROW WHEN (((old.revoked_at IS NULL) AND (new.revoked_at IS NOT NULL))) EXECUTE FUNCTION g19_private.drop_private_presence_revoked()",
+      "enabled": "O",
+      "name": "g19_drop_private_presence",
+      "relation": "g19_private.devices"
+    },
+    {
+      "definition": "CREATE TRIGGER g19_drop_revoked_subscription AFTER UPDATE OF revoked_at ON g19_private.devices FOR EACH ROW WHEN (((old.revoked_at IS NULL) AND (new.revoked_at IS NOT NULL))) EXECUTE FUNCTION g19_private.drop_revoked_subscription()",
+      "enabled": "O",
+      "name": "g19_drop_revoked_subscription",
+      "relation": "g19_private.devices"
+    },
+    {
+      "definition": "CREATE TRIGGER g19_notify_message AFTER INSERT ON g19_private.messages FOR EACH ROW EXECUTE FUNCTION g19_private.notify_message()",
+      "enabled": "O",
+      "name": "g19_notify_message",
+      "relation": "g19_private.messages"
+    },
+    {
+      "definition": "CREATE TRIGGER g19_seed_private_members AFTER INSERT ON g19_private.private_conversations FOR EACH ROW EXECUTE FUNCTION g19_private.seed_private_members()",
+      "enabled": "O",
+      "name": "g19_seed_private_members",
+      "relation": "g19_private.private_conversations"
+    },
+    {
+      "definition": "CREATE TRIGGER g19_notify_private_message AFTER INSERT ON g19_private.private_messages FOR EACH ROW EXECUTE FUNCTION g19_private.notify_private_message()",
+      "enabled": "O",
+      "name": "g19_notify_private_message",
+      "relation": "g19_private.private_messages"
+    },
+    {
+      "definition": "CREATE TRIGGER g19_validate_private_message BEFORE INSERT ON g19_private.private_messages FOR EACH ROW EXECUTE FUNCTION g19_private.validate_private_message()",
+      "enabled": "O",
+      "name": "g19_validate_private_message",
+      "relation": "g19_private.private_messages"
+    },
+    {
+      "definition": "CREATE TRIGGER g19_rotate_private_period BEFORE UPDATE OF occupied, generation ON g19_private.rooms FOR EACH ROW EXECUTE FUNCTION g19_private.rotate_private_period()",
+      "enabled": "O",
+      "name": "g19_rotate_private_period",
+      "relation": "g19_private.rooms"
+    }
+  ]
+}

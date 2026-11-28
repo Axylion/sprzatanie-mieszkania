@@ -14,7 +14,7 @@ test('Announcement permissions, immutable push identity, Warsaw expiry and legac
     create table auth.sessions (id uuid primary key, user_id uuid references auth.users, created_at timestamptz not null default now());
     create function auth.jwt() returns jsonb language sql stable as $$select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb$$;
     create function auth.uid() returns uuid language sql stable as $$select (auth.jwt()->>'sub')::uuid$$;`);
-  const directory = new URL('../supabase/migrations/', import.meta.url);
+  const directory = new URL('../supabase/history/001-025/', import.meta.url);
   for (const name of (await readdir(directory)).filter(name => name.endsWith('.sql')).sort()) {
     await db.exec(await readFile(new URL(name, directory), 'utf8'));
   }

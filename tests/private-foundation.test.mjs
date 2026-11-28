@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 import {readFile,readdir} from 'node:fs/promises';
 import {randomUUID,randomBytes} from 'node:crypto';
 const {PGlite}=await import(process.env.G19_PGLITE || '@electric-sql/pglite');
-const directory=new URL('../supabase/migrations/',import.meta.url);
-const proposal=await readFile(new URL('../supabase/migrations/202611220020_private_chat_foundation.sql',import.meta.url),'utf8');
+const directory=new URL('../supabase/history/001-025/',import.meta.url);
+const proposal=await readFile(new URL('../supabase/history/001-025/202611220020_private_chat_foundation.sql',import.meta.url),'utf8');
 const proof=()=>randomBytes(32).toString('hex');
 async function setup(t){
   const db=new PGlite();t.after(()=>db.close());

@@ -116,10 +116,8 @@ Każdy mieszkaniec ma jedną reakcję na wiadomość, wspólną dla wszystkich j
 
 1. Utwórz dedykowany projekt Supabase na planie Free. Włącz Data API dla
    standardowego schematu `public`. Schemat `g19_private` zostaw poza API.
-2. Zastosuj brakujące migracje z katalogu `supabase/migrations/` w kolejności
-   numerów. Migracja 001 jest przeznaczona dla pustej bazy. Jeśli podgląd v10
-   ma już migracje 001–006, zastosuj tylko 007 i 008. Następnie przygotuj
-   konfigurację testową i wgraj ZIP v11 do projektu podglądu.
+2. Użyj [procedury baseline](docs/migrations/f1-baseline-runbook.md).
+   Dawne migracje 001–025 są w `supabase/history/001-025/` i służą do audytu historycznego.
 3. W `dyskusje/config.js` wpisz URL `https://<project-ref>.supabase.co` oraz
    klucz **publishable** `sb_publishable_…` z ustawień projektu. Nie wpisuj
    klucza `sb_secret_…`, service role ani danych połączenia do bazy.

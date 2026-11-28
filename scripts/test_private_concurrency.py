@@ -83,7 +83,7 @@ try:
     create table auth.sessions(id uuid primary key,user_id uuid references auth.users,created_at timestamptz not null default now());
     create function auth.jwt() returns jsonb language sql as $$select coalesce(nullif(current_setting('request.jwt.claims',true),''),'{}')::jsonb$$;
     create function auth.uid() returns uuid language sql as $$select (auth.jwt()->>'sub')::uuid$$;""")
-    for migration in sorted((root / 'supabase/migrations').glob('*.sql')):
+    for migration in sorted((root / 'supabase/history/001-025').glob('*.sql')):
         source = migration.read_text()
         # PostgreSQL roles belong to the cluster, not the fresh test database.
         # Reusing this private test cluster must not change production SQL files.

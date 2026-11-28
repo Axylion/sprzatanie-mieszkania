@@ -1,0 +1,931 @@
+{
+  "func": {
+    "live_count": 87,
+    "local_count": 87,
+    "exact": 86,
+    "live_only": [],
+    "local_only": [],
+    "differences": [
+      {
+        "object": [
+          "public",
+          "g19_web_admin_save_announcement",
+          "p_id text, p_revision integer, p_title text, p_content jsonb, p_ends_on date, p_publish boolean"
+        ],
+        "fields": {
+          "body": {
+            "live": "77926668e771820a5668134b1fc693f5",
+            "local": "d27f51a18167eb6e008bef8b240df15a"
+          }
+        }
+      }
+    ]
+  },
+  "tables": {
+    "live_count": 31,
+    "local_count": 29,
+    "exact": 0,
+    "live_only": [
+      [
+        "backup_v13_10_0_20261119"
+      ],
+      [
+        "backup_v13_9_0_20261117"
+      ]
+    ],
+    "local_only": [],
+    "differences": [
+      {
+        "object": [
+          "announcements"
+        ],
+        "fields": {
+          "acl": {
+            "live": [
+              "postgres:DELETE:f",
+              "postgres:INSERT:f",
+              "postgres:MAINTAIN:f",
+              "postgres:REFERENCES:f",
+              "postgres:SELECT:f",
+              "postgres:TRIGGER:f",
+              "postgres:TRUNCATE:f",
+              "postgres:UPDATE:f"
+            ],
+            "local": [
+              "postgres:DELETE:f",
+              "postgres:INSERT:f",
+              "postgres:REFERENCES:f",
+              "postgres:SELECT:f",
+              "postgres:TRIGGER:f",
+              "postgres:TRUNCATE:f",
+              "postgres:UPDATE:f"
+            ]
+          }
+        }
+      },
+      {
+        "object": [
+          "blocked_attempts"
+        ],
+        "fields": {
+          "acl": {
+            "live": [
+              "postgres:DELETE:f",
+              "postgres:INSERT:f",
+              "postgres:MAINTAIN:f",
+              "postgres:REFERENCES:f",
+              "postgres:SELECT:f",
+              "postgres:TRIGGER:f",
+              "postgres:TRUNCATE:f",
+              "postgres:UPDATE:f"
+            ],
+            "local": [
+              "postgres:DELETE:f",
+              "postgres:INSERT:f",
+              "postgres:REFERENCES:f",
+              "postgres:SELECT:f",
+              "postgres:TRIGGER:f",
+              "postgres:TRUNCATE:f",
+              "postgres:UPDATE:f"
+            ]
+          }
+        }
+      },
+      {
+        "object": [
+          "blocked_browsers"
+        ],
+        "fields": {
+          "acl": {
+            "live": [
+              "postgres:DELETE:f",
+              "postgres:INSERT:f",
+              "postgres:MAINTAIN:f",
+              "postgres:REFERENCES:f",
+              "postgres:SELECT:f",
+              "postgres:TRIGGER:f",
+              "postgres:TRUNCATE:f",
+              "postgres:UPDATE:f"
+            ],
+            "local": [
+              "postgres:DELETE:f",
+              "postgres:INSERT:f",
+              "postgres:REFERENCES:f",
+              "postgres:SELECT:f",
+              "postgres:TRIGGER:f",
+              "postgres:TRUNCATE:f",
+              "postgres:UPDATE:f"
+            ]
+          }
+        }
+      },
+      {
+        "object": [
+          "chat_revision"
+        ],
+        "fields": {
+          "acl": {
+            "live": [
+              "postgres:DELETE:f",
+              "postgres:INSERT:f",
+              "postgres:MAINTAIN:f",
+              "postgres:REFERENCES:f",
+              "postgres:SELECT:f",
+              "postgres:TRIGGER:f",
+              "postgres:TRUNCATE:f",
+              "postgres:UPDATE:f"
+            ],
+            "local": [
+              "postgres:DELETE:f",
+              "postgres:INSERT:f",
+              "postgres:REFERENCES:f",
+              "postgres:SELECT:f",
+              "postgres:TRIGGER:f",
+              "postgres:TRUNCATE:f",
+              "postgres:UPDATE:f"
+            ]
+          }
+        }
+      },
+      {
+        "object": [
+          "devices"
+        ],
+        "fields": {
+          "acl": {
+            "live": [
+              "postgres:DELETE:f",
+              "postgres:INSERT:f",
+              "postgres:MAINTAIN:f",
+              "postgres:REFERENCES:f",
+              "postgres:SELECT:f",
+              "postgres:TRIGGER:f",
+              "postgres:TRUNCATE:f",
+              "postgres:UPDATE:f"
+            ],
+            "local": [
+              "postgres:DELETE:f",
+              "postgres:INSERT:f",
+              "postgres:REFERENCES:f",
+              "postgres:SELECT:f",
+              "postgres:TRIGGER:f",
+              "postgres:TRUNCATE:f",
+              "postgres:UPDATE:f"
+            ]
+          }
+        }
+      },
+      {
+        "object": [
+          "manual_duty_push"
+        ],
+        "fields": {
+          "acl": {
+            "live": [
+              "postgres:DELETE:f",
+              "postgres:INSERT:f",
+              "postgres:MAINTAIN:f",
+              "postgres:REFERENCES:f",
+              "postgres:SELECT:f",
+              "postgres:TRIGGER:f",
+              "postgres:TRUNCATE:f",
+              "postgres:UPDATE:f"
+            ],
+            "local": [
+              "postgres:DELETE:f",
+              "postgres:INSERT:f",
+              "postgres:REFERENCES:f",
+              "postgres:SELECT:f",
+              "postgres:TRIGGER:f",
+              "postgres:TRUNCATE:f",
+              "postgres:UPDATE:f"
+            ]
+          }
+        }
+      },
+      {
+        "object": [
+          "manual_duty_push_aliases"
+        ],
+        "fields": {
+          "acl": {
+            "live": [
+              "postgres:DELETE:f",
+              "postgres:INSERT:f",
+              "postgres:MAINTAIN:f",
+              "postgres:REFERENCES:f",
+              "postgres:SELECT:f",
+              "postgres:TRIGGER:f",
+              "postgres:TRUNCATE:f",
+              "postgres:UPDATE:f"
+            ],
+            "local": [
+              "postgres:DELETE:f",
+              "postgres:INSERT:f",
+              "postgres:REFERENCES:f",
+              "postgres:SELECT:f",
+              "postgres:TRIGGER:f",
+              "postgres:TRUNCATE:f",
+              "postgres:UPDATE:f"
+            ]
+          }
+        }
+      },
+      {
+        "object": [
+          "manual_duty_recipients"
+        ],
+        "fields": {
+          "acl": {
+            "live": [
+              "postgres:DELETE:f",
+              "postgres:INSERT:f",
+              "postgres:MAINTAIN:f",
+              "postgres:REFERENCES:f",
+              "postgres:SELECT:f",
+              "postgres:TRIGGER:f",
+              "postgres:TRUNCATE:f",
+              "postgres:UPDATE:f"
+            ],
+            "local": [
+              "postgres:DELETE:f",
+              "postgres:INSERT:f",
+              "postgres:REFERENCES:f",
+              "postgres:SELECT:f",
+              "postgres:TRIGGER:f",
+              "postgres:TRUNCATE:f",
+              "postgres:UPDATE:f"
+            ]
+          }
+        }
+      },
+      {
+        "object": [
+          "messages"
+        ],
+        "fields": {
+          "acl": {
+            "live": [
+              "postgres:DELETE:f",
+              "postgres:INSERT:f",
+              "postgres:MAINTAIN:f",
+              "postgres:REFERENCES:f",
+              "postgres:SELECT:f",
+              "postgres:TRIGGER:f",
+              "postgres:TRUNCATE:f",
+              "postgres:UPDATE:f"
+            ],
+            "local": [
+              "postgres:DELETE:f",
+              "postgres:INSERT:f",
+              "postgres:REFERENCES:f",
+              "postgres:SELECT:f",
+              "postgres:TRIGGER:f",
+              "postgres:TRUNCATE:f",
+              "postgres:UPDATE:f"
+            ]
+          }
+        }
+      },
+      {
+        "object": [
+          "missed_duties"
+        ],
+        "fields": {
+          "acl": {
+            "live": [
+              "postgres:DELETE:f",
+              "postgres:INSERT:f",
+              "postgres:MAINTAIN:f",
+              "postgres:REFERENCES:f",
+              "postgres:SELECT:f",
+              "postgres:TRIGGER:f",
+              "postgres:TRUNCATE:f",
+              "postgres:UPDATE:f"
+            ],
+            "local": [
+              "postgres:DELETE:f",
+              "postgres:INSERT:f",
+              "postgres:REFERENCES:f",
+              "postgres:SELECT:f",
+              "postgres:TRIGGER:f",
+              "postgres:TRUNCATE:f",
+              "postgres:UPDATE:f"
+            ]
+          }
+        }
+      },
+      {
+        "object": [
+          "notification_inbox"
+        ],
+        "fields": {
+          "acl": {
+            "live": [
+              "postgres:DELETE:f",
+              "postgres:INSERT:f",
+              "postgres:MAINTAIN:f",
+              "postgres:REFERENCES:f",
+              "postgres:SELECT:f",
+              "postgres:TRIGGER:f",
+              "postgres:TRUNCATE:f",
+              "postgres:UPDATE:f"
+            ],
+            "local": [
+              "postgres:DELETE:f",
+              "postgres:INSERT:f",
+              "postgres:REFERENCES:f",
+              "postgres:SELECT:f",
+              "postgres:TRIGGER:f",
+              "postgres:TRUNCATE:f",
+              "postgres:UPDATE:f"
+            ]
+          }
+        }
+      },
+      {
+        "object": [
+          "notification_preferences"
+        ],
+        "fields": {
+          "acl": {
+            "live": [
+              "postgres:DELETE:f",
+              "postgres:INSERT:f",
+              "postgres:MAINTAIN:f",
+              "postgres:REFERENCES:f",
+              "postgres:SELECT:f",
+              "postgres:TRIGGER:f",
+              "postgres:TRUNCATE:f",
+              "postgres:UPDATE:f"
+            ],
+            "local": [
+              "postgres:DELETE:f",
+              "postgres:INSERT:f",
+              "postgres:REFERENCES:f",
+              "postgres:SELECT:f",
+              "postgres:TRIGGER:f",
+              "postgres:TRUNCATE:f",
+              "postgres:UPDATE:f"
+            ]
+          }
+        }
+      },
+      {
+        "object": [
+          "notification_presence"
+        ],
+        "fields": {
+          "acl": {
+            "live": [
+              "postgres:DELETE:f",
+              "postgres:INSERT:f",
+              "postgres:MAINTAIN:f",
+              "postgres:REFERENCES:f",
+              "postgres:SELECT:f",
+              "postgres:TRIGGER:f",
+              "postgres:TRUNCATE:f",
+              "postgres:UPDATE:f"
+            ],
+            "local": [
+              "postgres:DELETE:f",
+              "postgres:INSERT:f",
+              "postgres:REFERENCES:f",
+              "postgres:SELECT:f",
+              "postgres:TRIGGER:f",
+              "postgres:TRUNCATE:f",
+              "postgres:UPDATE:f"
+            ]
+          }
+        }
+      },
+      {
+        "object": [
+          "pair_attempts"
+        ],
+        "fields": {
+          "acl": {
+            "live": [
+              "postgres:DELETE:f",
+              "postgres:INSERT:f",
+              "postgres:MAINTAIN:f",
+              "postgres:REFERENCES:f",
+              "postgres:SELECT:f",
+              "postgres:TRIGGER:f",
+              "postgres:TRUNCATE:f",
+              "postgres:UPDATE:f"
+            ],
+            "local": [
+              "postgres:DELETE:f",
+              "postgres:INSERT:f",
+              "postgres:REFERENCES:f",
+              "postgres:SELECT:f",
+              "postgres:TRIGGER:f",
+              "postgres:TRUNCATE:f",
+              "postgres:UPDATE:f"
+            ]
+          }
+        }
+      },
+      {
+        "object": [
+          "pairings"
+        ],
+        "fields": {
+          "acl": {
+            "live": [
+              "postgres:DELETE:f",
+              "postgres:INSERT:f",
+              "postgres:MAINTAIN:f",
+              "postgres:REFERENCES:f",
+              "postgres:SELECT:f",
+              "postgres:TRIGGER:f",
+              "postgres:TRUNCATE:f",
+              "postgres:UPDATE:f"
+            ],
+            "local": [
+              "postgres:DELETE:f",
+              "postgres:INSERT:f",
+              "postgres:REFERENCES:f",
+              "postgres:SELECT:f",
+              "postgres:TRIGGER:f",
+              "postgres:TRUNCATE:f",
+              "postgres:UPDATE:f"
+            ]
+          }
+        }
+      },
+      {
+        "object": [
+          "private_chat_settings"
+        ],
+        "fields": {
+          "acl": {
+            "live": [
+              "postgres:DELETE:f",
+              "postgres:INSERT:f",
+              "postgres:MAINTAIN:f",
+              "postgres:REFERENCES:f",
+              "postgres:SELECT:f",
+              "postgres:TRIGGER:f",
+              "postgres:TRUNCATE:f",
+              "postgres:UPDATE:f"
+            ],
+            "local": [
+              "postgres:DELETE:f",
+              "postgres:INSERT:f",
+              "postgres:REFERENCES:f",
+              "postgres:SELECT:f",
+              "postgres:TRIGGER:f",
+              "postgres:TRUNCATE:f",
+              "postgres:UPDATE:f"
+            ]
+          }
+        }
+      },
+      {
+        "object": [
+          "private_conversations"
+        ],
+        "fields": {
+          "acl": {
+            "live": [
+              "postgres:DELETE:f",
+              "postgres:INSERT:f",
+              "postgres:MAINTAIN:f",
+              "postgres:REFERENCES:f",
+              "postgres:SELECT:f",
+              "postgres:TRIGGER:f",
+              "postgres:TRUNCATE:f",
+              "postgres:UPDATE:f"
+            ],
+            "local": [
+              "postgres:DELETE:f",
+              "postgres:INSERT:f",
+              "postgres:REFERENCES:f",
+              "postgres:SELECT:f",
+              "postgres:TRIGGER:f",
+              "postgres:TRUNCATE:f",
+              "postgres:UPDATE:f"
+            ]
+          }
+        }
+      },
+      {
+        "object": [
+          "private_current_period"
+        ],
+        "fields": {
+          "acl": {
+            "live": [
+              "postgres:DELETE:f",
+              "postgres:INSERT:f",
+              "postgres:MAINTAIN:f",
+              "postgres:REFERENCES:f",
+              "postgres:SELECT:f",
+              "postgres:TRIGGER:f",
+              "postgres:TRUNCATE:f",
+              "postgres:UPDATE:f"
+            ],
+            "local": [
+              "postgres:DELETE:f",
+              "postgres:INSERT:f",
+              "postgres:REFERENCES:f",
+              "postgres:SELECT:f",
+              "postgres:TRIGGER:f",
+              "postgres:TRUNCATE:f",
+              "postgres:UPDATE:f"
+            ]
+          }
+        }
+      },
+      {
+        "object": [
+          "private_members"
+        ],
+        "fields": {
+          "acl": {
+            "live": [
+              "postgres:DELETE:f",
+              "postgres:INSERT:f",
+              "postgres:MAINTAIN:f",
+              "postgres:REFERENCES:f",
+              "postgres:SELECT:f",
+              "postgres:TRIGGER:f",
+              "postgres:TRUNCATE:f",
+              "postgres:UPDATE:f"
+            ],
+            "local": [
+              "postgres:DELETE:f",
+              "postgres:INSERT:f",
+              "postgres:REFERENCES:f",
+              "postgres:SELECT:f",
+              "postgres:TRIGGER:f",
+              "postgres:TRUNCATE:f",
+              "postgres:UPDATE:f"
+            ]
+          }
+        }
+      },
+      {
+        "object": [
+          "private_messages"
+        ],
+        "fields": {
+          "acl": {
+            "live": [
+              "postgres:DELETE:f",
+              "postgres:INSERT:f",
+              "postgres:MAINTAIN:f",
+              "postgres:REFERENCES:f",
+              "postgres:SELECT:f",
+              "postgres:TRIGGER:f",
+              "postgres:TRUNCATE:f",
+              "postgres:UPDATE:f"
+            ],
+            "local": [
+              "postgres:DELETE:f",
+              "postgres:INSERT:f",
+              "postgres:REFERENCES:f",
+              "postgres:SELECT:f",
+              "postgres:TRIGGER:f",
+              "postgres:TRUNCATE:f",
+              "postgres:UPDATE:f"
+            ]
+          }
+        }
+      },
+      {
+        "object": [
+          "private_periods"
+        ],
+        "fields": {
+          "acl": {
+            "live": [
+              "postgres:DELETE:f",
+              "postgres:INSERT:f",
+              "postgres:MAINTAIN:f",
+              "postgres:REFERENCES:f",
+              "postgres:SELECT:f",
+              "postgres:TRIGGER:f",
+              "postgres:TRUNCATE:f",
+              "postgres:UPDATE:f"
+            ],
+            "local": [
+              "postgres:DELETE:f",
+              "postgres:INSERT:f",
+              "postgres:REFERENCES:f",
+              "postgres:SELECT:f",
+              "postgres:TRIGGER:f",
+              "postgres:TRUNCATE:f",
+              "postgres:UPDATE:f"
+            ]
+          }
+        }
+      },
+      {
+        "object": [
+          "private_presence"
+        ],
+        "fields": {
+          "acl": {
+            "live": [
+              "postgres:DELETE:f",
+              "postgres:INSERT:f",
+              "postgres:MAINTAIN:f",
+              "postgres:REFERENCES:f",
+              "postgres:SELECT:f",
+              "postgres:TRIGGER:f",
+              "postgres:TRUNCATE:f",
+              "postgres:UPDATE:f"
+            ],
+            "local": [
+              "postgres:DELETE:f",
+              "postgres:INSERT:f",
+              "postgres:REFERENCES:f",
+              "postgres:SELECT:f",
+              "postgres:TRIGGER:f",
+              "postgres:TRUNCATE:f",
+              "postgres:UPDATE:f"
+            ]
+          }
+        }
+      },
+      {
+        "object": [
+          "private_read_cursors"
+        ],
+        "fields": {
+          "acl": {
+            "live": [
+              "postgres:DELETE:f",
+              "postgres:INSERT:f",
+              "postgres:MAINTAIN:f",
+              "postgres:REFERENCES:f",
+              "postgres:SELECT:f",
+              "postgres:TRIGGER:f",
+              "postgres:TRUNCATE:f",
+              "postgres:UPDATE:f"
+            ],
+            "local": [
+              "postgres:DELETE:f",
+              "postgres:INSERT:f",
+              "postgres:REFERENCES:f",
+              "postgres:SELECT:f",
+              "postgres:TRIGGER:f",
+              "postgres:TRUNCATE:f",
+              "postgres:UPDATE:f"
+            ]
+          }
+        }
+      },
+      {
+        "object": [
+          "push_delivery"
+        ],
+        "fields": {
+          "acl": {
+            "live": [
+              "postgres:DELETE:f",
+              "postgres:INSERT:f",
+              "postgres:MAINTAIN:f",
+              "postgres:REFERENCES:f",
+              "postgres:SELECT:f",
+              "postgres:TRIGGER:f",
+              "postgres:TRUNCATE:f",
+              "postgres:UPDATE:f"
+            ],
+            "local": [
+              "postgres:DELETE:f",
+              "postgres:INSERT:f",
+              "postgres:REFERENCES:f",
+              "postgres:SELECT:f",
+              "postgres:TRIGGER:f",
+              "postgres:TRUNCATE:f",
+              "postgres:UPDATE:f"
+            ]
+          }
+        }
+      },
+      {
+        "object": [
+          "push_subscriptions"
+        ],
+        "fields": {
+          "acl": {
+            "live": [
+              "postgres:DELETE:f",
+              "postgres:INSERT:f",
+              "postgres:MAINTAIN:f",
+              "postgres:REFERENCES:f",
+              "postgres:SELECT:f",
+              "postgres:TRIGGER:f",
+              "postgres:TRUNCATE:f",
+              "postgres:UPDATE:f"
+            ],
+            "local": [
+              "postgres:DELETE:f",
+              "postgres:INSERT:f",
+              "postgres:REFERENCES:f",
+              "postgres:SELECT:f",
+              "postgres:TRIGGER:f",
+              "postgres:TRUNCATE:f",
+              "postgres:UPDATE:f"
+            ]
+          }
+        }
+      },
+      {
+        "object": [
+          "reactions"
+        ],
+        "fields": {
+          "acl": {
+            "live": [
+              "postgres:DELETE:f",
+              "postgres:INSERT:f",
+              "postgres:MAINTAIN:f",
+              "postgres:REFERENCES:f",
+              "postgres:SELECT:f",
+              "postgres:TRIGGER:f",
+              "postgres:TRUNCATE:f",
+              "postgres:UPDATE:f"
+            ],
+            "local": [
+              "postgres:DELETE:f",
+              "postgres:INSERT:f",
+              "postgres:REFERENCES:f",
+              "postgres:SELECT:f",
+              "postgres:TRIGGER:f",
+              "postgres:TRUNCATE:f",
+              "postgres:UPDATE:f"
+            ]
+          }
+        }
+      },
+      {
+        "object": [
+          "room_reset_audit"
+        ],
+        "fields": {
+          "acl": {
+            "live": [
+              "postgres:DELETE:f",
+              "postgres:INSERT:f",
+              "postgres:MAINTAIN:f",
+              "postgres:REFERENCES:f",
+              "postgres:SELECT:f",
+              "postgres:TRIGGER:f",
+              "postgres:TRUNCATE:f",
+              "postgres:UPDATE:f"
+            ],
+            "local": [
+              "postgres:DELETE:f",
+              "postgres:INSERT:f",
+              "postgres:REFERENCES:f",
+              "postgres:SELECT:f",
+              "postgres:TRIGGER:f",
+              "postgres:TRUNCATE:f",
+              "postgres:UPDATE:f"
+            ]
+          }
+        }
+      },
+      {
+        "object": [
+          "rooms"
+        ],
+        "fields": {
+          "acl": {
+            "live": [
+              "postgres:DELETE:f",
+              "postgres:INSERT:f",
+              "postgres:MAINTAIN:f",
+              "postgres:REFERENCES:f",
+              "postgres:SELECT:f",
+              "postgres:TRIGGER:f",
+              "postgres:TRUNCATE:f",
+              "postgres:UPDATE:f"
+            ],
+            "local": [
+              "postgres:DELETE:f",
+              "postgres:INSERT:f",
+              "postgres:REFERENCES:f",
+              "postgres:SELECT:f",
+              "postgres:TRIGGER:f",
+              "postgres:TRUNCATE:f",
+              "postgres:UPDATE:f"
+            ]
+          }
+        }
+      },
+      {
+        "object": [
+          "web_admin"
+        ],
+        "fields": {
+          "acl": {
+            "live": [
+              "postgres:DELETE:f",
+              "postgres:INSERT:f",
+              "postgres:MAINTAIN:f",
+              "postgres:REFERENCES:f",
+              "postgres:SELECT:f",
+              "postgres:TRIGGER:f",
+              "postgres:TRUNCATE:f",
+              "postgres:UPDATE:f"
+            ],
+            "local": [
+              "postgres:DELETE:f",
+              "postgres:INSERT:f",
+              "postgres:REFERENCES:f",
+              "postgres:SELECT:f",
+              "postgres:TRIGGER:f",
+              "postgres:TRUNCATE:f",
+              "postgres:UPDATE:f"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "constraints": {
+    "live_count": 108,
+    "local_count": 106,
+    "exact": 106,
+    "live_only": [
+      [
+        "g19_private.backup_v13_10_0_20261119",
+        "backup_v13_10_0_20261119_pkey"
+      ],
+      [
+        "g19_private.backup_v13_9_0_20261117",
+        "backup_v13_9_0_20261117_pkey"
+      ]
+    ],
+    "local_only": [],
+    "differences": []
+  },
+  "indexes": {
+    "live_count": 55,
+    "local_count": 53,
+    "exact": 53,
+    "live_only": [
+      [
+        "backup_v13_10_0_20261119",
+        "backup_v13_10_0_20261119_pkey"
+      ],
+      [
+        "backup_v13_9_0_20261117",
+        "backup_v13_9_0_20261117_pkey"
+      ]
+    ],
+    "local_only": [],
+    "differences": []
+  },
+  "triggers": {
+    "live_count": 8,
+    "local_count": 8,
+    "exact": 8,
+    "live_only": [],
+    "local_only": [],
+    "differences": []
+  },
+  "policies": {
+    "live_count": 0,
+    "local_count": 0,
+    "exact": 0,
+    "live_only": [],
+    "local_only": [],
+    "differences": []
+  },
+  "environment": {
+    "cron": [
+      {
+        "name": "g19-delivery",
+        "active": true,
+        "schedule": "*/2 * * * *",
+        "delivery_path": true,
+        "vault_reference": true
+      }
+    ],
+    "admins": 1,
+    "ledger": null,
+    "schema": null,
+    "extensions": {
+      "pg_net": "0.20.4",
+      "pg_cron": "1.6.4",
+      "plpgsql": "1.0",
+      "pgcrypto": "1.3",
+      "uuid-ossp": "1.1",
+      "supabase_vault": "0.3.2",
+      "pg_stat_statements": "1.11"
+    },
+    "vault_names": [
+      "g19_delivery_secret",
+      "g19_project_url"
+    ],
+    "announcements": 0,
+    "private_enabled": true
+  }
+}

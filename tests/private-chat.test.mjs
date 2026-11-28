@@ -163,7 +163,7 @@ test('Reply migration and rollback preserve stored rows, RPC grants and RLS',asy
  const {db,rpc,token,send}=await setup(t);
  await rpc('send',[token[1],randomUUID(),'Zapis ogólny']);
  await send(token[2],1,'Zapis prywatny');
- const migration=await readFile(new URL('../supabase/migrations/202611270025_reply_eligibility.sql',import.meta.url),'utf8');
+ const migration=await readFile(new URL('../supabase/history/001-025/202611270025_reply_eligibility.sql',import.meta.url),'utf8');
  const rollback=await readFile(new URL('../supabase/maintenance/rollback-reply-eligibility.sql',import.meta.url),'utf8');
  const metadata=async()=> (await db.query(`select p.oid::text,p.proname,p.proacl::text,p.prosecdef,p.proconfig
   from pg_proc p join pg_namespace n on n.oid=p.pronamespace

@@ -27,7 +27,7 @@ test('Current database adds push content without rewriting old inbox entries or 
     create table auth.sessions (id uuid primary key, user_id uuid references auth.users, created_at timestamptz not null default now());
     create function auth.jwt() returns jsonb language sql as $$select '{}'::jsonb$$;
     create function auth.uid() returns uuid language sql as $$select null::uuid$$;`);
-  const directory = new URL('../supabase/migrations/', import.meta.url);
+  const directory = new URL('../supabase/history/001-025/', import.meta.url);
   const migration = '202611150014_push_notification_content.sql';
   const apply = async name => db.exec(await readFile(new URL(name, directory), 'utf8'));
   for (const name of (await readdir(directory)).sort().filter(name => name.endsWith('.sql') && name < migration)) {
@@ -81,7 +81,7 @@ test('Notification privacy, per-device read state, Warsaw duty and push lifecycl
     '202611130001_dyskusje.sql', '202611130002_pairing_codes.sql', '202611130003_scope_chat_revision_updates.sql',
     '202611130004_devices_and_reactions.sql', '202611130005_notification_inbox.sql', '202611130006_web_push.sql',
     '202611130007_unified_notifications.sql', '202611130008_device_revocation_audit.sql', '202611130009_push_message_preview.sql'
-  ]) await db.exec(await readFile(new URL('../supabase/migrations/' + file, import.meta.url), 'utf8'));
+  ]) await db.exec(await readFile(new URL('../supabase/history/001-025/' + file, import.meta.url), 'utf8'));
   const value = async (sql, args = [], role = 'anon') => db.transaction(async tx => {
     await tx.exec('set local role ' + role);
     return (await tx.query(sql, args)).rows[0]?.v;

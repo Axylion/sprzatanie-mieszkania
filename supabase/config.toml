@@ -1,0 +1,7 @@
+project_id = "goleszan19-local"
+
+[db]
+major_version = 17
+
+[db.seed]
+enabled = false

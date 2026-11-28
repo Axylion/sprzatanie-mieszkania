@@ -2,8 +2,8 @@
 -- G19_SAFEUPDATE_LIBRARY must point to a pg-safeupdate library for this server.
 \set ON_ERROR_STOP on
 \getenv safeupdate_library G19_SAFEUPDATE_LIBRARY
-\ir ../supabase/migrations/202611130001_dyskusje.sql
-\ir ../supabase/migrations/202611130002_pairing_codes.sql
+\ir ../supabase/history/001-025/202611130001_dyskusje.sql
+\ir ../supabase/history/001-025/202611130002_pairing_codes.sql
 
 select public.g19_bind(1, repeat('a', 64))->>'token' as first_token \gset
 select public.g19_pair_start(1) as pair \gset
@@ -43,7 +43,7 @@ end;
 $$;
 reset role;
 
-\ir ../supabase/migrations/202611130003_scope_chat_revision_updates.sql
+\ir ../supabase/history/001-025/202611130003_scope_chat_revision_updates.sql
 
 set role anon;
 do $$

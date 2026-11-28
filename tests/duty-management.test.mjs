@@ -40,7 +40,7 @@ test('Duty writes require the current administrator and preserve the four-room r
   assert.deepEqual(await rpc('missed_duties'), []);
   assert.deepEqual(await rpc('push_take', [], 'service_role'), []);
   for (const name of ['202611240022_duty_status.sql','202611240023_manual_duty_push.sql']) {
-    await db.exec(await readFile(new URL('../supabase/migrations/' + name, import.meta.url), 'utf8'));
+    await db.exec(await readFile(new URL('../supabase/history/001-025/' + name, import.meta.url), 'utf8'));
   }
 });
 

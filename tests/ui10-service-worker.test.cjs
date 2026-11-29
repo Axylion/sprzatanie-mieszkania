@@ -7,13 +7,14 @@ const { test } = require('node:test');
 const { chromium, firefox } = require('playwright');
 
 const root = join(__dirname, '..');
-const ui9 = '87e2ee10e8e69195919adbde196ea72ef52c7eb0';
+const previous = 'f64b17faf04aad6149fc924286890582e4f4fe0a';
+const artifactRoot = process.env.F1_ARTIFACT_ROOT || root;
 const mime = {'.html':'text/html', '.css':'text/css', '.js':'text/javascript', '.json':'application/json'};
 const registration = 'local-ui10-test-device';
 
 const engine = process.env.G19_BROWSER === 'firefox' ? firefox : chromium;
 
-test('UI9 to UI10 on one origin activates the new shell and retains local registration', async t => {
+test('Accepted UI10-r5 to F1 FINAL on one origin activates the new shell and retains local registration', async t => {
   let serveUi10 = false;
   const missing = [];
   const server = createServer(async (request, response) => {
@@ -36,8 +37,8 @@ test('UI9 to UI10 on one origin activates the new shell and retains local regist
     try {
       const contents = file === 'dyskusje/config.js'
         ? 'window.goleszanDiscussionsConfig={url:"https://fixture.supabase.co",publishableKey:"sb_publishable_fixture"};'
-        : serveUi10 ? await readFile(join(root, file))
-          : execFileSync('git', ['show', ui9 + ':' + file], {cwd:root, stdio:['ignore','pipe','ignore']});
+        : serveUi10 ? await readFile(join(artifactRoot, file))
+          : execFileSync('git', ['show', previous + ':' + file], {cwd:root, stdio:['ignore','pipe','ignore']});
       response.writeHead(200, {'Content-Type':mime[extname(file)] || 'application/octet-stream','Cache-Control':'no-store'});
       response.end(contents);
     } catch {
@@ -51,6 +52,10 @@ test('UI9 to UI10 on one origin activates the new shell and retains local regist
   t.after(() => browser.close());
   const context = await browser.newContext();
   await context.addInitScript(() => {
+    // The subscription is a fake browser API value. No push endpoint is contacted.
+    if ('PushManager' in window) {
+      PushManager.prototype.getSubscription = async () => JSON.parse(localStorage.getItem('test-push-subscription'));
+    }
     const fetchOriginal = window.fetch.bind(window);
     window.fetch = (address, options) => {
       const url = new URL(address, location.href);
@@ -64,13 +69,15 @@ test('UI9 to UI10 on one origin activates the new shell and retains local regist
   await page.goto(origin + '/');
   const activeCache = name => page.waitForFunction(async cacheName =>
     navigator.serviceWorker.controller?.state === 'activated' &&
-    JSON.stringify(await caches.keys()) === JSON.stringify([cacheName]), name);
-  await activeCache('goleszan19-shell-v13-11-0-f1-ui9');
-  await page.evaluate(value => {
+    JSON.stringify((await caches.keys()).filter(key => key.startsWith('goleszan19-shell-'))) === JSON.stringify([cacheName]), name);
+  await activeCache('goleszan19-shell-v13-11-0-f1-ui10-r5-guide-state');
+  await page.evaluate(async value => {
     localStorage.setItem('goleszan19-discussion-device', value);
     localStorage.setItem('cleaning-room', '1');
     localStorage.setItem('cleaning-theme', 'light');
     localStorage.setItem('goleszan19-guide-supplies-v1', '{}');
+    localStorage.setItem('test-push-subscription', JSON.stringify({endpoint:'https://fixture.invalid/push'}));
+    await (await caches.open('unrelated-fixture-cache')).put('/keep', new Response('sentinel'));
   }, registration);
   serveUi10 = true;
   await page.evaluate(async () => (await navigator.serviceWorker.ready).update().then(() => undefined));
@@ -88,12 +95,18 @@ test('UI9 to UI10 on one origin activates the new shell and retains local regist
     return Boolean(await cache.match('./dyskusje/ui-components.js?v=ui10-r5-replies')) &&
       !await cache.match('./dyskusje/dyskusje.css?v=ui9');
   }), true);
+  assert.deepEqual(await page.evaluate(async () => ({
+    unrelated: await (await (await caches.open('unrelated-fixture-cache')).match('/keep')).text(),
+    subscription: (await (await navigator.serviceWorker.ready).pushManager.getSubscription()).endpoint
+  })), {unrelated:'sentinel',subscription:'https://fixture.invalid/push'});
   await context.setOffline(true);
   await page.goto(origin + '/#harmonogram');
   await page.reload();
   await page.locator('#calendar-days .calendar-day').first().waitFor();
   await page.goto(origin + '/#poradnik');
   await page.locator('#poradnik-view h1').waitFor();
+  await context.setOffline(false);
+  assert.equal(await page.evaluate(async () => (await fetch('./announcements.json', {cache:'no-store'})).status), 200);
   assert.deepEqual(missing, []);
   assert.deepEqual(errors, []);
 });

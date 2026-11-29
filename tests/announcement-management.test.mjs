@@ -49,12 +49,19 @@ test('Announcement permissions, immutable push identity, Warsaw expiry and legac
   await assert.rejects(rpc('announcement_delivery_active', [1], 'anon'), { code: '42501' });
   const imported = (await adminList()).find(item => item.id === 'test-wazna-informacja-2026-11-04');
   assert.ok(imported);
-  const legacy = JSON.parse(await readFile(new URL('../announcements.json', import.meta.url), 'utf8'))[0];
+  const legacy = JSON.parse(await readFile(new URL('./fixtures/legacy-announcements.json', import.meta.url), 'utf8'))[0];
   const { rows: [savedLegacy] } = await db.query('select legacy_hide_key, push_title from g19_private.announcements where id = $1', [legacy.id]);
   assert.equal(savedLegacy.legacy_hide_key, JSON.stringify([legacy.id, legacy.publishedAt,
     legacy.updatedAt, legacy.title, legacy.body, legacy.expiresAt]));
   assert.equal(savedLegacy.push_title, null);
   assert.deepEqual(imported.content, [legacy.body]);
+  const importMigration = await readFile(new URL('202611150016_import_legacy_announcements.sql', directory), 'utf8');
+  await db.exec(importMigration);
+  assert.equal((await adminList()).filter(item => item.id === legacy.id).length, 1);
+  assert.deepEqual((await db.query('select legacy_hide_key, push_title from g19_private.announcements where id = $1', [legacy.id])).rows, [savedLegacy]);
+  // The historical migration imports one fixed SQL row. Malformed external JSON
+  // is never read by that migration and must be ignored by runtime normalization.
+  assert.deepEqual((await publicList()).filter(item => item.id === legacy.id), []);
   const { token } = await rpc('bind', [1, '1'.repeat(64), 'a'.repeat(64)], 'anon');
   await rpc('push_subscription', [token, 'https://fcm.googleapis.com/fcm/send/demo',
     'A'.repeat(87), 'B'.repeat(22), ['announcements']], 'anon');

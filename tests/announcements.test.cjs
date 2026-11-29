@@ -1,12 +1,14 @@
 // Run: npm install --no-save playwright && node --test tests/announcements.test.cjs
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
+const { execFileSync } = require('node:child_process');
 const { chromium } = require('playwright');
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 
 const root = path.join(__dirname, '..');
+const artifactRoot = process.env.F1_ARTIFACT_ROOT || root;
 async function setTheme(page, theme) {
   await page.locator('#theme-toggle').click();
   await page.locator('#theme-menu label:has(input[value="' + theme + '"])').click();
@@ -26,7 +28,11 @@ const announcement = (id, body, extra = {}) => ({
   id, title: 'Informacja ' + id, body, publishedAt: '2026-01-01T12:00:00Z', ...extra
 });
 
-test('PWA v13-10-2 to v13-11-0 update under the GitHub Pages subpath', async () => {
+test('Accepted UI10-r5 to F1 FINAL update under the GitHub Pages subpath', async t => {
+  const previous = 'f64b17faf04aad6149fc924286890582e4f4fe0a';
+  const previousCache = 'goleszan19-shell-v13-11-0-f1-ui10-r5-guide-state';
+  const currentCache = 'goleszan19-shell-v13-11-0-f1-final';
+  const privateScript = './dyskusje/private-chat.js?v=ui10-r5-replies';
   let legacy = true;
   const prefix = '/sprzatanie-mieszkania/';
   const server = http.createServer((req, res) => {
@@ -47,21 +53,23 @@ test('PWA v13-10-2 to v13-11-0 update under the GitHub Pages subpath', async () 
       return res.end(testConfig);
     }
     const name = pathname.slice(pathname.startsWith(prefix) ? prefix.length : 1) || 'index.html';
-    const target = path.join(root, name);
+    const target = path.join(legacy ? root : artifactRoot, name);
     if (!fs.statSync(target, {throwIfNoEntry:false})?.isFile()) {
       res.setHeader('Content-Type', 'text/html');
-      return res.end(fs.readFileSync(path.join(root, 'index.html')));
+      return res.end(fs.readFileSync(path.join(artifactRoot, 'index.html')));
     }
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('Content-Type', mimeTypes[path.extname(name)] || 'text/html');
-    const contents = fs.readFileSync(target);
-    res.end(name === 'sw.js' && legacy
-      ? contents.toString().replace('shell-v13-11-0-f1-ui8-r2', 'shell-v13-10-2').replace(', "./dyskusje/private-chat.js?v=ui4"', '')
-      : contents);
+    res.end(legacy
+      ? execFileSync('git', ['show', previous + ':' + name], {cwd:root})
+      : fs.readFileSync(target));
   });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   const browser = await chromium.launch({headless:true, ...(process.env.CHROME_PATH ? {executablePath:process.env.CHROME_PATH} : {}), args:['--no-sandbox']});
+  t.after(async () => { await browser.close(); server.closeAllConnections(); server.close(); });
   const context = await browser.newContext({viewport:{width:390,height:750}});
+  const routeProblems = [];
+  legacy = false;
   // Capture requests from the navigation start, before the canonical document loads.
   for (const mount of ['/', prefix]) {
     for (const route of ['administracja', 'dyskusje', 'poradnik', 'harmonogram', 'calendar-title']) {
@@ -82,28 +90,34 @@ test('PWA v13-10-2 to v13-11-0 update under the GitHub Pages subpath', async () 
         const hash = route === 'administracja' ? '#dyskusje' : '#' + route;
         await first.goto(base + route + '/?utm_source=chatgpt.com' + (route === 'administracja' ? hash : ''));
         await first.waitForURL(base + '?utm_source=chatgpt.com' + hash, {waitUntil:'load'});
-        assert.ok(await first.evaluate(() => [...document.querySelectorAll('head > link[rel=stylesheet]')].every(link => link.sheet?.cssRules.length)));
-        assert.equal(await first.locator('head > link[rel=stylesheet]').count(), 2);
+        assert.deepEqual(await first.locator('head > link[rel=stylesheet]').evaluateAll(links =>
+          links.map(link => [new URL(link.href).pathname, Boolean(link.sheet?.cssRules.length)]).sort()),
+        ['dyskusje/dyskusje.css', 'kalendarz/kalendarz.css', 'poradnik/poradnik.css'].map(file => [mount + file, true]));
         assert.equal(await first.evaluate(() => Boolean(window.g19AnnouncementContent)), true);
-        assert.deepEqual(misplaced, []);
-        assert.deepEqual(errors, []);
+        routeProblems.push(...misplaced, ...errors);
       } finally { await clean.close(); }
     }
 
   }
+  await t.test('Canonical redirects do not request assets from intermediate paths', () => {
+    assert.deepEqual(routeProblems, []);
+  });
+  legacy = true;
   const page = await context.newPage();
   await page.clock.install({time:new Date('2026-11-16T08:00:00Z')});
   try {
     await page.goto(`http://127.0.0.1:${server.address().port}${prefix}`);
     await page.evaluate(() => navigator.serviceWorker.ready);
     await page.waitForFunction(() => navigator.serviceWorker.controller);
-    await page.evaluate(async () => {
-      const cache = await caches.open('goleszan19-shell-v13-10-2');
+    await page.evaluate(async (cacheName) => {
+      const cache = await caches.open(cacheName);
       await cache.put('./announcements.json', new Response('[{"stale":true}]'));
       localStorage.setItem('goleszan19-hidden-announcements-v1', JSON.stringify([JSON.stringify(['old-hidden', 1])]));
       localStorage.removeItem('goleszan19-hidden-announcements-v2');
-    });
-    assert.equal(await page.evaluate(async () => Boolean(await (await caches.open('goleszan19-shell-v13-10-2')).match(new URL('./dyskusje/private-chat.js?v=ui4',location.href).href))),false);
+    }, previousCache);
+    assert.equal(await page.evaluate(async ({ previousCache, privateScript }) =>
+      Boolean(await (await caches.open(previousCache)).match(new URL(privateScript,location.href).href)),
+    { previousCache, privateScript }), true);
     legacy = false;
     await page.evaluate(async () => (await navigator.serviceWorker.getRegistration()).update());
     // Cache Storage is asynchronous. Poll its resolved result and activation,
@@ -111,13 +125,13 @@ test('PWA v13-10-2 to v13-11-0 update under the GitHub Pages subpath', async () 
     const deadline = Date.now() + 10000;
     let cacheState;
     do {
-      cacheState = await page.evaluate(async () => {
+      cacheState = await page.evaluate(async ({ currentCache, previousCache, privateScript }) => {
         const registration = await navigator.serviceWorker.getRegistration();
         const keys = await caches.keys();
-        const hasShell = keys.includes('goleszan19-shell-v13-11-0-f1-ui9');
-        const hasPrivate = hasShell && Boolean(await (await caches.open('goleszan19-shell-v13-11-0-f1-ui9')).match(new URL('./dyskusje/private-chat.js?v=ui4',location.href).href));
-        return {ready:hasPrivate && !keys.includes('goleszan19-shell-v13-10-2') && registration.active?.state === 'activated' && !registration.installing && !registration.waiting,hasPrivate};
-      });
+        const hasShell = keys.includes(currentCache);
+        const hasPrivate = hasShell && Boolean(await (await caches.open(currentCache)).match(new URL(privateScript,location.href).href));
+        return {ready:hasPrivate && !keys.includes(previousCache) && registration.active?.state === 'activated' && !registration.installing && !registration.waiting,hasPrivate};
+      }, { currentCache, previousCache, privateScript });
       if (cacheState.ready) break;
       await new Promise(resolve => setTimeout(resolve,50));
     } while (Date.now() < deadline);
@@ -196,7 +210,13 @@ test('PWA v13-10-2 to v13-11-0 update under the GitHub Pages subpath', async () 
         await checkControl('.brand-icon');
         await checkControl('#theme-toggle');
         await checkControl('.dashboard-links .guide-entry');
-        assert.equal(await page.locator('#calendar-days button, #calendar-days [aria-pressed]').count(),0);
+        assert.equal(await page.locator('#calendar-days [aria-pressed]').count(), 0);
+        const calendarDetails = page.locator('#calendar-days button.calendar-day');
+        assert.equal(await calendarDetails.count(), 2);
+        for (const button of await calendarDetails.all()) {
+          assert.ok(await button.getAttribute('data-details'));
+          assert.ok(await button.getAttribute('aria-label'));
+        }
         await checkTextLink('footer #admin-link');
         await page.goto(appUrl + '#dyskusje');
         await checkTextLink('#discussion-view .guide-home-link');
@@ -220,10 +240,10 @@ test('PWA v13-10-2 to v13-11-0 update under the GitHub Pages subpath', async () 
     await page.waitForFunction(() => document.querySelectorAll('#calendar-days .calendar-day').length >= 28);
     assert.equal(await page.locator('#announcements-card').isVisible(), false);
     assert.equal(await page.locator('#announcements-restore').count(), 0);
-    await page.getByRole('button', {name:'Pokój nr 3',exact:true}).click();
-    await page.getByRole('button', {name:'Potwierdź pokój'}).click();
-    await page.reload({waitUntil:"domcontentloaded"});
-    await page.waitForFunction(() => localStorage.getItem('cleaning-room') === '3' && document.querySelector('#room-setup').hidden);
+    // Room enrollment requires a confirmed backend result. An offline visit
+    // must not manufacture a registration.
+    assert.equal(await page.evaluate(() => localStorage.getItem('goleszan19-discussion-device')), null);
+    assert.equal(await page.locator('#room-setup').isVisible(), false);
     await context.setOffline(false);
     await page.evaluate(() => window.dispatchEvent(new Event('online')));
     await page.locator('#announcements-open').click();
@@ -352,25 +372,42 @@ test('mobile announcements, refresh, themes and offline PWA', async () => {
     const next = page.getByRole('button', { name: 'Następny miesiąc' });
     const prev = page.getByRole('button', { name: 'Poprzedni miesiąc' });
     assert.equal(await month.textContent(), 'listopad 2026');
-    assert.equal(await page.locator('#calendar-days span[aria-hidden="true"]').count(), 12);
-    assert.equal(await days.count(), 30);
+    const grid = await days.evaluateAll(cells => cells.map(cell => ({
+      date: new Date(Number(cell.dataset.date)).toISOString().slice(0, 10),
+      adjacent: cell.classList.contains('calendar-adjacent'),
+      label: cell.getAttribute('aria-label'),
+      color: getComputedStyle(cell.querySelector('.calendar-number')).color,
+      left: cell.offsetLeft, top: cell.offsetTop
+    })));
+    const expected = Array.from({length:42}, (_, i) => new Date(Date.UTC(2026,9,26+i)).toISOString().slice(0,10));
+    assert.deepEqual(grid.map(cell => cell.date), expected);
+    assert.deepEqual(grid.map(cell => cell.adjacent), expected.map(date => !date.startsWith('2026-11')));
+    for (const cell of grid) {
+      const label = new Intl.DateTimeFormat('pl', {day:'numeric', month:'long', year:'numeric', timeZone:'UTC'}).format(new Date(cell.date));
+      assert.ok(cell.label.startsWith(label), cell.date);
+    }
+    assert.notEqual(grid[0].color, grid[7].color);
+    assert.equal(new Set(grid.slice(0,7).map(cell => cell.top)).size, 1);
+    assert.equal(new Set(grid.slice(0,7).map(cell => cell.left)).size, 7);
+    assert.equal(grid[0].left, grid[7].left);
+    assert.ok(grid[7].top > grid[0].top);
     assert.equal(await page.locator('#next-room').textContent(), 'Pokój nr 4');
     assert.match(await page.locator('#next-date').textContent(), /7–8 listopada 2026/);
     assert.match(await page.locator('#calendar-next-room').textContent(), /Podłącz urządzenie/);
     await next.click();
     assert.equal(await month.textContent(), 'grudzień 2026');
-    assert.ok(await days.getByText('26', { exact: true }).evaluate(el => el.classList.contains('calendar-weekend')));
+    assert.ok(await days.filter({hasText:/^26$/}).evaluate(el => el.classList.contains('calendar-weekend')));
     await next.click();
     assert.equal(await month.textContent(), 'styczeń 2027');
-    assert.ok(await days.getByText('2', { exact: true }).evaluate(el => el.classList.contains('calendar-weekend')));
+    assert.ok(await days.filter({hasText:/^2$/}).evaluate(el => el.classList.contains('calendar-weekend')));
     await days.getByText('4', { exact: true }).click();
     assert.equal(await page.locator('#calendar-days [aria-pressed]').count(),0);
     await next.click();
-    assert.equal(await days.count(), 28);
+    assert.equal(await page.locator('#calendar-days .calendar-day:not(.calendar-adjacent)').count(), 28);
     await page.clock.setFixedTime(new Date('2028-02-10T12:00:00Z'));
     await page.reload();
     assert.equal(await month.textContent(), 'luty 2028');
-    assert.equal(await days.count(), 29);
+    assert.equal(await page.locator('#calendar-days .calendar-day:not(.calendar-adjacent)').count(), 29);
     await prev.click();
     assert.equal(await month.textContent(), 'styczeń 2028');
     await page.clock.setFixedTime(new Date('2026-11-04T12:00:00Z'));
@@ -378,7 +415,8 @@ test('mobile announcements, refresh, themes and offline PWA', async () => {
 
     data = [announcement('b', long, {legacyHideKey:'shared'}), announcement('short','Krótki tekst.'),
       announcement('a', long, {publishedAt:'2026-01-02T12:00:00Z',legacyHideKey:'shared'}),
-      announcement('future',long,{publishedAt:'2099-01-01'}), announcement('expired',long,{expiresAt:'2026-01-02'}), {id:'invalid'}];
+      announcement('future',long,{publishedAt:'2099-01-01'}), announcement('expired',long,{expiresAt:'2026-01-02'}), {id:'invalid'},
+      announcement('invalid-expiry',long,{expiresAt:'not-a-date'})];
     await page.reload();
     const slide = page.locator('.announcement-entry');
     const position = page.locator('#announcement-position');
@@ -433,7 +471,8 @@ test('mobile announcements, refresh, themes and offline PWA', async () => {
     assert.equal(await page.locator('.announcement-date').first().textContent(), 'Opublikowano: 2 sty 2026');
     // Icon, 26px transparent circle, 44px hit target and keyboard operation.
     assert.equal(await page.locator('#shortcut-open svg').count(), 1);
-    assert.equal(await page.locator('#shortcut-open svg').evaluate(e => getComputedStyle(e).stroke), 'rgb(255, 255, 255)');
+    assert.equal(await page.locator('#shortcut-open svg use').getAttribute('href'), '#g19-desktop-icon');
+    assert.equal(await page.locator('#shortcut-open').evaluate(e => getComputedStyle(e).color), 'rgb(255, 255, 255)');
     const dismiss = page.locator('.announcement-dismiss').first();
     assert.match(await dismiss.getAttribute('aria-label'), /na tym urządzeniu/);
     assert.deepEqual(await dismiss.evaluate(e => ({width:e.offsetWidth,height:e.offsetHeight,bg:getComputedStyle(e).backgroundColor,color:getComputedStyle(e).color,svg:e.querySelector('svg').getBoundingClientRect().width})), {width:44,height:44,bg:'rgba(0, 0, 0, 0)',color:'rgb(119, 102, 60)',svg:26});
@@ -458,7 +497,7 @@ test('mobile announcements, refresh, themes and offline PWA', async () => {
     await otherPage.goto(url);
     await otherPage.locator('#ogloszenie-a').waitFor();
     await other.close();
-    assert.equal(data.length, 6);
+    assert.deepEqual(data.map(item => item.id), ['b','short','a','future','expired','invalid','invalid-expiry']);
     await page.locator('.announcement-dismiss').first().click();
     await page.locator('.announcement-dismiss').first().click();
     assert.equal(await page.locator('#announcements-card').isVisible(), false);
@@ -521,8 +560,9 @@ test('mobile announcements, refresh, themes and offline PWA', async () => {
     await page.emulateMedia({colorScheme:'light'});
     await page.waitForFunction(() => document.documentElement.dataset.theme === 'light');
     assert.equal(await page.locator('html').getAttribute('data-theme'), 'light');
-    // Verify the shipped, explicitly labelled sample really overflows on desktop.
-    data = JSON.parse(fs.readFileSync(path.join(root,'announcements.json'),'utf8'));
+    // The historical sample still exercises desktop overflow without shipping it.
+    assert.deepEqual(JSON.parse(fs.readFileSync(path.join(artifactRoot,'announcements.json'),'utf8')), []);
+    data = JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','legacy-announcements.json'),'utf8'));
     assert.equal(data.length, 1);
     assert.equal(data[0].expiresAt, '2026-11-16T00:00:00+01:00');
     assert.match(data[0].body, /TO JEST OGŁOSZENIE TESTOWE/);
@@ -570,13 +610,17 @@ test('mobile announcements, refresh, themes and offline PWA', async () => {
     await page.locator('#shortcut-open').click();
     assert.equal(await page.locator('#shortcut-help').isVisible(), true);
     await page.locator('#shortcut-close').click();
+    await page.evaluate(() => {
+      localStorage.setItem('cleaning-room', '2');
+      localStorage.setItem('goleszan19-discussion-device', 'fixture-previously-registered');
+    });
     await context.setOffline(true);
     await page.reload();
     await page.waitForFunction(() => document.querySelectorAll('#calendar-days .calendar-day').length >= 28);
     assert.equal(await page.locator('#announcements-card').isVisible(), false);
-    await page.getByRole('button',{name:'Pokój nr 2',exact:true}).click();
-    await page.getByRole('button', {name:'Potwierdź pokój'}).click();
-    assert.equal(await page.evaluate(() => localStorage.getItem('cleaning-room')), '2');
+    assert.deepEqual(await page.evaluate(() => [
+      localStorage.getItem('cleaning-room'), localStorage.getItem('goleszan19-discussion-device')
+    ]), ['2','fixture-previously-registered']);
     assert.equal(await page.locator('#room-setup').isVisible(), false);
     assert.ok(await page.locator('#calendar-days .calendar-own').count() >= 2);
     await page.locator('#calendar-next-month').click();

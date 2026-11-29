@@ -1,5 +1,5 @@
 {
-  "artifact_sha256": "d3184fcf3b1feca8e4f4a7d9444d48694b2b0448e9dd5d03f1ed3b44a130f2be",
+  "artifact_sha256": "688652d0371c3a39d058b433aa87783125bc6f1519ee1eaa7721fb854410ddc9",
   "file_count": 69,
   "files": {
     "_headers": "d4359c8aaf8588e7fd18edad50eecedeb47fba8e9f28302ff6d6bca1ae95a18a",
@@ -17,7 +17,7 @@
     "icon-192.png": "a13b1fc18e47b741f3af64e6c8d499f7f245804a3583c399392f5799b70911c3",
     "icon-512.png": "880ddf1bbfaa76c6575c619092ffa71df55dd995aa45aa646262cb271061d37a",
     "icon-maskable-512.png": "5059723321e79dbb347bcd5e73cc5ce8a18a2b96ada757638d8bd2346b8d3b0e",
-    "index.html": "7af5c3b1a6fe193b1600864b44bbb86d8ceb32ab09897df4c660ebe34fbdbde3",
+    "index.html": "2623d8bfa2c793944ae16ba4aa861131034d97603147da3de4b5049094d9cf11",
     "kalendarz/kalendarz.css": "f1f22f20cf6a938c6be255e43c12178c419622d510b63990e62c275b265560d6",
     "kalendarz/kalendarz.js": "56e4aef1b99473976eaae6469396520b05d1f7e9e51989ba019328c23a35edd1",
     "manifest.webmanifest": "b90ae16b00cf978931150a2880eea1c51924c4716ad7853904bd00cb60aa1c50",
@@ -70,7 +70,7 @@
     "poradnik/poradnik.css": "a4b70e03f455c091314d1a236c54c266f1c3c2fe565d3f52a4b4f79fbeb110be",
     "poradnik/poradnik.js": "9dc4152fbee343f99c17f3c27f1fce2035d387084e0a679792756adb60af3efd",
     "pwa-install.js": "5017a422aa5a056ee72abbcabc5b2d9377d13e152d2644f481194b1700b773cb",
-    "sw.js": "c9ee546620d9a78abde63f681cf5ae89f0be3961a5ea5700d3ea6d7080d65b29"
+    "sw.js": "32cc675a67bd2738a1945145225a274ebf983890861eb506f72cb5ec63a061a7"
   },
-  "source_sha": "df62174fc5ef3aff2726d214142e4f3289e0ea12"
+  "source_sha": "aaf0b663c5b0969795c71398c377199d44151013"
 }

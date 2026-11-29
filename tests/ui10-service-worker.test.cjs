@@ -20,7 +20,8 @@ test('Accepted UI10-r5 to F1 FINAL on one origin activates the new shell and ret
   const missing = [];
   const server = createServer(async (request, response) => {
     const { pathname } = new URL(request.url, 'http://localhost');
-    const file = pathname.slice(1) || 'index.html';
+    const file = pathname === '/administracja/' && request.headers.accept?.includes('text/html')
+      ? 'index.html' : pathname.slice(1) || 'index.html';
     const rpc = pathname.split('/').at(-1);
     if (pathname.startsWith('/rest/v1/rpc/')) {
       const results = {
@@ -83,8 +84,14 @@ test('Accepted UI10-r5 to F1 FINAL on one origin activates the new shell and ret
   serveUi10 = true;
   await page.evaluate(async () => (await navigator.serviceWorker.ready).update().then(() => undefined));
   await activeCache('goleszan19-shell-v13-11-0-f1-final-r1');
-  await page.reload();
-  await page.locator('#chat-open').click();
+  const calendarRequests = [];
+  page.on('request', request => {
+    const url = new URL(request.url());
+    if (url.pathname.endsWith('/kalendarz/kalendarz.js')) calendarRequests.push(url.pathname);
+  });
+  await page.goto(origin + '/administracja/?warm=1#dyskusje', {waitUntil:'commit'});
+  await page.waitForURL(origin + '/?warm=1#dyskusje', {waitUntil:'load'});
+  assert.deepEqual(calendarRequests, ['/kalendarz/kalendarz.js']);
   await page.locator('#discussion-room').waitFor();
   assert.equal(await page.locator('#discussion-room').textContent(), 'Pokój nr 1');
   assert.deepEqual(await page.evaluate(() => [
@@ -101,10 +108,13 @@ test('Accepted UI10-r5 to F1 FINAL on one origin activates the new shell and ret
     subscription: (await (await navigator.serviceWorker.ready).pushManager.getSubscription()).endpoint
   })), {unrelated:'sentinel',subscription:'https://fixture.invalid/push'});
   await context.setOffline(true);
-  await page.goto(origin + '/#harmonogram');
-  await page.reload();
+  await page.evaluate(() => { location.hash = 'harmonogram'; });
+  await page.waitForURL(origin + '/?warm=1#harmonogram');
+  const offlineReload = await page.reload();
+  assert.equal(offlineReload.status(), 200);
   await page.locator('#calendar-days .calendar-day').first().waitFor();
-  await page.goto(origin + '/#poradnik');
+  await page.evaluate(() => { location.hash = 'poradnik'; });
+  await page.waitForURL(origin + '/?warm=1#poradnik');
   await page.locator('#poradnik-view h1').waitFor();
   await context.setOffline(false);
   assert.equal(await page.evaluate(async () => (await fetch('./announcements.json', {cache:'no-store'})).status), 200);

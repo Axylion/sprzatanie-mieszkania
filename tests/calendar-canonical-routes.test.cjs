@@ -50,9 +50,22 @@ for (const engine of [chromium, firefox]) {
         const page = await ctx.newPage();
         const requested = [];
         const errors = [];
+        const network = [];
+        const calendarPath = raw => {
+          const u = new URL(raw);
+          return u.pathname.endsWith('/kalendarz/kalendarz.js') ? u.pathname + u.search : null;
+        };
         page.on('request', req => {
-          const url = new URL(req.url());
-          if (url.pathname.endsWith('/kalendarz/kalendarz.js')) requested.push(url.pathname + url.search);
+          const calendar = calendarPath(req.url());
+          if (calendar) requested.push(calendar);
+        });
+        page.on('response', res => {
+          const calendar = calendarPath(res.url());
+          if (calendar) network.push({calendar,status:res.status()});
+        });
+        page.on('requestfailed', req => {
+          const calendar = calendarPath(req.url());
+          if (calendar) network.push({calendar,error:req.failure()?.errorText});
         });
         page.on('pageerror', error => errors.push(error.message));
         const input = origin + prefix + path.replace(/#.*/, '') + '?fixture=1' + (path.includes('#') ? hash : '');
@@ -63,10 +76,11 @@ for (const engine of [chromium, firefox]) {
         const init = await page.evaluate(() => window.calendarInitializations());
         const css = await page.locator('head > link[rel=stylesheet]').evaluateAll(links =>
           links.map(link => [new URL(link.href).pathname, Boolean(link.sheet?.cssRules.length)]).sort());
-        const row = { input:input.slice(origin.length), canonical:page.url().slice(origin.length), requested, init, css, errors };
+        const row = { input:input.slice(origin.length), canonical:page.url().slice(origin.length), requested, network, init, css, errors };
         evidence.push(row);
         try {
           assert.deepEqual(requested, [prefix + '/kalendarz/kalendarz.js?v=ui8']);
+          assert.deepEqual(network, [{calendar:prefix + '/kalendarz/kalendarz.js?v=ui8',status:200}]);
           assert.equal(init, 1);
           assert.deepEqual(css, ['dyskusje/dyskusje.css', 'kalendarz/kalendarz.css', 'poradnik/poradnik.css']
             .map(file => [prefix + '/' + file, true]));

@@ -7,8 +7,8 @@ import tempfile
 
 import release as release
 
-SOURCE = "df62174fc5ef3aff2726d214142e4f3289e0ea12"
-ARCHIVE = "d3184fcf3b1feca8e4f4a7d9444d48694b2b0448e9dd5d03f1ed3b44a130f2be"
+SOURCE = "aaf0b663c5b0969795c71398c377199d44151013"
+ARCHIVE = "688652d0371c3a39d058b433aa87783125bc6f1519ee1eaa7721fb854410ddc9"
 ACTIVE = "f153c335-a88d-4728-a802-6a05f0fa5a8c"
 EXPECTED_REF = "refs/tags/g19-direct-test-ui-" + SOURCE[:7]
 UI8 = "c4bcf201-9463-4f6a-94f3-f80a0462ce43"

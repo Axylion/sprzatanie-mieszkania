@@ -1,0 +1,77 @@
+{
+  "attempts": [
+    {
+      "checked_files": 2,
+      "deployment_after": "fixture-deployment",
+      "deployment_before": "fixture-deployment",
+      "expected_deployment_id": "fixture-deployment",
+      "files": [
+        {
+          "actual_sha256": "b8296109f6794d338d5cc5870ba4c096d3a4ce323231ec97bf6ef9186b8399c5",
+          "error": null,
+          "expected_sha256": "b8296109f6794d338d5cc5870ba4c096d3a4ce323231ec97bf6ef9186b8399c5",
+          "http_status": 200,
+          "matched": true,
+          "path": "index.html",
+          "retryable": true
+        },
+        {
+          "actual_sha256": "ed963b8ecaa8f7b7e176b0a95fff5cda2b30503728ad88b3f114f8ee37ff61ce",
+          "error": "sha256_mismatch",
+          "expected_sha256": "8207e5e2d4e6a26ac056cd76abfcff44191daae5f9fd6c47a3d51868d5b49867",
+          "http_status": 200,
+          "matched": false,
+          "path": "sw.js",
+          "retryable": true
+        }
+      ],
+      "finished_at": "2026-11-27T11:58:25.340399+00:00",
+      "matched_files": 1,
+      "number": 1,
+      "result": "retryable_file_error",
+      "started_at": "2026-11-27T11:58:25.339958+00:00",
+      "unmatched_paths": [
+        "sw.js"
+      ]
+    },
+    {
+      "checked_files": 2,
+      "deployment_after": "fixture-deployment",
+      "deployment_before": "fixture-deployment",
+      "expected_deployment_id": "fixture-deployment",
+      "files": [
+        {
+          "actual_sha256": "b8296109f6794d338d5cc5870ba4c096d3a4ce323231ec97bf6ef9186b8399c5",
+          "error": null,
+          "expected_sha256": "b8296109f6794d338d5cc5870ba4c096d3a4ce323231ec97bf6ef9186b8399c5",
+          "http_status": 200,
+          "matched": true,
+          "path": "index.html",
+          "retryable": true
+        },
+        {
+          "actual_sha256": "8207e5e2d4e6a26ac056cd76abfcff44191daae5f9fd6c47a3d51868d5b49867",
+          "error": null,
+          "expected_sha256": "8207e5e2d4e6a26ac056cd76abfcff44191daae5f9fd6c47a3d51868d5b49867",
+          "http_status": 200,
+          "matched": true,
+          "path": "sw.js",
+          "retryable": true
+        }
+      ],
+      "finished_at": "2026-11-27T11:58:25.340850+00:00",
+      "matched_files": 2,
+      "number": 2,
+      "result": "passed",
+      "started_at": "2026-11-27T11:58:25.340584+00:00",
+      "unmatched_paths": []
+    }
+  ],
+  "budget_seconds": 180,
+  "expected_deployment_id": "fixture-deployment",
+  "expected_files": 2,
+  "finished_at": "2026-11-27T11:58:25.348511+00:00",
+  "request_timeout_seconds": 10,
+  "result": "passed",
+  "started_at": "2026-11-27T11:58:25.339793+00:00"
+}

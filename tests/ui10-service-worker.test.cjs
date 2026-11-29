@@ -7,7 +7,8 @@ const { test } = require('node:test');
 const { chromium, firefox } = require('playwright');
 
 const root = join(__dirname, '..');
-const previous = 'f64b17faf04aad6149fc924286890582e4f4fe0a';
+const previous = process.env.F1_PREVIOUS_SHA || 'f64b17faf04aad6149fc924286890582e4f4fe0a';
+const previousCache = process.env.F1_PREVIOUS_CACHE || 'goleszan19-shell-v13-11-0-f1-ui10-r5-guide-state';
 const artifactRoot = process.env.F1_ARTIFACT_ROOT || root;
 const mime = {'.html':'text/html', '.css':'text/css', '.js':'text/javascript', '.json':'application/json'};
 const registration = 'local-ui10-test-device';
@@ -70,7 +71,7 @@ test('Accepted UI10-r5 to F1 FINAL on one origin activates the new shell and ret
   const activeCache = name => page.waitForFunction(async cacheName =>
     navigator.serviceWorker.controller?.state === 'activated' &&
     JSON.stringify((await caches.keys()).filter(key => key.startsWith('goleszan19-shell-'))) === JSON.stringify([cacheName]), name);
-  await activeCache('goleszan19-shell-v13-11-0-f1-ui10-r5-guide-state');
+  await activeCache(previousCache);
   await page.evaluate(async value => {
     localStorage.setItem('goleszan19-discussion-device', value);
     localStorage.setItem('cleaning-room', '1');
@@ -81,7 +82,7 @@ test('Accepted UI10-r5 to F1 FINAL on one origin activates the new shell and ret
   }, registration);
   serveUi10 = true;
   await page.evaluate(async () => (await navigator.serviceWorker.ready).update().then(() => undefined));
-  await activeCache('goleszan19-shell-v13-11-0-f1-final');
+  await activeCache('goleszan19-shell-v13-11-0-f1-final-r1');
   await page.reload();
   await page.locator('#chat-open').click();
   await page.locator('#discussion-room').waitFor();
@@ -91,7 +92,7 @@ test('Accepted UI10-r5 to F1 FINAL on one origin activates the new shell and ret
     localStorage.getItem('cleaning-theme'), localStorage.getItem('goleszan19-guide-supplies-v1')
   ]), [registration, '1', 'light', '{}']);
   assert.equal(await page.evaluate(async () => {
-    const cache = await caches.open('goleszan19-shell-v13-11-0-f1-final');
+    const cache = await caches.open('goleszan19-shell-v13-11-0-f1-final-r1');
     return Boolean(await cache.match('./dyskusje/ui-components.js?v=ui10-r5-replies')) &&
       !await cache.match('./dyskusje/dyskusje.css?v=ui9');
   }), true);

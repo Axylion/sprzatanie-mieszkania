@@ -992,7 +992,12 @@
 
 <span class="sr-only" id="announcements-status" role="status"></span>
 <div id="calendar-tooltip" class="calendar-tooltip" role="tooltip" hidden></div>
+<template>
 <script src="./kalendarz/kalendarz.js?v=ui8"></script>
+</template>
+<script>
+  if (appAtRoot) document.write(document.currentScript.previousElementSibling.innerHTML);
+</script>
 
 <script>
   // Punkt odniesienia: 31.10–01.11.2026, pokój nr 3.

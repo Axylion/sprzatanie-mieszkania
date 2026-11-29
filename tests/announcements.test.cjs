@@ -31,7 +31,7 @@ const announcement = (id, body, extra = {}) => ({
 test('Accepted UI10-r5 to F1 FINAL update under the GitHub Pages subpath', async t => {
   const previous = 'f64b17faf04aad6149fc924286890582e4f4fe0a';
   const previousCache = 'goleszan19-shell-v13-11-0-f1-ui10-r5-guide-state';
-  const currentCache = 'goleszan19-shell-v13-11-0-f1-final';
+  const currentCache = 'goleszan19-shell-v13-11-0-f1-final-r1';
   const privateScript = './dyskusje/private-chat.js?v=ui10-r5-replies';
   let legacy = true;
   const prefix = '/sprzatanie-mieszkania/';
@@ -257,7 +257,7 @@ test('Accepted UI10-r5 to F1 FINAL update under the GitHub Pages subpath', async
 
 test('F1 PWA relaunch loads the new interface and retains local resident data', {timeout:45000}, async () => {
   const previousCache = 'goleszan19-shell-v13-11-0-f1-ui9';
-  const currentCache = 'goleszan19-shell-v13-11-0-f1-final';
+  const currentCache = 'goleszan19-shell-v13-11-0-f1-final-r1';
   const currentDiscussionScript = './dyskusje/dyskusje.js?v=ui10-r5-guide-state';
   const previousDiscussionScript = './dyskusje/dyskusje.js?v=ui9';
   const localData = {

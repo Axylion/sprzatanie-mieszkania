@@ -342,7 +342,7 @@ def cf(path=""):
     return data["result"]
 
 
-def snapshot():
+def snapshot(*, allow_empty=False):
     project = cf()
     require(project["name"] == PROJECT and project["subdomain"] == DOMAIN
             and set(project.get("domains") or []) <= {DOMAIN}
@@ -353,7 +353,9 @@ def snapshot():
             and command("git", "check-ref-format", "--branch", branch) == branch,
             "Invalid Production branch")
     active = project["canonical_deployment"]
-    require(active["environment"] == "production" and re.fullmatch(UUID, active["id"]),
+    require((allow_empty and active is None) or
+            (active is not None and active["environment"] == "production"
+             and re.fullmatch(UUID, active["id"])),
             "Active Production is missing or invalid")
     # Store hashes of configuration fields rather than responses containing settings.
     config = {key: project.get(key) for key in
@@ -361,7 +363,7 @@ def snapshot():
                "production_branch", "build_config", "deployment_configs", "framework", "framework_version")}
     config["domains"] = sorted(config["domains"] or [])
     return {"account": ACCOUNT, "project": PROJECT, "url": "https://" + DOMAIN + "/",
-            "production_branch": branch, "production_id": active["id"],
+            "production_branch": branch, "production_id": active["id"] if active else None,
             "config_sha256": digest(json.dumps(config, sort_keys=True).encode())}
 
 

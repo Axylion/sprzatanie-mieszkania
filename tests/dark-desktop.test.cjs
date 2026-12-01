@@ -148,7 +148,7 @@ test('Dark desktop presentation preserves notification reading, field focus and 
   const panel = page.locator('#notification-panel');
   await panel.locator('#notification-list li').nth(2).waitFor();
   assert.equal(await panel.locator('.notification-category-icon').count(),3);
-  assert.equal(await panel.evaluate(el=>Math.round(el.getBoundingClientRect().width)),440);
+  assert.equal(await panel.evaluate(el=>Math.round(el.getBoundingClientRect().width)),540);
   const dimensions = await panel.evaluate(el => {
     const root = document.documentElement;
     const measure = () => [el, ...el.querySelectorAll('#notification-title, #notification-list, .modal-close')]
@@ -163,12 +163,12 @@ test('Dark desktop presentation preserves notification reading, field focus and 
     return [dark, light];
   });
   assert.deepEqual(dimensions[0], dimensions[1]);
-  assert.equal(await panel.locator('#notification-list a').first().evaluate(el=>getComputedStyle(el).paddingTop),'10px');
+  assert.equal(await panel.locator('#notification-list a').first().evaluate(el=>getComputedStyle(el).paddingTop),'12px');
   await panel.locator('#notification-list a').first().hover();
   assert.equal(await panel.locator('#notification-list a').first().evaluate(el=>getComputedStyle(el).boxShadow),'none');
   assert.equal(await panel.locator('a[data-unread]').count(),2);
   assert.equal(await panel.locator('.notification-unread-dot').evaluateAll(dots=>dots.filter(e=>getComputedStyle(e).display!=='none').length),0);
-  assert.equal(await panel.locator('a[data-unread]').first().evaluate(el=>getComputedStyle(el).borderInlineStartWidth),'3px');
+  assert.equal(await panel.locator('a[data-unread]').first().evaluate(el=>getComputedStyle(el,'::before').width),'7px');
   if (output) await panel.screenshot({path:join(output,'notifications-dark-desktop.png')});
   await panel.locator('#notification-read-all').click();
   await page.waitForFunction(()=>document.querySelector('#notification-count').hidden);

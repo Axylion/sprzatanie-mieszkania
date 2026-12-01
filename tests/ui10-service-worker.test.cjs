@@ -83,7 +83,7 @@ test('Accepted UI10-r5 to F1 FINAL on one origin activates the new shell and ret
   }, registration);
   serveUi10 = true;
   await page.evaluate(async () => (await navigator.serviceWorker.ready).update().then(() => undefined));
-  await activeCache('goleszan19-shell-v13-11-0-f1-final-r1');
+  await activeCache('goleszan19-shell-v13-11-0-f1-final-r1-ui03-r2');
   const calendarRequests = [];
   page.on('request', request => {
     const url = new URL(request.url());
@@ -99,7 +99,7 @@ test('Accepted UI10-r5 to F1 FINAL on one origin activates the new shell and ret
     localStorage.getItem('cleaning-theme'), localStorage.getItem('goleszan19-guide-supplies-v1')
   ]), [registration, '1', 'light', '{}']);
   assert.equal(await page.evaluate(async () => {
-    const cache = await caches.open('goleszan19-shell-v13-11-0-f1-final-r1');
+    const cache = await caches.open('goleszan19-shell-v13-11-0-f1-final-r1-ui03-r2');
     return Boolean(await cache.match('./dyskusje/ui-components.js?v=ui10-r5-replies')) &&
       !await cache.match('./dyskusje/dyskusje.css?v=ui9');
   }), true);

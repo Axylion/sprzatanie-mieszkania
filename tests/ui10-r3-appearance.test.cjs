@@ -163,7 +163,12 @@ test('UI10-r3 presentation across desktop and mobile, with both themes', async t
             return [first, second, el.scrollWidth <= el.clientWidth];
           }, theme);
           assert.deepEqual(sizes[0], sizes[1], selector);
-          if (index < 3) assert.equal(await css(selector + ' h2', 'fontSize'), announcementTitleSize);
+          if (selector === '#notification-panel') {
+            const expected = Math.min(32, Math.max(21.6, width * .056));
+            assert.ok(Math.abs(parseFloat(await css(selector + ' h2', 'fontSize')) - expected) < .02);
+          } else if (index < 3) {
+            assert.equal(await css(selector + ' h2', 'fontSize'), announcementTitleSize);
+          }
           if (index < 2) assert.equal(await css(selector + ' .empty-state strong', 'fontSize'), '18px');
           assert.equal(sizes[2], true, selector);
           if (screenshots) await dialog.screenshot({path: join(screenshots, `dialog-${index}-${theme}-${width}.png`)});

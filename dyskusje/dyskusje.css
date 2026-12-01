@@ -1142,6 +1142,8 @@ body:has(#admin-view:not([hidden]) #admin-login:not([hidden])) :is(footer, #admi
   border-radius: 8px;
   color: var(--inbox-accent);
   background: transparent;
+  box-shadow: none;
+  filter: none;
   font: inherit;
   font-weight: 600;
   text-align: end;

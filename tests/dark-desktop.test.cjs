@@ -170,7 +170,16 @@ test('Dark desktop presentation preserves notification reading, field focus and 
   assert.equal(await panel.locator('.notification-unread-dot').evaluateAll(dots=>dots.filter(e=>getComputedStyle(e).display!=='none').length),0);
   assert.equal(await panel.locator('a[data-unread]').first().evaluate(el=>getComputedStyle(el,'::before').width),'7px');
   if (output) await panel.screenshot({path:join(output,'notifications-dark-desktop.png')});
-  await panel.locator('#notification-read-all').click();
+  const readAll = panel.locator('#notification-read-all');
+  await readAll.hover();
+  for (const theme of ['light', 'dark']) {
+    await page.evaluate(theme => { document.documentElement.dataset.theme = theme; }, theme);
+    assert.deepEqual(await readAll.evaluate(el => {
+      const css = getComputedStyle(el);
+      return [css.boxShadow, css.filter, css.backgroundColor, css.borderTopWidth, css.textDecorationLine];
+    }), ['none', 'none', 'rgba(0, 0, 0, 0)', '0px', 'underline'], theme);
+  }
+  await readAll.click();
   await page.waitForFunction(()=>document.querySelector('#notification-count').hidden);
   assert.equal(reads.length,1);
   assert.equal(await panel.locator('a[data-unread]').count(),0);

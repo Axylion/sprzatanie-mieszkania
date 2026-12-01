@@ -129,7 +129,7 @@ class PublicationVerificationTests(unittest.TestCase):
 
     def test_direct_flow_uploads_once_and_never_rolls_back(self):
         snapshot = {"url": direct.URL, "production_branch": "main",
-                    "production_id": direct.ACTIVE, "config_sha256": "same"}
+                    "production_id": direct.ACTIVE, "config_sha256": direct.CONFIG}
         active = snapshot | {"production_id": EXPECTED}
         deploy = Mock(return_value={"id": EXPECTED, "url": direct.URL})
         verified = r.verify_publication

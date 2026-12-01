@@ -7,9 +7,11 @@ import tempfile
 
 import release as release
 
-SOURCE = "aaf0b663c5b0969795c71398c377199d44151013"
-ARCHIVE = "688652d0371c3a39d058b433aa87783125bc6f1519ee1eaa7721fb854410ddc9"
-ACTIVE = "f153c335-a88d-4728-a802-6a05f0fa5a8c"
+SOURCE = "06e3f402b80d8ec5abd035eb65aa7075fd075d9d"
+ARCHIVE = "23d3f16ab4e21f506f34a17b35169e3fa44976cd356f6341e82290d65fb95164"
+ACTIVE = "e3073a2b-ca5a-4046-9587-ba4f90ab9389"
+PREVIOUS = "f153c335-a88d-4728-a802-6a05f0fa5a8c"
+CONFIG = "3940565a07e51ac389ad5d799a6361ee6b77366203538aaba7b2d48d443dc474"
 EXPECTED_REF = "refs/tags/g19-direct-test-ui-" + SOURCE[:7]
 UI8 = "c4bcf201-9463-4f6a-94f3-f80a0462ce43"
 URL = "https://goleszan-19-preview.pages.dev/"
@@ -34,6 +36,7 @@ def verify_in_worker(record, files):
     release.stable(active, baseline, new_production=True)
     release.require(active["production_id"] == deployed["id"], "Active deployment changed during verification")
     release.deployment(ACTIVE, "production")
+    release.deployment(PREVIOUS, "production")
     release.deployment(UI8, "production")
     release.require(release.snapshot() == active, "Active deployment changed during verification")
 
@@ -66,14 +69,16 @@ def main():
                     "Unexpected release ref")
     files = artifact()
     baseline = release.snapshot()
+    release.require(baseline["config_sha256"] == CONFIG, "Unexpected test project configuration")
     release.require(baseline["url"] == URL and baseline["production_branch"] == "main"
                     and baseline["production_id"] == ACTIVE, "Unexpected active test deployment")
     release.deployment(ACTIVE, "production")
+    release.deployment(PREVIOUS, "production")
     rollback = release.deployment(UI8, "production")
     release.require(rollback["deployment_trigger"]["metadata"]["commit_hash"] ==
                     "e8b0bf30b5cb8b14b5600502fb973ac6b8fb2de3", "Unexpected rollback source SHA")
     record = {"run_id": int(os.environ["GITHUB_RUN_ID"]), "source_sha": SOURCE,
-              "artifact_sha256": ARCHIVE, "baseline": baseline, "ui8_rollback": UI8,
+              "artifact_sha256": ARCHIVE, "baseline": baseline, "rollback": ACTIVE, "previous_rollback": PREVIOUS, "ui8_rollback": UI8,
               "status": "preflight-passed"}
     release.save(record)
     print(f"Active test deployment confirmed: {ACTIVE}; UI8 rollback confirmed: {UI8}", flush=True)

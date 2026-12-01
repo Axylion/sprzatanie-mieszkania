@@ -1,0 +1,36 @@
+name: Goleszan UI-03-r3 TEST API-only preflight
+run-name: UI-03-r3 TEST API-only preflight
+on:
+  push:
+    tags: [g19-release-f1-final-r1-ui03-r3-api]
+permissions:
+  contents: read
+concurrency:
+  group: goleszan-19-preview-pages-release
+  cancel-in-progress: false
+jobs:
+  inspect-test:
+    if: >-
+      github.repository == 'Axylion/sprzatanie-mieszkania' &&
+      github.actor == 'Axylion' && github.actor_id == '80595490' &&
+      github.ref == 'refs/tags/g19-release-f1-final-r1-ui03-r3-api' &&
+      github.event.created && !github.event.deleted && !github.event.forced &&
+      github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Read TEST project and deployments
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: python3 -IB scripts/g19-release/ui03_r3_api_only.py
+      - name: Preserve preflight evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92a4886f43607fa02
+        with:
+          name: g19-ui03-r3-api-only-evidence
+          path: stage-record/ui03-r3-api-only.json
+          if-no-files-found: error

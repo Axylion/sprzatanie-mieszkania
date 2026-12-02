@@ -109,7 +109,7 @@
       flex-direction: column;
       background: var(--bg);
       color: var(--text);
-      transition: background .2s, color .2s;
+      transition: color .2s;
     }
     button, select, input, textarea { font: inherit; }
     dialog { font-family: inherit; }
@@ -123,6 +123,46 @@
     .container {
       width: min(100% - 2 * var(--page-gutter), var(--page-width));
       margin: 0 auto;
+    }
+
+    @media (min-width: 1121px) {
+      body {
+        isolation: isolate;
+        --ornament-visibility: 1;
+        --ornament-visibility: clamp(0, (100vw - 1120px) / 240px, 1);
+      }
+      body::before, body::after {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: -2;
+        pointer-events: none;
+        background: center / cover no-repeat;
+      }
+      body::before {
+        background-image: url("./media/bg-light.png.webp");
+        opacity: var(--ornament-visibility);
+      }
+      body::after {
+        background-image: url("./media/bg-dark.png.webp");
+        opacity: 0;
+      }
+      [data-theme="dark"] body::before { opacity: 0; }
+      [data-theme="dark"] body::after { opacity: var(--ornament-visibility); }
+
+      /* Fade a backdrop around the scrolling content over the fixed artwork. */
+      body > main { position: relative; }
+      body > main::before {
+        content: "";
+        position: absolute;
+        inset: 0 -18px;
+        z-index: -1;
+        pointer-events: none;
+        background: var(--bg);
+        mask-image: linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 18px), transparent),
+                    linear-gradient(transparent, #000 24px, #000 calc(100% - 34px), transparent);
+        mask-composite: intersect;
+      }
     }
 
     header {

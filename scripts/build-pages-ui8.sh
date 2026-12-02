@@ -14,7 +14,7 @@ trap 'rm -rf -- "$staging"' EXIT
 git ls-files -z -- \
   _headers index.html sw.js pwa-install.js manifest.webmanifest favicon.svg \
   icon-192.png icon-512.png icon-maskable-512.png announcements.json \
-  administracja dyskusje kalendarz ogloszenia poradnik |
+  administracja dyskusje kalendarz media ogloszenia poradnik |
 while IFS= read -r -d '' file; do
   if [[ ! -f $file || -L $file ]]; then
     printf 'Expected a regular site file: %s\n' "$file" >&2
@@ -46,9 +46,9 @@ if target == "https://pbsubdmuupwmtgzncxmh.supabase.co":
 elif target == "https://iinwifftthtkazcpinni.supabase.co":
     sw = dist / "sw.js"
     worker = sw.read_text(encoding="utf-8")
-    cache = 'const CACHE_NAME = "goleszan19-shell-v13-11-0-f1-final-r1-ui04";'
+    cache = 'const CACHE_NAME = "goleszan19-shell-v13-11-0-f1-final-r1-ui05";'
     if worker.count(cache) != 1:
-        sys.exit("Expected one UI-04 cache name")
+        sys.exit("Expected one UI-05 cache name")
     sw.write_text(worker.replace(cache, cache.replace('";', '-prod";')), encoding="utf-8")
 else:
     sys.exit("Unsupported site configuration")

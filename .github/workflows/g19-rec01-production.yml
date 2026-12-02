@@ -1,0 +1,72 @@
+name: Goleszan REC-01 Production
+on:
+  push:
+    tags: ['g19-direct-production-rec01-*']
+permissions:
+  contents: read
+concurrency:
+  group: goleszan19-pages-production-release
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    if: >-
+      github.repository == 'Axylion/sprzatanie-mieszkania' &&
+      github.actor == 'Axylion' && github.actor_id == '80595490' &&
+      github.event.created && !github.event.deleted && !github.event.forced &&
+      github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - run: python3 -B scripts/g19-release/rec01_production.py preflight
+        env:
+          CLOUDFLARE_READ_API_TOKEN: ${{ secrets.CLOUDFLARE_READ_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: failure()
+        with:
+          name: g19-rec01-preflight-error
+          path: stage-record/
+          if-no-files-found: ignore
+
+  publish:
+    needs: preflight
+    environment: g19-production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.22.0'
+      - run: npm ci --prefix scripts/g19-release --ignore-scripts --no-audit --no-fund
+      - name: Make one authorized production change
+        run: python3 -B scripts/g19-release/rec01_production.py write
+        env:
+          CLOUDFLARE_READ_API_TOKEN: ${{ secrets.CLOUDFLARE_READ_API_TOKEN }}
+          CLOUDFLARE_PROD_DEPLOY_TOKEN: ${{ secrets.CLOUDFLARE_PROD_DEPLOY_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Reconcile and verify using read-only access
+        if: always() && !cancelled()
+        run: |
+          if test -f stage-record/record.json; then
+            timeout 250s python3 -B scripts/g19-release/rec01_production.py verify
+          fi
+        env:
+          CLOUDFLARE_READ_API_TOKEN: ${{ secrets.CLOUDFLARE_READ_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: g19-rec01-production-evidence
+          path: stage-record/
+          if-no-files-found: ignore

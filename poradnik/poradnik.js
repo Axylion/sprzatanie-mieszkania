@@ -25,7 +25,6 @@
   const galleryCaption = gallery.querySelector("figcaption");
   const galleryPrevious = gallery.querySelector("[data-previous]");
   const galleryNext = gallery.querySelector("[data-next]");
-  const homeTitle = document.title;
   let photos = [];
   let photoIndex = 0;
   let cardIndex = 0;
@@ -188,15 +187,12 @@
     if (!showGuide) {
       home.hidden = showDiscussion || showAdmin;
       guide.hidden = true;
-      document.title = homeTitle;
       if (showDiscussion) {
-        document.title = "Dyskusje · Goleszan 19";
         if (!wasDiscussion) {
           discussion.querySelector("h1").focus({ preventScroll: true });
           window.scrollTo({ top: 0, behavior: "instant" });
         }
       } else if (showAdmin) {
-        document.title = "Administracja — Zarządzanie pokojami · Goleszan 19";
         window.scrollTo({ top: 0, behavior: "instant" });
       } else if (hash === "#ustawienia") {
         document.getElementById("settings-title").focus({ preventScroll: true });
@@ -223,7 +219,6 @@
     `;
     home.hidden = true;
     guide.hidden = false;
-    document.title = `${currentCard.title} · Poradnik sprzątania`;
     guide.querySelector("h1").focus({ preventScroll: true });
     window.scrollTo({ top: 0, behavior: "instant" });
   }

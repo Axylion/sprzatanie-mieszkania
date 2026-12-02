@@ -129,37 +129,32 @@
       body {
         isolation: isolate;
         --ornament-visibility: 1;
+        --ornament-feather: clamp(18px, (100vw - var(--page-width)) / 5, 80px);
         --ornament-visibility: clamp(0, (100vw - 1120px) / 240px, 1);
       }
-      body::before, body::after {
+      body::before {
         content: "";
         position: fixed;
         inset: 0;
         z-index: -2;
         pointer-events: none;
-        background: center / cover no-repeat;
-      }
-      body::before {
-        background-image: url("./media/bg-light.png.webp");
+        background: #9abfc0;
+        mask: url("./media/cleaning-ornament.svg") left top / 560px 480px repeat;
         opacity: var(--ornament-visibility);
       }
-      body::after {
-        background-image: url("./media/bg-dark.png.webp");
-        opacity: 0;
-      }
-      [data-theme="dark"] body::before { opacity: 0; }
-      [data-theme="dark"] body::after { opacity: var(--ornament-visibility); }
+      [data-theme="dark"] body::before { background: #2a5260; }
 
       /* Fade a backdrop around the scrolling content over the fixed artwork. */
       body > main { position: relative; }
       body > main::before {
         content: "";
         position: absolute;
-        inset: 0 -18px;
+        inset: 0 calc(-1 * var(--ornament-feather));
         z-index: -1;
         pointer-events: none;
         background: var(--bg);
-        mask-image: linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 18px), transparent),
+        mask-image: linear-gradient(90deg, transparent, #000 var(--ornament-feather),
+                      #000 calc(100% - var(--ornament-feather)), transparent),
                     linear-gradient(transparent, #000 24px, #000 calc(100% - 34px), transparent);
         mask-composite: intersect;
       }

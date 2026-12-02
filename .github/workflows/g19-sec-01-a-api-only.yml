@@ -1,0 +1,36 @@
+name: Goleszan SEC-01-A TEST API-only audit
+run-name: SEC-01-A TEST API-only audit
+on:
+  push:
+    tags: [g19-sec-01-a-test-read-api]
+permissions:
+  contents: read
+concurrency:
+  group: goleszan-19-preview-pages-release
+  cancel-in-progress: false
+jobs:
+  inspect-test:
+    if: >-
+      github.repository == 'Axylion/sprzatanie-mieszkania' &&
+      github.actor == 'Axylion' && github.actor_id == '80595490' &&
+      github.ref == 'refs/tags/g19-sec-01-a-test-read-api' &&
+      github.event.created && !github.event.deleted && !github.event.forced &&
+      github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Read TEST project and deployments
+        env:
+          CLOUDFLARE_READ_API_TOKEN: ${{ secrets.CLOUDFLARE_READ_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: python3 -IB scripts/g19-release/sec_01_a_api_only.py
+      - name: Preserve preflight evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: g19-sec-01-a-api-only-evidence
+          path: stage-record/sec-01-a-api-only.json
+          if-no-files-found: error

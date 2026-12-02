@@ -1,7 +1,7 @@
 name: Goleszan direct test UI
 on:
   push:
-    tags: [g19-direct-test-ui-06e3f40]
+    tags: [g19-direct-test-ui-079b471]
 permissions:
   contents: read
 concurrency:
@@ -24,6 +24,11 @@ jobs:
         with:
           node-version: '22.22.0'
       - run: npm ci --prefix scripts/g19-release --ignore-scripts --no-audit --no-fund
+      - name: Read-only Pages preflight
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_READ_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: python3 -B scripts/g19-release/direct_test_ui.py --preflight
       - name: Verify and publish exact artifact to the test slot
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

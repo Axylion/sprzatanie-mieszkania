@@ -7,10 +7,10 @@ import tempfile
 
 import release as release
 
-SOURCE = "06e3f402b80d8ec5abd035eb65aa7075fd075d9d"
-ARCHIVE = "23d3f16ab4e21f506f34a17b35169e3fa44976cd356f6341e82290d65fb95164"
-ACTIVE = "e3073a2b-ca5a-4046-9587-ba4f90ab9389"
-PREVIOUS = "f153c335-a88d-4728-a802-6a05f0fa5a8c"
+SOURCE = "079b471a3bff3dcd3985bb8d52d58d5b17fc29f1"
+ARCHIVE = "8de8b2857654046483475c4c9aab595bd8f128a7cb52fcb64c2658c79ed08266"
+ACTIVE = "aaf08227-6932-4186-9257-8ee1edf18296"
+PREVIOUS = "584b6ab4-1537-4eb5-9da1-f3d4baa818c9"
 CONFIG = "3940565a07e51ac389ad5d799a6361ee6b77366203538aaba7b2d48d443dc474"
 EXPECTED_REF = "refs/tags/g19-direct-test-ui-" + SOURCE[:7]
 UI8 = "c4bcf201-9463-4f6a-94f3-f80a0462ce43"
@@ -64,7 +64,7 @@ def verify_with_deadline(record, files):
         raise ValueError("Publication verification failed") from None
 
 
-def main():
+def preflight():
     release.require(os.environ["GITHUB_REF"] == EXPECTED_REF,
                     "Unexpected release ref")
     files = artifact()
@@ -77,6 +77,11 @@ def main():
     rollback = release.deployment(UI8, "production")
     release.require(rollback["deployment_trigger"]["metadata"]["commit_hash"] ==
                     "e8b0bf30b5cb8b14b5600502fb973ac6b8fb2de3", "Unexpected rollback source SHA")
+    return files, baseline
+
+
+def main():
+    files, baseline = preflight()
     record = {"run_id": int(os.environ["GITHUB_RUN_ID"]), "source_sha": SOURCE,
               "artifact_sha256": ARCHIVE, "baseline": baseline, "rollback": ACTIVE, "previous_rollback": PREVIOUS, "ui8_rollback": UI8,
               "status": "preflight-passed"}
@@ -105,6 +110,9 @@ if __name__ == "__main__":
                         and record["source_sha"] == SOURCE and record["artifact_sha256"] == ARCHIVE
                         and record["deployment"]["url"] == URL, "Unexpected verification record")
         verify_in_worker(record, artifact())
+    elif sys.argv[1:] == ["--preflight"]:
+        _, state = preflight()
+        print(f"TEST Pages Read preflight passed: {state['production_id']} {state['config_sha256']}")
     elif len(sys.argv) == 1:
         main()
     else:

@@ -165,11 +165,15 @@
       :root[data-christmas] #harmonogram .intro::after {
         content: "";
         position: absolute;
-        inset: 0 0 0 auto;
-        width: 45%;
-        background: url("./media/header-christmas.webp") right center / contain no-repeat;
+        inset: calc(50% - 3px) 0 auto auto;
+        width: 61%;
+        aspect-ratio: 2048 / 682;
+        /* Align the painted edge, which is 43 pixels inside the approved canvas. */
+        transform: translate(2.1%, -50%);
+        background: url("./media/header-christmas-final.webp") right center / contain no-repeat;
         pointer-events: none;
       }
+
     }
 
     header {

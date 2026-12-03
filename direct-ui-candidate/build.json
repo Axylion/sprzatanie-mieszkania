@@ -1,6 +1,6 @@
 {
-  "artifact_sha256": "23d3f16ab4e21f506f34a17b35169e3fa44976cd356f6341e82290d65fb95164",
-  "file_count": 69,
+  "artifact_sha256": "5b01e46772c091dae845e972bb0ac51f7b4043c6f60f123713bb22fb39f2e6ed",
+  "file_count": 70,
   "files": {
     "_headers": "d4359c8aaf8588e7fd18edad50eecedeb47fba8e9f28302ff6d6bca1ae95a18a",
     "administracja/admin.js": "1a1702443cc30c69af75700c98bed18b6c9280cca1f204ba3cf4973cf76c4db9",
@@ -8,7 +8,7 @@
     "administracja/dyzury.js": "3563c34daf2fb1bf3e878caf9aeb5146f1a3b83197927fc90dcedc70e9998873",
     "announcements.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
     "dyskusje/config.js": "48744d15620966d3dce0dfdf3fc7f3f16df66df612f398b3db806743e9780909",
-    "dyskusje/dyskusje.css": "900904d5aeaf7fe1051f2dafec5448b7916ec1f528f7953ab70a81b9dd46e716",
+    "dyskusje/dyskusje.css": "0cfe1ca468908ec7580ed5f737608622e50b9958946bc34ac4dd20dd22de93f8",
     "dyskusje/dyskusje.js": "cecf8341ac2ca2c9431f3214f6edc7079d5498def495862999a963dd9e6df6a1",
     "dyskusje/notifications.js": "891f1771d724ea7a1795b981d824bff9dd03f14d04c23df38ea964d7203ef4b4",
     "dyskusje/private-chat.js": "51157acae3636eeb35f2068ec136a28dd3f474abe9b1cb8bdb4098a77d0c9930",
@@ -17,10 +17,11 @@
     "icon-192.png": "a13b1fc18e47b741f3af64e6c8d499f7f245804a3583c399392f5799b70911c3",
     "icon-512.png": "880ddf1bbfaa76c6575c619092ffa71df55dd995aa45aa646262cb271061d37a",
     "icon-maskable-512.png": "5059723321e79dbb347bcd5e73cc5ce8a18a2b96ada757638d8bd2346b8d3b0e",
-    "index.html": "2623d8bfa2c793944ae16ba4aa861131034d97603147da3de4b5049094d9cf11",
+    "index.html": "9eb168315cc25231cae8689a8803f8d05fa296151bb0f8e5e81e6c8c6b54e1e9",
     "kalendarz/kalendarz.css": "f1f22f20cf6a938c6be255e43c12178c419622d510b63990e62c275b265560d6",
     "kalendarz/kalendarz.js": "56e4aef1b99473976eaae6469396520b05d1f7e9e51989ba019328c23a35edd1",
     "manifest.webmanifest": "b90ae16b00cf978931150a2880eea1c51924c4716ad7853904bd00cb60aa1c50",
+    "media/cleaning-ornament.svg": "ea2442473b9e53029fa44d76a5a410be5960c90aa36a98c52de09ef9bccb797d",
     "ogloszenia/content.js": "32bd527f5b0d73de3b95eef236b8f13b434b7b57b88c8d9a653b31de13d29f1e",
     "poradnik/dane.js": "4da39437a0050c431cd13c108ed7d207310ee1eb32223341569c8001c97d7d0e",
     "poradnik/media/kabina-1.webp": "1ba44a49749545864d3785510938698de3b6f4bd1a868602a4ec6ea7b901d7ab",
@@ -68,9 +69,9 @@
     "poradnik/media/zlewozmywak-ikony-light.webp": "9fa209dd362283060d8a645928ff766ec799e1127649103d63836a1acd383a37",
     "poradnik/media/zlewozmywak-ikony.webp": "74e2d7b6a89ce06252d076ac9ae7f76c12d66d02023409986559205b3af71f1a",
     "poradnik/poradnik.css": "a4b70e03f455c091314d1a236c54c266f1c3c2fe565d3f52a4b4f79fbeb110be",
-    "poradnik/poradnik.js": "9dc4152fbee343f99c17f3c27f1fce2035d387084e0a679792756adb60af3efd",
+    "poradnik/poradnik.js": "8a63c70880b3d5af166659af0325d9ff330b01f374359adcddb9c2b884d342dc",
     "pwa-install.js": "5017a422aa5a056ee72abbcabc5b2d9377d13e152d2644f481194b1700b773cb",
-    "sw.js": "65d2e83e952199b668dccefdd990c8912f4d978b84085840e648f6d7d65d2d91"
+    "sw.js": "afbc0e74799b7ab4caf474b9d73ec4b9e1e5d5af46cd5218c20a3cc7bf23d6d6"
   },
-  "source_sha": "06e3f402b80d8ec5abd035eb65aa7075fd075d9d"
+  "source_sha": "f7c4c0b7b51c212c3e53898408264ca77cb58ce7"
 }

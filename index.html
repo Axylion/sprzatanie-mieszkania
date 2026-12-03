@@ -216,6 +216,54 @@
       :root[data-christmas][data-theme="dark"] #harmonogram .intro::after {
         background-image: url("./media/header-dark03.png");
       }
+
+      @supports (top: anchor(--schedule-intro bottom)) {
+        #harmonogram .intro { anchor-name: --schedule-intro; }
+
+        /* Open a gap in the existing backdrop, exposing the same fixed ornament. */
+        body > #harmonogram::before {
+          bottom: anchor(--schedule-intro top);
+          mask-image: linear-gradient(90deg, transparent, #000 var(--ornament-feather),
+                        #000 calc(100% - var(--ornament-feather)), transparent),
+                      linear-gradient(transparent, #000 24px),
+                      linear-gradient(to top, transparent, #000 10px);
+        }
+
+        body > #harmonogram::after {
+          content: "";
+          position: absolute;
+          inset: anchor(--schedule-intro bottom) calc(-1 * var(--ornament-feather)) 0;
+          z-index: -1;
+          pointer-events: none;
+          background: var(--bg);
+          mask-image: linear-gradient(90deg, transparent, #000 var(--ornament-feather),
+                        #000 calc(100% - var(--ornament-feather)), transparent),
+                      linear-gradient(transparent, #000 10px, #000 calc(100% - 34px), transparent);
+          mask-composite: intersect;
+        }
+
+        /* Keep the title legible without masking the space to its right. */
+        #harmonogram .intro h1::before {
+          content: "";
+          position: absolute;
+          inset: -10px auto -10px -12px;
+          width: 44%;
+          z-index: -1;
+          pointer-events: none;
+          background: var(--bg);
+          mask-image: var(--decoration-fade-x), var(--decoration-fade-y);
+          mask-composite: intersect;
+        }
+
+        #harmonogram .intro::before { content: none; }
+
+        :root[data-christmas] #harmonogram .intro::before {
+          content: "";
+          width: 53.5%;
+          height: 134px;
+          transform: translate(1%, -50%);
+        }
+      }
     }
 
     header {

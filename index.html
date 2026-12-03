@@ -246,6 +246,25 @@
           mask-composite: intersect;
         }
 
+        /* Replace the split right feather with one continuous strip during Christmas. */
+        :root[data-christmas] body > #harmonogram::before,
+        :root[data-christmas] body > #harmonogram::after {
+          clip-path: inset(0 var(--ornament-feather) 0 0);
+        }
+
+        :root[data-christmas] #harmonogram > .dashboard-main::before {
+          content: "";
+          position: absolute;
+          inset: 0 auto 0 100%;
+          width: var(--ornament-feather);
+          z-index: -1;
+          pointer-events: none;
+          background: var(--bg);
+          mask-image: linear-gradient(90deg, #000, transparent),
+                      linear-gradient(#000 calc(100% - 34px), transparent);
+          mask-composite: intersect;
+        }
+
         /* Keep the title legible without masking the space to its right. */
         #harmonogram .intro h1::before {
           content: "";
@@ -265,7 +284,8 @@
           content: "";
           width: calc(var(--christmas-width) * .934 + 4%);
           height: var(--christmas-backdrop-height);
-          transform: translate(1%, -50%);
+          transform: translateY(-50%);
+          mask-image: linear-gradient(90deg, transparent, #000 24px), var(--decoration-fade-y);
         }
       }
     }

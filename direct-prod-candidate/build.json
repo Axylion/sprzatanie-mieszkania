@@ -1,6 +1,6 @@
 {
-  "artifact_sha256": "16f65a5df7a5f89dd6537802dd8b4269688e36377e8d8a899ea2b1d4a1d03658",
-  "file_count": 69,
+  "artifact_sha256": "7e86f9e29f6613bc24f78352a263998cab4eeca5b41a1b3468ace1e6dc251453",
+  "file_count": 70,
   "files": {
     "_headers": "d4359c8aaf8588e7fd18edad50eecedeb47fba8e9f28302ff6d6bca1ae95a18a",
     "administracja/admin.js": "1a1702443cc30c69af75700c98bed18b6c9280cca1f204ba3cf4973cf76c4db9",
@@ -17,10 +17,11 @@
     "icon-192.png": "a13b1fc18e47b741f3af64e6c8d499f7f245804a3583c399392f5799b70911c3",
     "icon-512.png": "880ddf1bbfaa76c6575c619092ffa71df55dd995aa45aa646262cb271061d37a",
     "icon-maskable-512.png": "5059723321e79dbb347bcd5e73cc5ce8a18a2b96ada757638d8bd2346b8d3b0e",
-    "index.html": "2623d8bfa2c793944ae16ba4aa861131034d97603147da3de4b5049094d9cf11",
+    "index.html": "bfa232ea7fbfaf4cc3cecdfca315b06c174575b21007842a71b0184d5c44a597",
     "kalendarz/kalendarz.css": "f1f22f20cf6a938c6be255e43c12178c419622d510b63990e62c275b265560d6",
     "kalendarz/kalendarz.js": "56e4aef1b99473976eaae6469396520b05d1f7e9e51989ba019328c23a35edd1",
     "manifest.webmanifest": "b90ae16b00cf978931150a2880eea1c51924c4716ad7853904bd00cb60aa1c50",
+    "media/cleaning-ornament.svg": "ea2442473b9e53029fa44d76a5a410be5960c90aa36a98c52de09ef9bccb797d",
     "ogloszenia/content.js": "32bd527f5b0d73de3b95eef236b8f13b434b7b57b88c8d9a653b31de13d29f1e",
     "poradnik/dane.js": "4da39437a0050c431cd13c108ed7d207310ee1eb32223341569c8001c97d7d0e",
     "poradnik/media/kabina-1.webp": "1ba44a49749545864d3785510938698de3b6f4bd1a868602a4ec6ea7b901d7ab",
@@ -68,9 +69,9 @@
     "poradnik/media/zlewozmywak-ikony-light.webp": "9fa209dd362283060d8a645928ff766ec799e1127649103d63836a1acd383a37",
     "poradnik/media/zlewozmywak-ikony.webp": "74e2d7b6a89ce06252d076ac9ae7f76c12d66d02023409986559205b3af71f1a",
     "poradnik/poradnik.css": "a4b70e03f455c091314d1a236c54c266f1c3c2fe565d3f52a4b4f79fbeb110be",
-    "poradnik/poradnik.js": "9dc4152fbee343f99c17f3c27f1fce2035d387084e0a679792756adb60af3efd",
+    "poradnik/poradnik.js": "8a63c70880b3d5af166659af0325d9ff330b01f374359adcddb9c2b884d342dc",
     "pwa-install.js": "5017a422aa5a056ee72abbcabc5b2d9377d13e152d2644f481194b1700b773cb",
-    "sw.js": "2c6d1097df56a718512543ff1687a7d70c37482028a35f746ccf49ab8961f6cb"
+    "sw.js": "7e33ef401876b48a3140285e7b8c42f253b443b8d792fb80a322e6887b44eaac"
   },
-  "source_sha": "3b678e76e6ce8ed5e47049dca535355512398be3"
+  "source_sha": "f7c4c0b7b51c212c3e53898408264ca77cb58ce7"
 }

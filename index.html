@@ -298,10 +298,10 @@
 
         :root:is([data-season="christmas"], [data-season="spring"]) #harmonogram .intro::before {
           content: "";
-          width: calc(var(--seasonal-width) * .934 + 4%);
+          width: calc(var(--seasonal-width) * .934 + 4% + 52px);
           height: var(--seasonal-backdrop-height);
           transform: translateY(-50%);
-          mask-image: linear-gradient(90deg, transparent, #000 24px), var(--decoration-fade-y);
+          mask-image: linear-gradient(90deg, transparent, #000 32px), var(--decoration-fade-y);
         }
       }
     }

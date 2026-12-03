@@ -1,8 +1,8 @@
 {
-  "tag": "g19-direct-production-rec01-ui03-r3",
-  "mode": "update",
-  "active_id": "442caf77-a1e8-4e58-a3d2-39604ec278bc",
+  "active_id": "fd6bc62e-94d9-449a-bfa9-f5eefb671b3a",
+  "archive_sha256": "cb61f4c5442a88f779a4a7f4a46a38da194fd396d53eff6d980f82867b2aa920",
   "config_sha256": "e86c5dc2b0b18cc1543a9b17c412750716b84f71637ec670dd05848b38ac52f4",
-  "source_sha": "3b678e76e6ce8ed5e47049dca535355512398be3",
-  "archive_sha256": "16f65a5df7a5f89dd6537802dd8b4269688e36377e8d8a899ea2b1d4a1d03658"
+  "mode": "update",
+  "source_sha": "ab0b32003c756ea265643bfa2f4419b0796655d5",
+  "tag": "g19-direct-production-rec01-ui06-fix01"
 }

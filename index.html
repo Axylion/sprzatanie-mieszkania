@@ -31,6 +31,8 @@
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="apple-touch-icon" href="./icon-192.png">
   <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="preload" as="image" href="./media/header-light.png" media="(width > 1120px) and (hover: hover) and (pointer: fine)" fetchpriority="low">
+  <link rel="preload" as="image" href="./media/header-dark.png" media="(width > 1120px) and (hover: hover) and (pointer: fine)" fetchpriority="low">
   </template>
   <script>
     // Keep URLs out of the speculative preload scanner on redirecting documents.
@@ -161,22 +163,40 @@
     }
 
     @media (width > 1120px) and (hover: hover) and (pointer: fine) {
-      :root[data-christmas] #harmonogram .intro { position: relative; }
+      :root[data-christmas] #harmonogram .intro {
+        position: relative;
+        --christmas-center: calc(50% + 3px);
+      }
+
+      :root[data-christmas] #getting-started[hidden] + #announcements-card[hidden] + .intro {
+        --christmas-center: calc(50% - 3px);
+      }
+
+      :root[data-christmas] #harmonogram .intro::before,
       :root[data-christmas] #harmonogram .intro::after {
         content: "";
         position: absolute;
-        inset: calc(50% + 3px) 0 auto auto;
-        width: 53.68%;
-        aspect-ratio: 2048 / 682;
-        /* Align the painted edge, which is 43 pixels inside the approved canvas. */
-        transform: translate(2.1%, -50%);
-        background: url("./media/header-christmas-final.webp") right center / contain no-repeat;
+        inset: var(--christmas-center) 0 auto auto;
+        width: 54.15%;
+        aspect-ratio: 1774 / 524;
+        background: right center / contain no-repeat;
         pointer-events: none;
       }
 
-      :root[data-christmas] #getting-started[hidden] + #announcements-card[hidden] + .intro::after {
-        top: calc(50% - 3px);
+      /* The transparent right margins are 55 px (light) and 59 px (dark). */
+      :root[data-christmas] #harmonogram .intro::before {
+        transform: translate(3.10%, -50%);
+        background-image: url("./media/header-light.png");
       }
+
+      :root[data-christmas] #harmonogram .intro::after {
+        transform: translate(3.33%, -50%);
+        background-image: url("./media/header-dark.png");
+        opacity: 0;
+      }
+
+      :root[data-christmas][data-theme="dark"] #harmonogram .intro::before { opacity: 0; }
+      :root[data-christmas][data-theme="dark"] #harmonogram .intro::after { opacity: 1; }
     }
 
     header {

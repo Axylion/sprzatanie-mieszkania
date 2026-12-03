@@ -319,10 +319,14 @@
   }
 
   function scrollToTarget() {
-    const target = location.hash.slice(1);
-    if (target === "calendar-title") {
-      requestAnimationFrame(() => document.getElementById(target)?.scrollIntoView());
-    }
+    if (location.hash !== "#calendar-title") return;
+    requestAnimationFrame(() => {
+      if (location.hash !== "#calendar-title") return;
+      const calendar = document.getElementById("calendar-title")?.closest("section");
+      if (!calendar?.getClientRects().length) return;
+      calendar.scrollIntoView({ behavior: "instant" });
+      history.replaceState(history.state, "", location.pathname + location.search);
+    });
   }
 
   document.querySelector("#notification-open").addEventListener("click", () => {
@@ -547,4 +551,5 @@
     if (!document.hidden && document.hasFocus() && token()) refresh();
   }, 15000);
   deviceChanged();
+  scrollToTarget();
 })();

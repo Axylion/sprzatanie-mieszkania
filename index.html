@@ -212,6 +212,8 @@
       align-items: center;
       font-weight: 750;
       font-size: 16px;
+      color: inherit;
+      text-decoration: none;
     }
     .brand-icon svg { width: 25px; fill: none; stroke: #52e3df; stroke-width: 1.55; stroke-linecap: round; stroke-linejoin: round; }
     .brand > span:last-child { white-space: nowrap; }
@@ -475,10 +477,10 @@
 <template id="empty-state-template"><div class="empty-state"><span class="empty-state-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use/></svg></span><strong></strong><p></p></div></template>
 <header>
   <div class="container header-inner">
-    <div class="brand">
-      <a class="brand-icon" href="#harmonogram" title="Strona główna" aria-label="Strona główna"><svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8M5 10v10h14V10m-9 10v-6h4v6"/></svg></a>
+    <a class="brand" href="/" title="Strona główna">
+      <span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8M5 10v10h14V10m-9 10v-6h4v6"/></svg></span>
       <span>Goleszan 19</span>
-    </div>
+    </a>
     <div class="header-actions">
       <button type="button" class="settings-entry notification-bell" id="notification-open" aria-label="Powiadomienia" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0"/></svg><span id="notification-count" hidden></span></button>
       <a class="settings-entry notification-bell chat-entry" id="chat-open" href="#dyskusje" aria-label="Dyskusje" aria-describedby="chat-push-indicator"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#g19-chat-icon"/></svg><span class="push-dot" aria-hidden="true"></span><span class="sr-only" id="chat-push-indicator">Powiadomienia wyłączone</span><span class="header-unread-count" id="chat-count" hidden></span></a>
@@ -1300,6 +1302,15 @@
   renderCalendar();
   // Ogłoszenia są publiczne. Nie umieszczaj tu danych poufnych.
   const announcementCard = document.getElementById("announcements-card");
+  const brand = document.querySelector(".brand");
+  brand.href = new URL("./", location.href).pathname;
+  brand.addEventListener("click", event => {
+    if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (location.href !== brand.href) return;
+    event.preventDefault();
+    window.scrollTo({top: 0, behavior: "instant"});
+  });
+
   const announcementList = document.getElementById("announcements-list");
   const expandedAnnouncements = new Set();
   const slider = announcementList.parentElement;
@@ -1316,7 +1327,8 @@
   function requestLinkedAnnouncement() {
     linkedAnnouncementId = location.hash.startsWith(announcementPrefix)
       ? location.hash.slice(announcementPrefix.length) : undefined;
-    if (linkedAnnouncementId) { currentAnnouncementId = linkedAnnouncementId; pendingScroll = true; }
+    pendingScroll = Boolean(linkedAnnouncementId);
+    if (linkedAnnouncementId) currentAnnouncementId = linkedAnnouncementId;
   }
   requestLinkedAnnouncement();
   const announcementsOpen = document.getElementById("announcements-open");
@@ -1564,18 +1576,20 @@
     }
     if (pendingScroll && linkedAnnouncementId === item.id) {
       pendingScroll = false;
-      scrollToAnnouncement(focusRestoredAnnouncement);
+      scrollToAnnouncement(focusRestoredAnnouncement, location.hash);
       focusRestoredAnnouncement = false;
     }
   }
 
-  function scrollToAnnouncement(focus = false) {
+  function scrollToAnnouncement(focus = false, handledHash = "") {
     const targetId = currentAnnouncementId;
     requestAnimationFrame(() => {
       const target = document.getElementById("ogloszenie-" + targetId);
-      if (!target || !announcementCard.getClientRects().length) return;
+      if (!target || !announcementCard.getClientRects().length ||
+          (handledHash && location.hash !== handledHash)) return;
       if (focus) { target.tabIndex = -1; target.focus({preventScroll: true}); }
       window.scrollTo({top: 0, behavior: "instant"});
+      if (handledHash) history.replaceState(history.state, "", location.pathname + location.search);
     });
   }
 
@@ -1597,12 +1611,11 @@
       focusRestoredAnnouncement = true;
       location.hash = target;
     } else {
-      if (location.hash.startsWith(announcementPrefix)) history.replaceState(history.state, "", target);
       linkedAnnouncementId = undefined;
       pendingScroll = false;
       currentAnnouncementId = id;
       renderSlides();
-      scrollToAnnouncement(true);
+      scrollToAnnouncement(true, location.hash === target ? target : "");
     }
     return true;
   }

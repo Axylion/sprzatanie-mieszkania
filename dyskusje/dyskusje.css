@@ -446,7 +446,8 @@ body:has(#admin-view:not([hidden]) #admin-login:not([hidden])) #admin-link { col
 
 .brand-icon:hover { background: #20515d; }
 [data-theme="light"] .brand-icon:hover { background: var(--surface-alt); border-color: var(--accent); }
-.brand-icon:focus-visible, .header-actions button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.brand:focus-visible { outline: none; }
+.brand:focus-visible .brand-icon, .header-actions button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 #theme-toggle { font-size: 20px; }
 #theme-menu {
   position: absolute;
@@ -847,10 +848,11 @@ body:has(#admin-view:not([hidden]) #admin-login:not([hidden])) :is(footer, #admi
 :root { --control-hover-shadow: inset 0 0 0 1px var(--focus-wash); --control-hover-filter: none; }
 @media (hover: hover) and (pointer: fine) {
   :is(button:not(:disabled), summary, select:not(:disabled), #theme-menu label):not(:where(.cleaning-rules summary, #hidden-announcements-list button)):hover,
-  a:where(.brand-icon, .guide-entry, .guide-categories a, .chat-entry):hover {
+  a:where(.guide-entry, .guide-categories a, .chat-entry):hover,
+  .brand-icon:hover {
     box-shadow: var(--control-hover-shadow); filter: var(--control-hover-filter);
   }
-  a[href]:not(:where(.brand-icon, .guide-entry, .guide-categories a, #notification-list a, .chat-entry)):hover {
+  a[href]:not(:where(.brand, .guide-entry, .guide-categories a, #notification-list a, .chat-entry)):hover {
     text-decoration-line: underline;
     text-underline-offset: .16em;
   }

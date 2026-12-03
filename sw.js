@@ -1,5 +1,5 @@
 // Goleszan 19: offline schedule and guide; public announcements always use the network.
-const CACHE_NAME = "goleszan19-shell-v13-11-0-f1-final-r1-ui05-r2";
+const CACHE_NAME = "goleszan19-shell-v13-11-0-f1-final-r1-ui05-fix01";
 const SHELL = [
   "./media/cleaning-ornament.svg",
   "./", "./index.html", "./favicon.svg", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./manifest.webmanifest",
@@ -129,7 +129,9 @@ self.addEventListener("notificationclick", event => {
     if (existing) {
       let navigated;
       try {
-        navigated = await existing.navigate(target.href);
+        const current = new URL(existing.url);
+        current.hash = hash;
+        navigated = await existing.navigate(current.href);
       } catch {
         // An existing window may disappear before navigation finishes.
       }

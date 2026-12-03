@@ -15,7 +15,7 @@ function fixture(navigation, focusFails = false, openFails = false, existing = t
   const handlers = {};
   const calls = [];
   const client = {
-    url: scope + '#previous',
+    url: scope + '?source=fixture#previous',
     async navigate(url) {
       calls.push(['navigate', url]);
       if (navigation === 'reject') throw new Error('window closed');
@@ -67,7 +67,9 @@ for (const [name, mode, focusFails, openFails, existing, expected] of [
       assert.equal(typeof pending?.then, 'function');
       await pending;
       assert.deepEqual(calls.map(([operation]) => operation), ['close', ...expected]);
-      for (const [, url] of calls.filter(([, destination]) => destination)) assert.equal(url, scope + target);
+      for (const [operation, url] of calls.filter(([, destination]) => destination)) {
+        assert.equal(url, scope + (operation === 'navigate' ? '?source=fixture' : '') + target);
+      }
     }
   });
 }

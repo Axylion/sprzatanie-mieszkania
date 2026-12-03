@@ -31,7 +31,7 @@ const announcement = (id, body, extra = {}) => ({
 test('Accepted UI10-r5 to F1 FINAL update under the GitHub Pages subpath', async t => {
   const previous = 'f64b17faf04aad6149fc924286890582e4f4fe0a';
   const previousCache = 'goleszan19-shell-v13-11-0-f1-ui10-r5-guide-state';
-  const currentCache = 'goleszan19-shell-v13-11-0-f1-final-r1-ui03-r3';
+  const currentCache = 'goleszan19-shell-v13-11-0-f1-final-r1-ui05-fix01';
   const privateScript = './dyskusje/private-chat.js?v=ui10-r5-replies';
   let legacy = true;
   const prefix = '/sprzatanie-mieszkania/';
@@ -89,7 +89,7 @@ test('Accepted UI10-r5 to F1 FINAL update under the GitHub Pages subpath', async
         first.on('console', entry => { if (entry.type() === 'error' && entry.text().includes('MIME type')) errors.push(entry.text()); });
         const hash = route === 'administracja' ? '#dyskusje' : '#' + route;
         await first.goto(base + route + '/?utm_source=chatgpt.com' + (route === 'administracja' ? hash : ''));
-        await first.waitForURL(base + '?utm_source=chatgpt.com' + hash, {waitUntil:'load'});
+        await first.waitForURL(base + '?utm_source=chatgpt.com' + (route === 'calendar-title' ? '' : hash), {waitUntil:'load'});
         assert.deepEqual(await first.locator('head > link[rel=stylesheet]').evaluateAll(links =>
           links.map(link => [new URL(link.href).pathname, Boolean(link.sheet?.cssRules.length)]).sort()),
         ['dyskusje/dyskusje.css', 'kalendarz/kalendarz.css', 'poradnik/poradnik.css'].map(file => [mount + file, true]));
@@ -148,13 +148,13 @@ test('Accepted UI10-r5 to F1 FINAL update under the GitHub Pages subpath', async
     await page.goto(appUrl + '#calendar-title');
     await page.waitForFunction(() => {
       const target = document.getElementById('calendar-title').getBoundingClientRect();
-      return location.hash === '#calendar-title' && scrollY > 0 && target.top >= 0 && target.bottom <= innerHeight;
+      return !location.hash && scrollY > 0 && target.top >= 0 && target.bottom <= innerHeight;
     });
     const announcementId = await page.locator('.announcement-entry').first().getAttribute('id');
     await page.goto(appUrl + '#' + announcementId);
     await page.waitForFunction(id => {
       const target = document.getElementById(id)?.getBoundingClientRect();
-      return location.hash === '#' + id && target && target.top >= 0 && target.top < innerHeight;
+      return !location.hash && target && target.top >= 0 && target.top < innerHeight;
     }, announcementId);
     const mimeErrors = [];
     page.on('console', entry => { if (entry.type() === 'error' && entry.text().includes('MIME type')) mimeErrors.push(entry.text()); });
@@ -257,7 +257,7 @@ test('Accepted UI10-r5 to F1 FINAL update under the GitHub Pages subpath', async
 
 test('F1 PWA relaunch loads the new interface and retains local resident data', {timeout:45000}, async () => {
   const previousCache = 'goleszan19-shell-v13-11-0-f1-ui9';
-  const currentCache = 'goleszan19-shell-v13-11-0-f1-final-r1-ui03-r3';
+  const currentCache = 'goleszan19-shell-v13-11-0-f1-final-r1-ui05-fix01';
   const currentDiscussionScript = './dyskusje/dyskusje.js?v=ui10-r5-guide-state';
   const previousDiscussionScript = './dyskusje/dyskusje.js?v=ui9';
   const localData = {

@@ -31,8 +31,8 @@
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="apple-touch-icon" href="./icon-192.png">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="preload" as="image" href="./media/header-light.png" media="(width > 1120px) and (hover: hover) and (pointer: fine)" fetchpriority="low">
-  <link rel="preload" as="image" href="./media/header-dark.png" media="(width > 1120px) and (hover: hover) and (pointer: fine)" fetchpriority="low">
+  <link rel="preload" as="image" href="./media/header-light03.png" media="(width > 1120px) and (hover: hover) and (pointer: fine)" fetchpriority="low">
+  <link rel="preload" as="image" href="./media/header-dark03.png" media="(width > 1120px) and (hover: hover) and (pointer: fine)" fetchpriority="low">
   </template>
   <script>
     // Keep URLs out of the speculative preload scanner on redirecting documents.
@@ -130,6 +130,7 @@
     @media (min-width: 1121px) {
       body {
         isolation: isolate;
+        --ornament-ink: #9abfc0;
         --ornament-visibility: 1;
         --ornament-feather: clamp(18px, (100vw - var(--page-width)) / 5, 80px);
         --ornament-visibility: clamp(0, (100vw - 1120px) / 240px, 1);
@@ -140,11 +141,11 @@
         inset: 0;
         z-index: -2;
         pointer-events: none;
-        background: #9abfc0;
+        background: var(--ornament-ink);
         mask: url("./media/cleaning-ornament.svg") left top / 560px 480px repeat;
         opacity: var(--ornament-visibility);
       }
-      [data-theme="dark"] body::before { background: #2a5260; }
+      [data-theme="dark"] body { --ornament-ink: #2a5260; }
 
       /* Fade a backdrop around the scrolling content over the fixed artwork. */
       body > main { position: relative; }
@@ -163,40 +164,58 @@
     }
 
     @media (width > 1120px) and (hover: hover) and (pointer: fine) {
-      :root[data-christmas] #harmonogram .intro {
+      #harmonogram .intro {
         position: relative;
-        --christmas-center: calc(50% + 3px);
+        --decoration-center: calc(50% + 3px);
+        --decoration-fade-x: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent);
+        --decoration-fade-y: linear-gradient(transparent, #000 12px, #000 calc(100% - 12px), transparent);
       }
 
-      :root[data-christmas] #getting-started[hidden] + #announcements-card[hidden] + .intro {
-        --christmas-center: calc(50% - 3px);
+      #getting-started[hidden] + #announcements-card[hidden] + .intro {
+        --decoration-center: calc(50% - 3px);
       }
 
-      :root[data-christmas] #harmonogram .intro::before,
-      :root[data-christmas] #harmonogram .intro::after {
-        content: "";
+      #harmonogram .intro::before,
+      #harmonogram .intro::after {
         position: absolute;
-        inset: var(--christmas-center) 0 auto auto;
-        width: 54.15%;
-        aspect-ratio: 1774 / 524;
-        background: right center / contain no-repeat;
+        inset: var(--decoration-center) 0 auto auto;
         pointer-events: none;
       }
 
-      /* The transparent right margins are 55 px (light) and 59 px (dark). */
+      #harmonogram .intro::before {
+        content: "";
+        width: 52.5%;
+        height: calc(100% + 38px);
+        transform: translateY(-50%);
+        background: var(--ornament-ink);
+        mask: url("./media/cleaning-ornament.svg") left top / 560px 480px repeat,
+              var(--decoration-fade-x), var(--decoration-fade-y);
+        mask-composite: intersect;
+        opacity: var(--ornament-visibility);
+      }
+
+      /* Extend the existing central backdrop softly across the transparent artwork. */
       :root[data-christmas] #harmonogram .intro::before {
-        transform: translate(3.10%, -50%);
-        background-image: url("./media/header-light.png");
+        width: 55%;
+        height: calc(100% + 42px);
+        background: var(--bg);
+        mask: var(--decoration-fade-x), var(--decoration-fade-y);
+        mask-composite: intersect;
+        opacity: 1;
       }
 
       :root[data-christmas] #harmonogram .intro::after {
-        transform: translate(3.33%, -50%);
-        background-image: url("./media/header-dark.png");
-        opacity: 0;
+        content: "";
+        width: 54.05%;
+        aspect-ratio: 2172 / 724;
+        /* Both files have the same visible bounds within the transparent canvas. */
+        transform: translate(2.72%, calc(-50% + 3.6px));
+        background: url("./media/header-light03.png") right center / contain no-repeat;
       }
 
-      :root[data-christmas][data-theme="dark"] #harmonogram .intro::before { opacity: 0; }
-      :root[data-christmas][data-theme="dark"] #harmonogram .intro::after { opacity: 1; }
+      :root[data-christmas][data-theme="dark"] #harmonogram .intro::after {
+        background-image: url("./media/header-dark03.png");
+      }
     }
 
     header {

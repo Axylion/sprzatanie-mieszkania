@@ -197,6 +197,16 @@
       } else if (hash === "#ustawienia") {
         document.getElementById("settings-title").focus({ preventScroll: true });
         document.getElementById("ustawienia").scrollIntoView({ behavior: "instant" });
+      } else if (hash === "#harmonogram" && (wasGuide || wasDiscussion || wasAdmin)) {
+        requestAnimationFrame(() => {
+          if (location.hash !== hash || home.hidden) return;
+          const heading = home.querySelector(".intro h1");
+          heading.tabIndex = -1;
+          heading.focus({ preventScroll: true });
+          heading.scrollIntoView({ block: "start", behavior: "instant" });
+          history.replaceState(history.state, "", location.pathname + location.search);
+          currentHash = location.hash;
+        });
       } else if (wasGuide || wasDiscussion || wasAdmin) {
         (wasAdmin ? footer.querySelector('a[href="#administracja"]') : wasGuide ? homeEntry : discussionEntry).focus({ preventScroll: true });
         if (!hash.startsWith("#ogloszenie-")) window.scrollTo({ top: homeScroll, behavior: "instant" });

@@ -46,9 +46,9 @@ if target == "https://pbsubdmuupwmtgzncxmh.supabase.co":
 elif target == "https://iinwifftthtkazcpinni.supabase.co":
     sw = dist / "sw.js"
     worker = sw.read_text(encoding="utf-8")
-    cache = 'const CACHE_NAME = "goleszan19-shell-v13-11-0-f1-final-r1-ui05-fix02";'
+    cache = 'const CACHE_NAME = "goleszan19-shell-v13-11-0-f1-final-r1-ui06";'
     if worker.count(cache) != 1:
-        sys.exit("Expected one UI-05-FIX-02 cache name")
+        sys.exit("Expected one UI-06 cache name")
     sw.write_text(worker.replace(cache, cache.replace('";', '-prod";')), encoding="utf-8")
 else:
     sys.exit("Unsupported site configuration")

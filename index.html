@@ -160,6 +160,18 @@
       }
     }
 
+    @media (width > 1120px) and (hover: hover) and (pointer: fine) {
+      :root[data-christmas] #harmonogram .intro { position: relative; }
+      :root[data-christmas] #harmonogram .intro::after {
+        content: "";
+        position: absolute;
+        inset: 0 0 0 auto;
+        width: 45%;
+        background: url("./media/header-christmas.webp") right center / contain no-repeat;
+        pointer-events: none;
+      }
+    }
+
     header {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
@@ -1416,6 +1428,26 @@
   const fmtAnnouncementDate = value => new Intl.DateTimeFormat("pl-PL", {
     dateStyle: "medium", timeZone: "Europe/Warsaw"
   }).format(new Date(parseAnnouncementDate(value)));
+  let christmasTimer;
+  function refreshChristmasDecoration() {
+    clearTimeout(christmasTimer);
+    const now = Date.now();
+    const [year, month, day] = partsInWarsaw(now);
+    const inSeason = month === 12 || (month === 1 && day < 15);
+    document.documentElement.toggleAttribute("data-christmas", inSeason);
+
+    const boundary = inSeason
+      ? `${year + (month === 12 ? 1 : 0)}-01-15T00:00:00`
+      : `${year}-12-01T00:00:00`;
+    const remaining = parseAnnouncementDate(boundary) - now;
+    christmasTimer = setTimeout(refreshChristmasDecoration, Math.max(1, Math.min(remaining, 2147483647)));
+  }
+  refreshChristmasDecoration();
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) refreshChristmasDecoration();
+  });
+  window.addEventListener("pageshow", refreshChristmasDecoration);
+
   function announcementDates(item) {
     const published = parseAnnouncementDate(item?.publishedAt);
     const expires = item?.expiresAt == null ? Infinity : parseAnnouncementDate(item.expiresAt, true);

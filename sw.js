@@ -1,9 +1,10 @@
 // Goleszan 19: offline schedule and guide; public announcements always use the network.
-const CACHE_NAME = "goleszan19-shell-v13-11-0-f1-final-r1-ui06-r8";
+const CACHE_NAME = "goleszan19-shell-v13-11-0-f1-final-r1-ui06-fix01";
+const APP_SHELL_URL = new URL("./", self.registration.scope);
 const SHELL = [
   "./media/cleaning-ornament.svg", "./media/header-light04.png", "./media/header-dark04.png", "./media/header-light05.png", "./media/header-dark05.png",
   "./media/header-autumn-light.png", "./media/header-autumn-dark.png",
-  "./", "./index.html", "./favicon.svg", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./manifest.webmanifest",
+  APP_SHELL_URL.href, "./favicon.svg", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./manifest.webmanifest",
   "./dyskusje/ui-components.js?v=ui10-r5-replies", "./dyskusje/notifications.js?v=ui10", "./administracja/admin.js?v=ui10-r5-rooms", "./administracja/dyzury.js?v=ui10-r5-geometry", "./administracja/announcements.js?v=ui10-r2", "./ogloszenia/content.js", "./pwa-install.js?v=ui10",
   "./dyskusje/dyskusje.css?v=ui10-r5-badge", "./dyskusje/config.js", "./dyskusje/dyskusje.js?v=ui10-r5-guide-state", "./dyskusje/private-chat.js?v=ui10-r5-replies",
   "./kalendarz/kalendarz.js?v=ui8", "./kalendarz/kalendarz.css?v=ui10-r5-geometry",
@@ -71,14 +72,14 @@ self.addEventListener("fetch", event => {
         // Keep the offline entry current after a successful online navigation.
         const response = await fetch(event.request, { cache: "no-store" });
         if (!response.ok) throw new Error("HTTP " + response.status);
-        const path = url.pathname;
-        const root = new URL("./", self.registration.scope).pathname;
-        if (path === root || path === root + "index.html") {
-          await cache.put("./index.html", response.clone());
+        if (url.pathname === APP_SHELL_URL.pathname && response.status === 200 && !response.redirected) {
+          await cache.put(APP_SHELL_URL.href, response.clone());
         }
         return response;
       } catch (_) {
-        return await cache.match("./index.html") || Response.error();
+        // A navigation cannot use a cached response that followed a redirect.
+        const fallback = await cache.match(APP_SHELL_URL.href);
+        return fallback?.status === 200 && !fallback.redirected ? fallback : Response.error();
       }
     })());
     return;

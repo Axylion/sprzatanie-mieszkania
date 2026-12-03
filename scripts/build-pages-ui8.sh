@@ -46,7 +46,7 @@ if target == "https://pbsubdmuupwmtgzncxmh.supabase.co":
 elif target == "https://iinwifftthtkazcpinni.supabase.co":
     sw = dist / "sw.js"
     worker = sw.read_text(encoding="utf-8")
-    cache = 'const CACHE_NAME = "goleszan19-shell-v13-11-0-f1-final-r1-ui06-r5";'
+    cache = 'const CACHE_NAME = "goleszan19-shell-v13-11-0-f1-final-r1-ui06-r5-04";'
     if worker.count(cache) != 1:
         sys.exit("Expected one UI-06-r4 seasonal cache name")
     sw.write_text(worker.replace(cache, cache.replace('";', '-prod";')), encoding="utf-8")

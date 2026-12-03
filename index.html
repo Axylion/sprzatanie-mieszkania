@@ -35,6 +35,8 @@
   <link rel="preload" as="image" href="./media/header-dark04.png" media="(width > 1120px) and (hover: hover) and (pointer: fine)" fetchpriority="low">
   <link rel="preload" as="image" href="./media/header-light05.png" media="(width > 1120px) and (hover: hover) and (pointer: fine)" fetchpriority="low">
   <link rel="preload" as="image" href="./media/header-dark05.png" media="(width > 1120px) and (hover: hover) and (pointer: fine)" fetchpriority="low">
+  <link rel="preload" as="image" href="./media/header-autumn-light.png" media="(width > 1120px) and (hover: hover) and (pointer: fine)" fetchpriority="low">
+  <link rel="preload" as="image" href="./media/header-autumn-dark.png" media="(width > 1120px) and (hover: hover) and (pointer: fine)" fetchpriority="low">
   </template>
   <script>
     // Keep URLs out of the speculative preload scanner on redirecting documents.
@@ -201,7 +203,7 @@
       }
 
       /* Extend the existing central backdrop softly across the transparent artwork. */
-      :root:is([data-season="christmas"], [data-season="spring"]) #harmonogram .intro::before {
+      :root:is([data-season="christmas"], [data-season="spring"], [data-season="autumn"]) #harmonogram .intro::before {
         width: 55%;
         height: calc(100% + 42px);
         background: var(--bg);
@@ -210,7 +212,7 @@
         opacity: 1;
       }
 
-      :root:is([data-season="christmas"], [data-season="spring"]) #harmonogram .intro::after {
+      :root:is([data-season="christmas"], [data-season="spring"], [data-season="autumn"]) #harmonogram .intro::after {
         content: "";
         width: var(--seasonal-width);
         aspect-ratio: 2172 / 724;
@@ -235,6 +237,20 @@
 
       :root[data-season="spring"][data-theme="dark"] #harmonogram .intro::after {
         background-image: url("./media/header-dark05.png");
+      }
+
+      :root[data-season="autumn"] #getting-started[hidden] + #announcements-card[hidden] + .intro {
+        --seasonal-width: 52.5%;
+      }
+
+      :root[data-season="autumn"] #harmonogram .intro::after {
+        /* Align the opaque composition within the transparent 2172 × 724 canvas. */
+        transform: translate(2.81%, -50.4%);
+        background-image: url("./media/header-autumn-light.png");
+      }
+
+      :root[data-season="autumn"][data-theme="dark"] #harmonogram .intro::after {
+        background-image: url("./media/header-autumn-dark.png");
       }
 
       @supports (top: anchor(--schedule-intro bottom)) {
@@ -263,12 +279,12 @@
         }
 
         /* Replace the split right feather with one continuous strip while the seasonal art is visible. */
-        :root:is([data-season="christmas"], [data-season="spring"]) body > #harmonogram::before,
-        :root:is([data-season="christmas"], [data-season="spring"]) body > #harmonogram::after {
+        :root:is([data-season="christmas"], [data-season="spring"], [data-season="autumn"]) body > #harmonogram::before,
+        :root:is([data-season="christmas"], [data-season="spring"], [data-season="autumn"]) body > #harmonogram::after {
           clip-path: inset(0 var(--ornament-feather) 0 0);
         }
 
-        :root:is([data-season="christmas"], [data-season="spring"]) #harmonogram > .dashboard-main::before {
+        :root:is([data-season="christmas"], [data-season="spring"], [data-season="autumn"]) #harmonogram > .dashboard-main::before {
           content: "";
           position: absolute;
           inset: 0 auto 0 100%;
@@ -296,7 +312,7 @@
 
         #harmonogram .intro::before { content: none; }
 
-        :root:is([data-season="christmas"], [data-season="spring"]) #harmonogram .intro::before {
+        :root:is([data-season="christmas"], [data-season="spring"], [data-season="autumn"]) #harmonogram .intro::before {
           content: "";
           width: calc(var(--seasonal-width) * .934 + 4% + 52px);
           height: var(--seasonal-backdrop-height);
@@ -1562,18 +1578,28 @@
   const fmtAnnouncementDate = value => new Intl.DateTimeFormat("pl-PL", {
     dateStyle: "medium", timeZone: "Europe/Warsaw"
   }).format(new Date(parseAnnouncementDate(value)));
+  const seasonBoundaries = [
+    [1, 15, "normal"],
+    [3, 1, "spring"],
+    [4, 15, "normal"],
+    [9, 1, "autumn"],
+    [10, 15, "normal"],
+    [12, 1, "christmas"]
+  ];
   let seasonTimer;
   function refreshSeasonalDecoration() {
     clearTimeout(seasonTimer);
     const now = Date.now();
     const [year, month, day] = partsInWarsaw(now);
     const date = month * 100 + day;
-    const christmas = date < 115 || date >= 1201;
-    const spring = date >= 301 && date < 415;
-    document.documentElement.dataset.season = christmas ? "christmas" : spring ? "spring" : "normal";
+    const upcoming = seasonBoundaries.findIndex(([m, d]) => m * 100 + d > date);
+    const next = upcoming === -1 ? 0 : upcoming;
+    const current = (next + seasonBoundaries.length - 1) % seasonBoundaries.length;
+    document.documentElement.dataset.season = seasonBoundaries[current][2];
 
-    const boundaryYear = month === 12 ? year + 1 : year;
-    const boundaryDay = christmas ? "01-15" : date < 301 ? "03-01" : spring ? "04-15" : "12-01";
+    const [nextMonth, nextDay] = seasonBoundaries[next];
+    const boundaryYear = upcoming === -1 ? year + 1 : year;
+    const boundaryDay = [nextMonth, nextDay].map(part => String(part).padStart(2, "0")).join("-");
     const remaining = parseAnnouncementDate(`${boundaryYear}-${boundaryDay}T00:00:00`) - now;
     seasonTimer = setTimeout(refreshSeasonalDecoration, Math.max(1, Math.min(remaining, 2147483647)));
   }

@@ -31,8 +31,8 @@
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="apple-touch-icon" href="./icon-192.png">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="preload" as="image" href="./media/header-light04.png" media="(width > 1120px) and (hover: hover) and (pointer: fine)" fetchpriority="low">
-  <link rel="preload" as="image" href="./media/header-dark04.png" media="(width > 1120px) and (hover: hover) and (pointer: fine)" fetchpriority="low">
+  <link rel="preload" as="image" href="./media/header-christmas-light.png" media="(width > 1120px) and (hover: hover) and (pointer: fine)" fetchpriority="low">
+  <link rel="preload" as="image" href="./media/header-christmas-dark.png" media="(width > 1120px) and (hover: hover) and (pointer: fine)" fetchpriority="low">
   <link rel="preload" as="image" href="./media/header-light05.png" media="(width > 1120px) and (hover: hover) and (pointer: fine)" fetchpriority="low">
   <link rel="preload" as="image" href="./media/header-dark05.png" media="(width > 1120px) and (hover: hover) and (pointer: fine)" fetchpriority="low">
   <link rel="preload" as="image" href="./media/header-autumn-light.png" media="(width > 1120px) and (hover: hover) and (pointer: fine)" fetchpriority="low">
@@ -216,13 +216,20 @@
         content: "";
         width: var(--seasonal-width);
         aspect-ratio: 2172 / 724;
-        /* Both files have the same visible bounds within the transparent canvas. */
-        transform: translate(2.99%, -47.1%);
-        background: url("./media/header-light04.png") right center / contain no-repeat;
+        background: right center / contain no-repeat;
+      }
+
+      :root[data-season="christmas"] #harmonogram .intro::after {
+        width: 52.8%;
+        aspect-ratio: 1750 / 350;
+        transform: translate(-1px, calc(-50% - 4px));
+        background-image: url("./media/header-christmas-light.png");
       }
 
       :root[data-season="christmas"][data-theme="dark"] #harmonogram .intro::after {
-        background-image: url("./media/header-dark04.png");
+        width: 52.7%;
+        transform: translateY(calc(-50% - 3px));
+        background-image: url("./media/header-christmas-dark.png");
       }
 
       :root[data-season="spring"] #getting-started[hidden] + #announcements-card[hidden] + .intro {
@@ -312,9 +319,14 @@
 
         #harmonogram .intro::before { content: none; }
 
+        :root[data-season="christmas"] #harmonogram .intro {
+          /* Keep the same feather clear of the wider artwork's left edge. */
+          --seasonal-backdrop-extension: 44px;
+        }
+
         :root:is([data-season="christmas"], [data-season="spring"], [data-season="autumn"]) #harmonogram .intro::before {
           content: "";
-          width: calc(var(--seasonal-width) * .934 + 4% + 52px);
+          width: calc(var(--seasonal-width) * .934 + 4% + 52px + var(--seasonal-backdrop-extension, 0px));
           height: var(--seasonal-backdrop-height);
           transform: translateY(-50%);
           mask-image: linear-gradient(90deg, transparent, #000 32px), var(--decoration-fade-y);

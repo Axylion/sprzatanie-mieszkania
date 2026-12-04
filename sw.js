@@ -1,5 +1,5 @@
 // Goleszan 19: offline schedule and guide; public announcements always use the network.
-const CACHE_NAME = "goleszan19-shell-v13-11-0-f1-final-r1-ui08-r2";
+const CACHE_NAME = "goleszan19-shell-v13-11-0-f1-final-r1-ui08-r3";
 const APP_SHELL_URL = new URL("./", self.registration.scope);
 const SHELL = [
   "./media/cleaning-ornament.svg", "./media/header-christmas-light.png", "./media/header-christmas-dark.png", "./media/header-light05.png", "./media/header-dark05.png",

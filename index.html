@@ -237,8 +237,9 @@
       }
 
       :root[data-season="spring"] #harmonogram .intro::after {
-        /* Spring's visible art is centered 8 px below the canvas midpoint. */
-        transform: translate(2.12%, -51.1%);
+        width: 52.7%;
+        aspect-ratio: 1350 / 350;
+        transform: translate(-2px, calc(-50% - 1px));
         background-image: url("./media/header-light05.png");
       }
 
@@ -320,7 +321,7 @@
 
         #harmonogram .intro::before { content: none; }
 
-        :root[data-season="christmas"] #harmonogram .intro {
+        :root:is([data-season="christmas"], [data-season="spring"]) #harmonogram .intro {
           /* Keep the same feather clear of the wider artwork's left edge. */
           --seasonal-backdrop-extension: 44px;
         }

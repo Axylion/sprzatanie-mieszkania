@@ -136,7 +136,7 @@ test('NOTIF-01 TTL with legacy metadata, Warsaw DST, before/after and unchanged 
   const exact = (await db.query(`select ($1::date+5)::timestamp at time zone 'Europe/Warsaw' as expires`,[dutyDates.future])).rows[0].expires;
   assert.equal(await expiry(dutyDates.future),exact.toISOString());
   await db.exec(`update g19_private.announcements set expires_at=now() where id='limited';
-    update g19_private.manual_duty_push set created_at=now()-interval '168 hours';
+    update g19_private.notification_inbox set received_at=now()-interval '168 hours' where event_key like 'manual:%';
     update g19_private.notification_inbox set received_at=now()-interval '720 hours' where event_key='unlimited'`);
   const result = await view();
   assert.equal(result.announcementsUnread,0);

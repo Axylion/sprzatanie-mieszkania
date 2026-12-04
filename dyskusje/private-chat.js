@@ -315,13 +315,16 @@
   async function loadCapabilities(){
     if(!ready||capabilitiesLoading)return;capabilitiesLoading=true;capabilitiesAt=Date.now();
     try {
-      const data=await rpc('chat_capabilities');if(data?.version!==1)return;
+      const data=await rpc('chat_capabilities');
+      if(data?.version!==1)throw new Error('Invalid chat capabilities');
       const changed=data.privateChat!==capabilities.privateChat||data.replies!==capabilities.replies;
       if(capabilities.privateChat&&!data.privateChat)reset();
       capabilities=data;window.g19ChatCapabilities=data;
       window.dispatchEvent(new CustomEvent('g19-chat-capabilities',{detail:data}));
       if(changed){await refreshSummary();await route();}
-    }catch{/* Retry on reconnect and through the bounded background poll. */}
+    }catch{
+      window.dispatchEvent(new Event('g19-chat-capabilities-failed'));
+    }
     finally{capabilitiesLoading=false;}
   }
   window.addEventListener('online',()=>loadCapabilities().then(poll));

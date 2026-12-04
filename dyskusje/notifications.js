@@ -65,6 +65,8 @@
   const list = document.querySelector("#notification-list");
   const empty = document.querySelector("#notification-empty");
   const notice = document.querySelector("#notification-status");
+  const more = document.querySelector("#notification-more");
+  const pageSize = 50;
   const readAll = document.querySelector("#notification-read-all");
   const switches = [...document.querySelectorAll("[data-push-category]")];
   const chatSwitch = switches.find(button => button.dataset.pushCategory === "messages");
@@ -77,6 +79,10 @@
   let publicState = "loading";
   let snapshot = { items: [], unread: 0 };
   let fetchedSnapshot;
+  let inboxState = "loading";
+  let capabilityFailed = false;
+  let ordinaryLimit = pageSize;
+  let loadingPage = false;
   let expiryTimer;
   let lastGeneralSeen = null;
   let pendingGeneralSeen = null;
@@ -217,7 +223,9 @@
     const expiredAnnouncements = expired.reduce((count, item) =>
       count + (item.category === "announcements" ? item.unread : 0), 0);
     const items = fetchedSnapshot.items.filter(item => !item.expiresAt || new Date(item.expiresAt).getTime() > now);
-    snapshot = { ...fetchedSnapshot, items, unread: fetchedSnapshot.unread - expiredUnread };
+    const expiredTotal = expired.reduce((count, item) => count + (item.total || 0), 0);
+    snapshot = { ...fetchedSnapshot, items, unread: fetchedSnapshot.unread - expiredUnread,
+      ordinaryCount: Math.max(0, (fetchedSnapshot.ordinaryCount || 0) - expiredTotal) };
     announcementUnread = fetchedSnapshot.announcementsUnread - expiredAnnouncements;
     const next = deadlines.reduce((nearest, item) => {
       const time = new Date(item.at).getTime();
@@ -268,14 +276,41 @@
     return icon;
   }
 
+  function setInboxState(next) {
+    inboxState = next;
+    const messages = {
+      loading: "Wczytywanie powiadomień…",
+      offline: "Brak połączenia. Powiadomienia są niedostępne.",
+      serverError: "Nie udało się odświeżyć powiadomień.",
+      staleOffline: "Brak połączenia. Wyświetlane powiadomienia mogą być nieaktualne.",
+      staleError: "Nie udało się odświeżyć powiadomień. Wyświetlane dane mogą być nieaktualne.",
+      revoked: "Dostęp urządzenia został zakończony."
+    };
+    notice.textContent = messages[next] || "";
+    empty.hidden = next !== "ready" || snapshot.items.length !== 0 || Boolean(snapshot.ordinaryCount);
+  }
+
+  function showInboxFailure() {
+    const hasSnapshot = Boolean(fetchedSnapshot) || inboxState === "ready" ||
+      inboxState === "staleOffline" || inboxState === "staleError";
+    setInboxState(navigator.onLine ? (hasSnapshot ? "staleError" : "serverError")
+      : (hasSnapshot ? "staleOffline" : "offline"));
+  }
+
   function render() {
     renderAnnouncementCount();
     badge.hidden = readAll.hidden = snapshot.unread === 0;
     badge.textContent = snapshot.unread > 99 ? "99+" : String(snapshot.unread);
     badge.parentElement.setAttribute("aria-label", snapshot.unread ? "Powiadomienia, nieprzeczytane: " + snapshot.unread : "Powiadomienia");
-    empty.hidden = snapshot.items.length !== 0 || Boolean(notice.textContent);
+    empty.hidden = inboxState !== "ready" || snapshot.items.length !== 0 || Boolean(snapshot.ordinaryCount);
+    more.hidden = (snapshot.ordinaryCount || 0) <= snapshot.items.filter(item => item.kind !== "group").length;
+    more.disabled = loadingPage;
+    const oldTop = list.getBoundingClientRect().top;
+    const anchor = [...list.children].find(row => row.getBoundingClientRect().bottom > oldTop);
+    const anchorOffset = anchor?.getBoundingClientRect().top - oldTop;
     list.replaceChildren(...snapshot.items.map(item => {
       const li = document.createElement("li");
+      li.dataset.notificationId = item.id;
       const link = document.createElement("a");
       link.href = item.target;
       if (!item.read) link.dataset.unread = "";
@@ -317,28 +352,35 @@
       li.append(link);
       return li;
     }));
+    if (anchor) {
+      const row = [...list.children].find(item => item.dataset.notificationId === anchor.dataset.notificationId);
+      if (row) list.scrollTop += row.getBoundingClientRect().top - oldTop - anchorOffset;
+    }
   }
 
   async function refresh() {
     refreshChatCount();
     const id = ++refreshId;
     const key = token();
+    const limit = ordinaryLimit;
+    if (!navigator.onLine) { showInboxFailure(); return; }
     try {
       const items = !ready || !key ? publicAnnouncements() : null;
       if (!items && capabilities.version !== 1) {
-        if (!navigator.onLine) notice.textContent = "Nie udało się odświeżyć powiadomień.";
+        if (!navigator.onLine || capabilityFailed) showInboxFailure();
+        else setInboxState("loading");
         return;
       }
       if (items && publicState !== "ready") {
-        notice.textContent = publicState === "loading" ? "Wczytywanie powiadomień…" : "Nie udało się odświeżyć powiadomień.";
-        empty.hidden = true;
+        if (!navigator.onLine || publicState !== "loading") showInboxFailure();
+        else setInboxState("loading");
         return;
       }
       const publicUnread = items?.filter(item => !item.read).length;
       const result = items ? {
-        items: items.slice(0, 50), unread: publicUnread, announcementsUnread: publicUnread,
-        expirations: items.map(item => ({ at: item.expiresAt, category: item.category, unread: Number(!item.read) }))
-      } : inboxV3() ? await rpc("notification_view_v3", { p_token: key })
+        items: items.slice(0, limit), ordinaryCount: items.length, unread: publicUnread, announcementsUnread: publicUnread,
+        expirations: items.map(item => ({ at: item.expiresAt, category: item.category, unread: Number(!item.read), total: 1 }))
+      } : inboxV3() ? await rpc("notification_view_v3", { p_token: key, p_limit: limit })
         : await rpc(capabilities.version === 1 ? "notifications_v2" : "notifications", { p_token: key, p_categories: inboxCategories });
       if (id !== refreshId || key !== token()) return;
       if (!inboxV3() && ready && key && onChat() && !document.hidden && (chatVisitPending || result.items.some(item => item.category === "messages" && item.kind !== "private" && !item.read))) {
@@ -349,9 +391,9 @@
       }
       const presented = present(result.presenceItems || result.items, key);
       if (items || result.expirations) {
-        fetchedSnapshot = result;
+        fetchedSnapshot = { ...result, ordinaryLimit: limit };
         if (!items) discussionUnread = result.chatUnread;
-        notice.textContent = "";
+        setInboxState("ready");
         applyDeadlines();
         renderChatCount();
         if (presented.length && key) reportActivity(presented).catch(() => {});
@@ -371,13 +413,13 @@
         }).catch(() => {});
       }
       if (presented.length && key) reportActivity(presented).catch(() => {});
-      notice.textContent = "";
+      setInboxState("ready");
       render();
     } catch (error) {
       if (id !== refreshId || key !== token()) return;
       empty.hidden = true;
       if (error.code === "device_invalid") {
-        notice.textContent = "Dostęp urządzenia został zakończony.";
+        setInboxState("revoked");
         fetchedSnapshot = undefined;
         clearTimeout(expiryTimer);
         snapshot = { items: [], unread: 0 };
@@ -386,7 +428,7 @@
         announcementUnread = 0;
         render();
         window.dispatchEvent(new Event("g19-device-revoked"));
-      } else notice.textContent = "Nie udało się odświeżyć powiadomień.";
+      } else showInboxFailure();
     }
   }
 
@@ -404,7 +446,7 @@
         }
         window.dispatchEvent(new Event("g19-inbox-read"));
       } else {
-        const ids = id === null ? snapshot.items.map(item => item.id) : [id];
+        const ids = id === null ? publicAnnouncements().map(item => item.id) : [id];
         localStorage.setItem(localReadKey, JSON.stringify({ ...localRead(), ...Object.fromEntries(ids.map(id => [id, true])) }));
       }
       await refresh();
@@ -432,6 +474,14 @@
     refresh();
   });
   readAll.addEventListener("click", () => mark(null));
+  more.addEventListener("click", async () => {
+    if (loadingPage) return;
+    loadingPage = true;
+    more.disabled = true;
+    ordinaryLimit = (snapshot.ordinaryLimit || pageSize) + pageSize;
+    try { await refresh(); }
+    finally { loadingPage = false; more.disabled = false; }
+  });
   const supported = "Notification" in window && "PushManager" in window && "serviceWorker" in navigator;
   async function subscription() {
     const registration = await navigator.serviceWorker?.getRegistration();
@@ -565,6 +615,8 @@
     scrollToTarget();
   });
   function deviceChanged() {
+    setInboxState("loading");
+    ordinaryLimit = pageSize;
     fetchedSnapshot = undefined;
     clearTimeout(expiryTimer);
     discussionUnread = 0;
@@ -593,7 +645,17 @@
     if (event.key === tokenKey || event.key === null) deviceChanged();
     else if (token() && event.key === chatCursorKey(token())) refreshChatCount();
   });
-  window.addEventListener("g19-chat-capabilities", event => {capabilities = event.detail || {};refresh();reportGeneralSeen();});
+  window.addEventListener("g19-chat-capabilities", event => {
+    capabilityFailed = false;
+    capabilities = event.detail || {};
+    refresh();
+    reportGeneralSeen();
+  });
+  window.addEventListener("g19-chat-capabilities-failed", () => {
+    capabilityFailed = true;
+    if (ready && token() && capabilities.version !== 1) showInboxFailure();
+  });
+  window.addEventListener("offline", () => { if (panel.open) showInboxFailure(); });
   window.addEventListener("g19-private-count", event => {privateCount = Number.isSafeInteger(event.detail) && event.detail > 0 ? event.detail : 0;renderChatCount();});
   window.addEventListener("g19-private-read", () => refresh());
   window.addEventListener("g19-chat-connected", () => {

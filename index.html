@@ -146,7 +146,7 @@
         z-index: -2;
         pointer-events: none;
         background: var(--ornament-ink);
-        mask: url("./media/cleaning-ornament.svg") left top / 560px 480px repeat;
+        mask: url("./media/cleaning-ornament.svg") left top / 100% 100% no-repeat;
         opacity: var(--ornament-visibility);
       }
       [data-theme="dark"] body { --ornament-ink: #2a5260; }
@@ -168,6 +168,18 @@
     }
 
     @media (width > 1120px) and (hover: hover) and (pointer: fine) {
+      #harmonogram {
+        /* Fallback: 50px main padding plus the last block's margin, minus the 32px fade zone. */
+        --schedule-mask-fallback: 36px;
+        --schedule-mask-bottom: var(--schedule-mask-fallback);
+      }
+      #harmonogram:has(> #ustawienia[hidden]) { --schedule-mask-fallback: 32px; }
+      body > #harmonogram::before {
+        bottom: var(--schedule-mask-bottom);
+        mask-image: linear-gradient(90deg, transparent, #000 var(--ornament-feather),
+                      #000 calc(100% - var(--ornament-feather)), transparent),
+                    linear-gradient(transparent, #000 24px, var(--ornament-short-fade-stops));
+      }
       #harmonogram .intro {
         position: relative;
         --decoration-center: calc(50% + 3px);
@@ -196,7 +208,7 @@
         height: calc(100% + 38px);
         transform: translateY(-50%);
         background: var(--ornament-ink);
-        mask: url("./media/cleaning-ornament.svg") left top / 560px 480px repeat,
+        mask: url("./media/cleaning-ornament.svg") left top / 100% 100% no-repeat,
               var(--decoration-fade-x), var(--decoration-fade-y);
         mask-composite: intersect;
         opacity: var(--ornament-visibility);
@@ -264,6 +276,10 @@
 
       @supports (top: anchor(--schedule-intro bottom)) {
         #harmonogram .intro { anchor-name: --schedule-intro; }
+        #harmonogram > :nth-last-child(1 of :not([hidden])) { anchor-name: --schedule-content-end; }
+        #harmonogram {
+          --schedule-mask-bottom: calc(anchor(--schedule-content-end bottom, calc(var(--schedule-mask-fallback) + 32px)) - 32px);
+        }
 
         /* Open a gap in the existing backdrop, exposing the same fixed ornament. */
         body > #harmonogram::before {
@@ -277,13 +293,13 @@
         body > #harmonogram::after {
           content: "";
           position: absolute;
-          inset: anchor(--schedule-intro bottom) calc(-1 * var(--ornament-feather)) 0;
+          inset: anchor(--schedule-intro bottom) calc(-1 * var(--ornament-feather)) var(--schedule-mask-bottom);
           z-index: -1;
           pointer-events: none;
           background: var(--bg);
           mask-image: linear-gradient(90deg, transparent, #000 var(--ornament-feather),
                         #000 calc(100% - var(--ornament-feather)), transparent),
-                      linear-gradient(transparent, #000 10px, #000 calc(100% - 34px), transparent);
+                      linear-gradient(transparent, #000 10px, var(--ornament-short-fade-stops));
           mask-composite: intersect;
         }
 
@@ -296,13 +312,13 @@
         :root:is([data-season="christmas"], [data-season="spring"], [data-season="autumn"]) #harmonogram > .dashboard-main::before {
           content: "";
           position: absolute;
-          inset: 0 auto 0 100%;
+          inset: 0 auto var(--schedule-mask-bottom) 100%;
           width: var(--ornament-feather);
           z-index: -1;
           pointer-events: none;
           background: var(--bg);
           mask-image: linear-gradient(90deg, #000, transparent),
-                      linear-gradient(#000 calc(100% - 34px), transparent);
+                      linear-gradient(var(--ornament-short-fade-stops));
           mask-composite: intersect;
         }
 
@@ -606,8 +622,12 @@
 
     @media (min-width: 1121px) and (hover: hover) and (pointer: fine) {
       /* Put the spare viewport height above the footer, outside the content backdrop. */
-      body > main:not(#harmonogram):not([hidden]) { flex-grow: 0; }
-      body:has(> main:not(#harmonogram):not([hidden])) > footer { margin-top: auto; }
+      body {
+        --ornament-short-fade-stops: #000 calc(100% - 18px), rgb(0 0 0 / 85%) calc(100% - 14px),
+          rgb(0 0 0 / 15%) calc(100% - 4px), transparent;
+      }
+      body > main:not([hidden]) { flex-grow: 0; }
+      body > footer { margin-top: auto; }
       body > main:not(#harmonogram)::before {
         --ornament-vertical-mask: linear-gradient(transparent, #000 24px, #000 calc(100% - 38px),
           rgb(0 0 0 / 85%) calc(100% - 29px), rgb(0 0 0 / 15%) calc(100% - 9px), transparent);
@@ -617,11 +637,10 @@
       body > #admin-view:has(> #admin-panel:not([hidden]))::before {
         /* Leave a 32px backdrop below the panel within its 24px margin and the 50px main padding. */
         bottom: 42px;
-        --ornament-vertical-mask: linear-gradient(transparent, #000 24px, #000 calc(100% - 18px),
-          rgb(0 0 0 / 85%) calc(100% - 14px), rgb(0 0 0 / 15%) calc(100% - 4px), transparent);
+        --ornament-vertical-mask: linear-gradient(transparent, #000 24px, var(--ornament-short-fade-stops));
       }
-      body:has(> main:not(#harmonogram):not([hidden])) > footer > span { position: relative; }
-      body:has(> main:not(#harmonogram):not([hidden])) > footer > span::before {
+      body > footer > span { position: relative; }
+      body > footer > span::before {
         content: "";
         position: absolute;
         inset: -12px -24px;

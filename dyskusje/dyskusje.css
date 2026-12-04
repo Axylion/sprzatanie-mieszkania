@@ -340,7 +340,54 @@
 #shortcut-help .shortcut-close { transition: background-color 170ms, color 170ms; }
 #shortcut-help .shortcut-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { #shortcut-help .shortcut-close { transition: none; } }
-#notification-status:empty { display: none; }
+#notification-status:not([data-layout]), #notification-status[data-layout=""],
+#notification-status[data-icon=""] svg, .notification-status-detail:empty,
+#notification-empty .empty-state p:empty { display: none; }
+#notification-empty .empty-state, #notification-status[data-layout="center"] {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 12px;
+  min-block-size: 104px;
+  padding: clamp(16px, 4vw, 26px) 0;
+  color: var(--text);
+  text-align: center;
+}
+#notification-empty .empty-state-icon {
+  display: block;
+  width: auto;
+  height: auto;
+  border: 0;
+  margin: 0;
+  background: none;
+  color: var(--push-on-text);
+}
+#notification-empty .empty-state-icon svg,
+#notification-status svg { display: block; width: 26px; height: 26px; color: var(--push-on-text); }
+#notification-empty .empty-state strong,
+#notification-status .notification-status-title { margin: 0; font-size: 1rem; font-weight: 400; }
+#notification-status .notification-status-detail {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: .82rem;
+}
+#notification-status[data-layout="banner"] {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: var(--surface-alt);
+  color: var(--text);
+}
+#notification-status[data-layout="banner"] svg { width: 20px; height: 20px; }
+#notification-status[data-layout="banner"] .notification-status-title { font-size: .9rem; }
+#notification-status[data-icon="loading"] svg { animation: notification-spin .9s linear infinite; }
+@keyframes notification-spin { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) {
+  #notification-status[data-icon="loading"] svg { animation: none; }
+}
 
 .discussion-view > .discussion-panel { width: 100%; }
 

@@ -6,7 +6,7 @@ const { resolve, extname, join } = require('node:path');
 const { test } = require('node:test');
 const { chromium } = require('playwright');
 
-test('NOTIF-01-r3: actual builds, small-screen overflow and unavailable snapshot', async t => {
+test('NOTIF inbox: pagination, unavailable snapshot and status presentation', async t => {
   const { setupPrivateDatabase } = await import('./helpers/private-database.mjs');
   const { db, rpc, token, pair, freeRate, send } = await setupPrivateDatabase(t);
   const migration = resolve(__dirname, '../supabase/migrations/202612040001_notif01.sql');
@@ -30,13 +30,43 @@ test('NOTIF-01-r3: actual builds, small-screen overflow and unavailable snapshot
   const origin = 'http://127.0.0.1:' + server.address().port;
   const output=process.env.G19_DIAGNOSTICS;
   if(output) await mkdir(output,{recursive:true});
-  const capture=(page,name)=>output ? page.screenshot({path:join(output,name+'.png')}) : Promise.resolve();
+  const theme = process.env.G19_NOTIF_THEME || 'light';
+  const captureViewport = process.env.G19_NOTIF_WIDE === '1' ? {width:1440,height:960} : {width:320,height:680};
+  const visuals = {
+    'cold-offline': ['wifi-off','center'], 'stale-offline': ['wifi-off','banner'],
+    'backend-unavailable': ['cloud-off','center'], loading: ['loading','center'],
+    'confirmed-empty': ['bell-off','center']
+  };
+  async function capture(page,name) {
+    if (!visuals[name]) return;
+    const [icon,layout] = visuals[name];
+    const panel = page.locator('#notification-panel');
+    const region = panel.locator(name === 'confirmed-empty' ? '#notification-empty .empty-state' : '#notification-status');
+    assert.equal(await region.locator('use').getAttribute('href'),'#g19-'+icon+'-icon');
+    const box = await region.boundingBox();
+    const glyph = await region.locator('svg').boundingBox();
+    assert.ok(box && glyph, name);
+    if (layout === 'center') {
+      assert.ok(Math.abs((box.x+box.width/2)-(glyph.x+glyph.width/2))<1,name);
+    } else {
+      assert.equal(await region.getAttribute('data-layout'),'banner');
+      assert.ok(box.y+box.height<=(await panel.locator('#notification-list').boundingBox()).y,name);
+    }
+    assert.ok(await panel.evaluate(node=>node.scrollWidth<=node.clientWidth),name);
+    if (name==='loading') {
+      assert.equal(await region.locator('svg').evaluate(node=>getComputedStyle(node).animationName),'notification-spin');
+      await page.emulateMedia({reducedMotion:'reduce'});
+      assert.equal(await region.locator('svg').evaluate(node=>getComputedStyle(node).animationName),'none');
+      await page.emulateMedia({reducedMotion:'no-preference'});
+    }
+    if(output) await panel.screenshot({path:join(output,name+'-'+theme+'.png')});
+  }
   const browser = await chromium.launch({executablePath:process.env.CHROME_PATH, args:['--no-sandbox']});
   t.after(() => browser.close());
 
   await freeRate();
   await rpc('send',[token[2],randomUUID(),'Pierwsza wiadomość ogólna do wszystkich mieszkańców']);
-  const privateFromTwo = await send(token[2],1,'<img onerror=alert(1)> wiadomość prywatna');
+  await send(token[2],1,'Dobrze, rozumiem.');
   await send(token[3],1,'Czy możemy zamienić termin dyżuru?');
   await send(token[4],1,'Dziękuję za odpowiedź!');
   const open = async (credential, theme, viewport, legacy = false, serviceWorkers = 'block') => {
@@ -95,7 +125,7 @@ test('NOTIF-01-r3: actual builds, small-screen overflow and unavailable snapshot
   await db.query(`insert into g19_private.notification_inbox(device_id,category,event_key,title,description,target,created_at)
     select $1,'duties','visual:'||i,'Local fixture '||i,'opis','#calendar-title',now()-i*interval '1 second'
     from generate_series(1,63) g(i)`,[device]);
-  const mobile=await open(token[1],'light',width,false,'allow');
+  const mobile=await open(token[1],theme,captureViewport,false,'allow');
   const page=mobile.page;
   await page.waitForFunction(()=>navigator.serviceWorker.controller?.state==='activated');
   await page.locator('#notification-open').click();
@@ -126,7 +156,7 @@ test('NOTIF-01-r3: actual builds, small-screen overflow and unavailable snapshot
   await page.locator('#notification-read-all').waitFor({state:'hidden'});
   assert.equal(await page.locator('#notification-list li').count(),68);
   assert.equal(await page.locator('#notification-list a[data-unread]').count(),0);
-  t.diagnostic('320×680: 54 initial entries, 68 after expanding during insertion, no missing IDs, no duplicates, all acknowledged.');
+  t.diagnostic(captureViewport.width+'px: 54 initial entries, 68 after expanding during insertion, no missing IDs, no duplicates, all acknowledged.');
 
   await mobile.disableNetwork();
   assert.equal(await page.locator('.notification-message-count').count(),4);
@@ -136,22 +166,28 @@ test('NOTIF-01-r3: actual builds, small-screen overflow and unavailable snapshot
   assert.equal(response.fromServiceWorker(),true);
   await fresh.locator('#notification-open').click();
   assert.equal(await fresh.evaluate(()=>navigator.onLine),false);
-  await fresh.locator('#notification-status').getByText('Brak połączenia. Powiadomienia są niedostępne.').waitFor();
+  await fresh.locator('#notification-status').getByText('Powiadomienia są niedostępne.',{exact:true}).waitFor();
   assert.equal(await fresh.locator('#notification-empty').isVisible(),false);
   assert.equal(await fresh.locator('#chat-open').getAttribute('aria-label'),'Dyskusje');
   assert.equal(await fresh.locator('#notification-count').isVisible(),false);
   await capture(fresh,'cold-offline');
   await page.locator('#notification-status').getByText(/mogą być nieaktualne/).waitFor();
-  await capture(page,'stale-offline');
   await mobile.context.close();
+  const stale=await open(phone,theme,captureViewport);
+  await stale.page.locator('#notification-open').click();
+  await stale.page.locator('.notification-message-count').nth(3).waitFor();
+  await stale.disableNetwork();
+  await stale.page.locator('#notification-status').getByText(/mogą być nieaktualne/).waitFor();
+  await capture(stale.page,'stale-offline');
+  await stale.context.close();
 
-  const unavailable=await open(token[1],'light',width);
+  const unavailable=await open(token[1],theme,captureViewport);
   unavailable.disableBackend();
   const disconnected=await unavailable.context.newPage();
   await disconnected.goto(origin+'/');
   await disconnected.locator('#notification-open').click();
   assert.equal(await disconnected.evaluate(()=>navigator.onLine),true);
-  await disconnected.locator('#notification-status').getByText('Nie udało się odświeżyć powiadomień.').waitFor();
+  await disconnected.locator('#notification-status').getByText('Nie można pobrać powiadomień.').waitFor();
   assert.equal(await disconnected.locator('#notification-empty').isVisible(),false);
   await capture(disconnected,'backend-unavailable');
   unavailable.enableBackend();
@@ -172,8 +208,8 @@ test('NOTIF-01-r3: actual builds, small-screen overflow and unavailable snapshot
   await loading.close();
   await disconnected.evaluate(()=>window.dispatchEvent(new Event('online')));
   await disconnected.waitForFunction(()=>document.querySelectorAll('#notification-list li').length===54);
-  assert.equal(await disconnected.locator('#notification-status').textContent(),'');
-  const empty=await open(token[3],'light',width);
+  assert.equal(await disconnected.locator('#notification-status').isVisible(),false);
+  const empty=await open(token[3],theme,captureViewport);
   const other=await empty.context.newPage();
   await db.query(`update g19_private.devices set created_at=now()+interval '1 day' where token_hash=g19_private.token_hash($1)`,[token[3]]);
   await other.goto(origin+'/');

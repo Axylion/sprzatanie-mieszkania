@@ -65,6 +65,9 @@
   const list = document.querySelector("#notification-list");
   const empty = document.querySelector("#notification-empty");
   const notice = document.querySelector("#notification-status");
+  const noticeIcon = notice.querySelector("use");
+  const noticeTitle = notice.querySelector(".notification-status-title");
+  const noticeDetail = notice.querySelector(".notification-status-detail");
   const more = document.querySelector("#notification-more");
   const pageSize = 50;
   const readAll = document.querySelector("#notification-read-all");
@@ -276,17 +279,26 @@
     return icon;
   }
 
+  function renderNotice(layout, title, detail = "", icon = "") {
+    notice.dataset.layout = layout;
+    notice.dataset.icon = icon;
+    if (icon) noticeIcon.setAttribute("href", "#g19-" + icon + "-icon");
+    else noticeIcon.removeAttribute("href");
+    noticeTitle.textContent = title;
+    noticeDetail.textContent = detail;
+  }
+
   function setInboxState(next) {
     inboxState = next;
     const messages = {
-      loading: "Wczytywanie powiadomień…",
-      offline: "Brak połączenia. Powiadomienia są niedostępne.",
-      serverError: "Nie udało się odświeżyć powiadomień.",
-      staleOffline: "Brak połączenia. Wyświetlane powiadomienia mogą być nieaktualne.",
-      staleError: "Nie udało się odświeżyć powiadomień. Wyświetlane dane mogą być nieaktualne.",
-      revoked: "Dostęp urządzenia został zakończony."
+      loading: ["center", "Wczytywanie powiadomień…", "", "loading"],
+      offline: ["center", "Brak połączenia.", "Powiadomienia są niedostępne.", "wifi-off"],
+      serverError: ["center", "Nie można pobrać powiadomień.", "Spróbuj ponownie później.", "cloud-off"],
+      staleOffline: ["banner", "Brak połączenia", "Wyświetlane powiadomienia mogą być nieaktualne.", "wifi-off"],
+      staleError: ["banner", "Nie można odświeżyć powiadomień.", "Wyświetlane dane mogą być nieaktualne.", "cloud-off"],
+      revoked: ["plain", "Dostęp urządzenia został zakończony."]
     };
-    notice.textContent = messages[next] || "";
+    renderNotice(...(messages[next] || ["", ""]));
     empty.hidden = next !== "ready" || snapshot.items.length !== 0 || Boolean(snapshot.ordinaryCount);
   }
 
@@ -452,7 +464,7 @@
       await refresh();
       return true;
     } catch {
-      notice.textContent = "Nie udało się oznaczyć powiadomienia. Spróbuj ponownie.";
+      renderNotice("plain", "Nie udało się oznaczyć powiadomienia. Spróbuj ponownie.");
       return false;
     }
   }

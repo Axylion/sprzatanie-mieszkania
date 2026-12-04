@@ -11,7 +11,7 @@ function g19EmptyState(icon, title, description) {
 }
 
 document.getElementById("notification-empty").append(
-  g19EmptyState("bell", "Brak powiadomień", "Nie masz nowych powiadomień.")
+  g19EmptyState("bell-off", "Brak powiadomień", "")
 );
 document.getElementById("hidden-announcements-empty").append(
   g19EmptyState("announcement", "Brak aktywnych ogłoszeń", "Obecnie nie ma ważnych ogłoszeń dla mieszkańców.")

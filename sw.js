@@ -1,12 +1,12 @@
 // Goleszan 19: offline schedule and guide; public announcements always use the network.
-const CACHE_NAME = "goleszan19-shell-v13-11-0-f1-final-r1-ui08";
+const CACHE_NAME = "goleszan19-shell-v13-11-0-f1-final-r1-ui08-r2";
 const APP_SHELL_URL = new URL("./", self.registration.scope);
 const SHELL = [
   "./media/cleaning-ornament.svg", "./media/header-christmas-light.png", "./media/header-christmas-dark.png", "./media/header-light05.png", "./media/header-dark05.png",
   "./media/header-autumn-light.png", "./media/header-autumn-dark.png",
   APP_SHELL_URL.href, "./favicon.svg", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./manifest.webmanifest",
   "./dyskusje/ui-components.js?v=ui10-r5-replies", "./dyskusje/notifications.js?v=ui10", "./administracja/admin.js?v=ui10-r5-rooms", "./administracja/dyzury.js?v=ui10-r5-geometry", "./administracja/announcements.js?v=ui10-r2", "./ogloszenia/content.js", "./pwa-install.js?v=ui10",
-  "./dyskusje/dyskusje.css?v=ui10-r5-badge", "./dyskusje/config.js", "./dyskusje/dyskusje.js?v=ui10-r5-guide-state", "./dyskusje/private-chat.js?v=ui10-r5-replies",
+  "./dyskusje/dyskusje.css?v=ui08-r2", "./dyskusje/config.js", "./dyskusje/dyskusje.js?v=ui10-r5-guide-state", "./dyskusje/private-chat.js?v=ui10-r5-replies",
   "./kalendarz/kalendarz.js?v=ui8", "./kalendarz/kalendarz.css?v=ui10-r5-geometry",
   "./poradnik/poradnik.css?v=ui10-r5-guide", "./poradnik/dane.js", "./poradnik/poradnik.js?v=ui10-r5-guide",
   "./poradnik/media/kabina-1.webp",

@@ -644,6 +644,35 @@ body:has(#admin-view:not([hidden]) #admin-login:not([hidden])) :is(footer, #admi
   font-size: 14px;
   line-height: 1.35;
 }
+@media (min-width: 1121px) and (hover: hover) and (pointer: fine) {
+  #admin-panel { box-shadow: inset 0 0 0 1px var(--admin-edge); }
+  [data-theme="light"] #admin-panel { background: var(--admin-card); }
+  [data-theme="light"] #admin-login :is(label, .admin-login-caption) { color: var(--muted); }
+
+  /* Keep the same ornament layer visible around the login form and the back link. */
+  body > #admin-view:has(> #admin-login:not([hidden]))::before { content: none; }
+  #admin-login, #admin-view:has(> #admin-login:not([hidden])) > .guide-home-link {
+    position: relative;
+  }
+  #admin-login::before, #admin-view:has(> #admin-login:not([hidden])) > .guide-home-link::before {
+    content: "";
+    position: absolute;
+    inset: calc(-1 * var(--login-fade-y)) calc(-1 * var(--login-fade-x));
+    z-index: -1;
+    pointer-events: none;
+    background: var(--bg);
+    mask-image: linear-gradient(90deg, transparent, #000 var(--login-fade-x),
+                  #000 calc(100% - var(--login-fade-x)), transparent),
+                linear-gradient(transparent, #000 var(--login-fade-y),
+                  #000 calc(100% - var(--login-fade-y)), transparent);
+    mask-composite: intersect;
+  }
+  #admin-login { --login-fade-x: 48px; --login-fade-y: 32px; }
+  #admin-view:has(> #admin-login:not([hidden])) > .guide-home-link {
+    --login-fade-x: 18px;
+    --login-fade-y: 12px;
+  }
+}
 #admin-panel :is(h1, h2):not(.announcement-rich *) { margin: 0; font-size: 28px; line-height: 1.15; }
 .admin-toolbar, .admin-room-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .admin-toolbar { margin-bottom: 12px; }

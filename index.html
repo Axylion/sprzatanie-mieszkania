@@ -604,6 +604,31 @@
       color: var(--muted);
     }
 
+    @media (min-width: 1121px) and (hover: hover) and (pointer: fine) {
+      /* Put the spare viewport height above the footer, outside the content backdrop. */
+      body > main:not(#harmonogram):not([hidden]) { flex-grow: 0; }
+      body:has(> main:not(#harmonogram):not([hidden])) > footer { margin-top: auto; }
+      body > main:not(#harmonogram)::before {
+        mask-image: linear-gradient(90deg, transparent, #000 var(--ornament-feather),
+                      #000 calc(100% - var(--ornament-feather)), transparent),
+                    linear-gradient(transparent, #000 24px, #000 calc(100% - 38px),
+                      rgb(0 0 0 / 85%) calc(100% - 29px),
+                      rgb(0 0 0 / 15%) calc(100% - 9px), transparent);
+      }
+      body:has(> main:not(#harmonogram):not([hidden])) > footer > span { position: relative; }
+      body:has(> main:not(#harmonogram):not([hidden])) > footer > span::before {
+        content: "";
+        position: absolute;
+        inset: -12px -24px;
+        z-index: -1;
+        pointer-events: none;
+        background: var(--bg);
+        mask-image: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent),
+                    linear-gradient(transparent, #000 12px, #000 calc(100% - 12px), transparent);
+        mask-composite: intersect;
+      }
+    }
+
     @media(max-width: 480px) {
       :root { --page-gutter: 12px; }
       .brand { font-size: 14px; }
@@ -1200,7 +1225,7 @@
 </dialog>
 
 <footer>
-  Goleszan 19 · Panel mieszkańców · <a id="admin-link" href="#administracja">Administracja</a>
+  <span>Goleszan 19 · Panel mieszkańców · <a id="admin-link" href="#administracja">Administracja</a></span>
 </footer>
 
 <span class="sr-only" id="announcements-status" role="status"></span>

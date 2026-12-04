@@ -423,6 +423,7 @@
       older.hidden = !data.hasOlder;
       version = data.version;
       messages = data.messages;
+      window.dispatchEvent(new Event("g19-chat-page-rendered"));
       if (!before && messages.length) window.dispatchEvent(new CustomEvent("g19-chat-loaded", {
         detail: messages.at(-1).id
       }));

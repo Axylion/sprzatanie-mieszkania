@@ -12,6 +12,8 @@
   let chatCount = 0;
   let privateCount = 0;
   let capabilities = window.g19ChatCapabilities || {};
+  const inboxV3 = () => capabilities.notificationInboxV3 === true;
+  let discussionUnread = 0;
   let chatVisitPending = true;
   let chatNavigationRequest = 0;
   const chatCursorKey = key => "goleszan19-chat-visited:" + config?.url + ":" + key;
@@ -27,12 +29,12 @@
     try { localStorage.setItem(chatCursorKey(key), value); } catch { /* Storage can be unavailable. */ }
   }
   function renderChatCount() {
-    renderHeaderIndicator(chatBadge, indicators.messages, "messages", chatCount + privateCount, "Dyskusje");
+    renderHeaderIndicator(chatBadge, indicators.messages, "messages", inboxV3() ? discussionUnread : chatCount + privateCount, "Dyskusje");
   }
 
   function renderHeaderIndicator(count, indicator, category, unread, label) {
     const active = canReceivePush(category);
-    count.hidden = !active || unread === 0;
+    count.hidden = unread === 0 || (!active && !(category === "messages" && inboxV3()));
     count.textContent = unread > 99 ? "99+" : String(unread);
     indicator.textContent = active ? "Powiadomienia włączone" : "Powiadomienia wyłączone";
     indicator.previousElementSibling.dataset.active = String(active);
@@ -43,6 +45,7 @@
     renderHeaderIndicator(announcementBadge, indicators.announcements, "announcements", announcementUnread, "Ważne ogłoszenia");
   }
   async function refreshChatCount() {
+    if (inboxV3() || capabilities.version !== 1) return;
     const request = ++chatNavigationRequest;
     const key = token();
     if (!ready || !key) { chatCount = 0; renderChatCount(); return; }
@@ -73,6 +76,10 @@
   const localReadKey = "goleszan19-public-notifications-read";
   let publicState = "loading";
   let snapshot = { items: [], unread: 0 };
+  let fetchedSnapshot;
+  let expiryTimer;
+  let lastGeneralSeen = null;
+  let pendingGeneralSeen = null;
   let announcementUnread = 0;
   let refreshId = 0;
   let tab;
@@ -108,7 +115,7 @@
     const isActive = !leaving && active();
     if (!ready || !key || (!leaving && !isActive && !presence)) return Promise.resolve();
     presence = isActive;
-    const seen = isActive && onChat() ? chatSeen : null;
+    const seen = !inboxV3() && isActive && onChat() ? chatSeen : null;
     // Send hide immediately. A server-side timeout covers a closed tab or lost network.
     const send = () => key === token() && rpc(capabilities.version === 1 ? "notification_activity_v2" : "notification_activity", {
       p_token: key, p_tab: tabId(), p_active: isActive, p_seen: seen,
@@ -188,11 +195,64 @@
 
   function publicAnnouncements() {
     const read = localRead();
-    return activeAnnouncements.slice(0, 50).map(item => ({
-      id: item.id, category: "announcements", title: "Ważne ogłoszenie", description: item.title,
-      target: "#ogloszenie-" + item.id, createdAt: new Date(announcementDates(item).published),
-      read: Object.hasOwn(read, item.id)
-    }));
+    return activeAnnouncements.flatMap(item => {
+      const { published, expires } = announcementDates(item);
+      const deadline = Number.isFinite(expires) ? expires : published + 30 * 86400000;
+      if (!Number.isFinite(deadline) || deadline <= Date.now()) return [];
+      return [{
+        id: item.id, category: "announcements", title: "Ważne ogłoszenie", description: item.title,
+        target: "#ogloszenie-" + item.id, createdAt: new Date(published),
+        expiresAt: new Date(deadline), read: Object.hasOwn(read, item.id)
+      }];
+    });
+  }
+
+  function applyDeadlines() {
+    clearTimeout(expiryTimer);
+    if (!fetchedSnapshot) return;
+    const now = Date.now();
+    const deadlines = fetchedSnapshot.expirations || [];
+    const expired = deadlines.filter(item => new Date(item.at).getTime() <= now);
+    const expiredUnread = expired.reduce((count, item) => count + item.unread, 0);
+    const expiredAnnouncements = expired.reduce((count, item) =>
+      count + (item.category === "announcements" ? item.unread : 0), 0);
+    const items = fetchedSnapshot.items.filter(item => !item.expiresAt || new Date(item.expiresAt).getTime() > now);
+    snapshot = { ...fetchedSnapshot, items, unread: fetchedSnapshot.unread - expiredUnread };
+    announcementUnread = fetchedSnapshot.announcementsUnread - expiredAnnouncements;
+    const next = deadlines.reduce((nearest, item) => {
+      const time = new Date(item.at).getTime();
+      return time > now ? Math.min(nearest, time) : nearest;
+    }, Infinity);
+    if (Number.isFinite(next)) expiryTimer = setTimeout(applyDeadlines, Math.min(next - now, 2147483647));
+    render();
+  }
+
+  function generalMessageVisible() {
+    const history = document.getElementById("discussion-history");
+    const bounds = history.getBoundingClientRect();
+    const top = Math.max(bounds.top, 0);
+    const bottom = Math.min(bounds.bottom, window.innerHeight);
+    return [...history.querySelectorAll("[data-message]")].reverse().find(row => {
+      const rect = row.getBoundingClientRect();
+      return rect.height > 0 && rect.bottom > top && rect.top < bottom && top < bottom;
+    })?.dataset.message;
+  }
+
+  async function reportGeneralSeen() {
+    if (!inboxV3() || !ready || !active() || !onChat() || panel.open || pendingGeneralSeen) return;
+    const key = token();
+    const seen = generalMessageVisible();
+    if (!key || !seen || (lastGeneralSeen && BigInt(seen) <= BigInt(lastGeneralSeen))) return;
+    const request = rpc("general_seen_v3", { p_token: key, p_seen: seen });
+    pendingGeneralSeen = request;
+    try {
+      await request;
+      if (key !== token()) return;
+      lastGeneralSeen = seen;
+      reportActivity().catch(() => {});
+      await refresh();
+    } catch { /* Retry only when the chat is visible again. */ }
+    finally { if (pendingGeneralSeen === request) pendingGeneralSeen = null; }
   }
 
   function categoryIcon(category) {
@@ -220,7 +280,7 @@
       link.href = item.target;
       if (!item.read) link.dataset.unread = "";
       const title = document.createElement("strong");
-      title.textContent = item.title;
+      title.textContent = item.kind === "group" ? item.title + " · " + item.count : item.title;
       const detail = document.createElement("span");
       detail.textContent = item.description;
       const time = document.createElement("time");
@@ -240,7 +300,7 @@
       link.append(icon, content);
       link.addEventListener("click", async event => {
         event.preventDefault();
-        if (item.kind !== "private" && !item.read && !await mark(item.id)) return;
+        if (item.kind !== "private" && item.kind !== "group" && !item.read && !await mark(item.id)) return;
         panel.close();
         if (item.target.startsWith("#ogloszenie-") && window.g19OpenAnnouncement?.(item.target)) return;
         location.hash = item.target;
@@ -257,21 +317,38 @@
     const key = token();
     try {
       const items = !ready || !key ? publicAnnouncements() : null;
+      if (!items && capabilities.version !== 1) {
+        if (!navigator.onLine) notice.textContent = "Nie udało się odświeżyć powiadomień.";
+        return;
+      }
       if (items && publicState !== "ready") {
         notice.textContent = publicState === "loading" ? "Wczytywanie powiadomień…" : "Nie udało się odświeżyć powiadomień.";
         empty.hidden = true;
         return;
       }
-      const result = items ? { items, unread: items.filter(item => !item.read).length }
+      const publicUnread = items?.filter(item => !item.read).length;
+      const result = items ? {
+        items: items.slice(0, 50), unread: publicUnread, announcementsUnread: publicUnread,
+        expirations: items.map(item => ({ at: item.expiresAt, category: item.category, unread: Number(!item.read) }))
+      } : inboxV3() ? await rpc("notification_view_v3", { p_token: key })
         : await rpc(capabilities.version === 1 ? "notifications_v2" : "notifications", { p_token: key, p_categories: inboxCategories });
       if (id !== refreshId || key !== token()) return;
-      if (ready && key && onChat() && !document.hidden && (chatVisitPending || result.items.some(item => item.category === "messages" && item.kind !== "private" && !item.read))) {
+      if (!inboxV3() && ready && key && onChat() && !document.hidden && (chatVisitPending || result.items.some(item => item.category === "messages" && item.kind !== "private" && !item.read))) {
         await rpc("notification_read", {p_token:key, p_id:null, p_categories:["messages"]});
         if (id !== refreshId || key !== token()) return;
         chatVisitPending = false;
         return refresh();
       }
-      const presented = present(result.items, key);
+      const presented = present(result.presenceItems || result.items, key);
+      if (items || result.expirations) {
+        fetchedSnapshot = result;
+        if (!items) discussionUnread = result.chatUnread;
+        notice.textContent = "";
+        applyDeadlines();
+        renderChatCount();
+        if (presented.length && key) reportActivity(presented).catch(() => {});
+        return;
+      }
       snapshot = result;
       const visibleUnread = result.items.filter(item => !item.read);
       announcementUnread = visibleUnread.filter(item => item.category === "announcements").length;
@@ -293,7 +370,11 @@
       empty.hidden = true;
       if (error.code === "device_invalid") {
         notice.textContent = "Dostęp urządzenia został zakończony.";
+        fetchedSnapshot = undefined;
+        clearTimeout(expiryTimer);
         snapshot = { items: [], unread: 0 };
+        discussionUnread = 0;
+        renderChatCount();
         announcementUnread = 0;
         render();
         window.dispatchEvent(new Event("g19-device-revoked"));
@@ -304,7 +385,15 @@
   async function mark(id) {
     try {
       if (ready && token()) {
-        await rpc(capabilities.version === 1 ? "notification_read_v2" : "notification_read", { p_token: token(), p_id: id, p_categories: inboxCategories });
+        if (inboxV3()) {
+          if (!snapshot.ordinaryUnread) return false;
+          await rpc("notification_ack_v3", {
+            p_token: token(), p_ids: id === null ? snapshot.ordinaryUnread : [id],
+            p_groups: id === null ? snapshot.groupsThrough : {}
+          });
+        } else {
+          await rpc(capabilities.version === 1 ? "notification_read_v2" : "notification_read", { p_token: token(), p_id: id, p_categories: inboxCategories });
+        }
         window.dispatchEvent(new Event("g19-inbox-read"));
       } else {
         const ids = id === null ? snapshot.items.map(item => item.id) : [id];
@@ -330,6 +419,7 @@
   }
 
   document.querySelector("#notification-open").addEventListener("click", () => {
+    applyDeadlines();
     panel.showModal();
     refresh();
   });
@@ -467,6 +557,10 @@
     scrollToTarget();
   });
   function deviceChanged() {
+    fetchedSnapshot = undefined;
+    clearTimeout(expiryTimer);
+    discussionUnread = 0;
+    lastGeneralSeen = pendingGeneralSeen = null;
     privateCount = 0;
     refreshId++;
     snapshot = { items: [], unread: 0 };
@@ -491,13 +585,18 @@
     if (event.key === tokenKey || event.key === null) deviceChanged();
     else if (token() && event.key === chatCursorKey(token())) refreshChatCount();
   });
-  window.addEventListener("g19-chat-capabilities", event => {capabilities = event.detail || {};refresh();});
+  window.addEventListener("g19-chat-capabilities", event => {capabilities = event.detail || {};refresh();reportGeneralSeen();});
   window.addEventListener("g19-private-count", event => {privateCount = Number.isSafeInteger(event.detail) && event.detail > 0 ? event.detail : 0;renderChatCount();});
   window.addEventListener("g19-private-read", () => refresh());
   window.addEventListener("g19-chat-connected", () => {
     chatSwitch.parentElement.hidden = false;
   });
+  document.getElementById("discussion-history")?.addEventListener("scroll", reportGeneralSeen, { passive: true });
+  window.addEventListener("g19-chat-page-rendered", reportGeneralSeen);
+  panel.addEventListener("close", () => requestAnimationFrame(reportGeneralSeen));
   window.addEventListener("g19-chat-loaded", event => {
+    if (inboxV3()) { reportGeneralSeen(); return; }
+    if (capabilities.version !== 1) return;
     chatSeen = event.detail;
     if (active()) reportActivity().then(refresh).catch(() => {});
   });
@@ -512,6 +611,7 @@
     reportActivity().catch(() => {});
     updatePush();
     refresh();
+    reportGeneralSeen();
   });
   function foregroundChanged() {
     if (!document.hidden && document.hasFocus()) {
@@ -523,7 +623,7 @@
       foregroundSince = Date.now();
     }
     reportActivity().catch(() => {});
-    if (!document.hidden) { updatePush(); refresh(); }
+    if (!document.hidden) { applyDeadlines(); updatePush(); refresh(); reportGeneralSeen(); }
   }
   navigator.serviceWorker?.addEventListener("controllerchange", () => updatePush());
   window.addEventListener("focus", foregroundChanged);
@@ -548,7 +648,7 @@
   }
   setInterval(() => {
     if (token() && (active() || presence)) reportActivity().catch(() => {});
-    if (!document.hidden && document.hasFocus() && token()) refresh();
+    if (!document.hidden && document.hasFocus() && token()) { refresh(); reportGeneralSeen(); }
   }, 15000);
   deviceChanged();
   scrollToTarget();

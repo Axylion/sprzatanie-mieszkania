@@ -116,7 +116,7 @@
     const focusedId=active?.dataset.message;
     const focusedAction=document.activeElement?.dataset.original?'[data-original]':document.activeElement?.dataset.reply?'[data-reply]':document.activeElement?.matches('.message-author-link')?'.message-author-link':null;
     history.replaceChildren(...items.map(message=>{
-      const row=document.createElement('li');row.className='discussion-message private-message';row.dataset.message=message.id;row.dataset.mine=message.mine;
+      const row=document.createElement('li');row.className='discussion-message private-message';row.dataset.message=message.id;row.dataset.mine=message.mine;row.dataset.seq=message.seq;
       const meta=document.createElement('div');meta.className='discussion-meta';
       const title=document.createElement('strong');
       title.textContent='Pokój nr '+message.room+(message.mine?' · Ty':'');
@@ -162,13 +162,25 @@
   async function reportSeen(force=false){
     const ctx=current,key=token();if(!ctx?.id||!key||!isPrivate())return;
     const history=$('private-history');
-    const active=!document.hidden&&document.hasFocus()&&Date.now()-lastInteraction<120000&&!ctx.before&&history.scrollHeight-history.scrollTop-history.clientHeight<55;
-    const seen=active?ctx.items.at(-1)?.seq:null;
+    const foreground=!document.hidden&&document.hasFocus()&&Date.now()-lastInteraction<120000;
+    const active=foreground&&!ctx.before&&history.scrollHeight-history.scrollTop-history.clientHeight<55;
+    const v3=capabilities.notificationInboxV3===true;
+    const bounds=history.getBoundingClientRect();
+    const top=Math.max(bounds.top,0),bottom=Math.min(bounds.bottom,window.innerHeight);
+    const visible=foreground&&!document.getElementById('notification-panel')?.open&&top<bottom
+      ?[...history.querySelectorAll('[data-seq]')].reverse().find(row=>{
+        const rect=row.getBoundingClientRect();
+        return rect.height>0&&rect.bottom>top&&rect.top<bottom;
+      })?.dataset.seq:null;
+    const seen=v3?visible:active?ctx.items.at(-1)?.seq:null;
     if(!force&&ctx.lastSeen===seen&&ctx.wasActive===active)return;
     ctx.lastSeen=seen;ctx.wasActive=active;
     try{
-      await activity({p_token:key,p_tab:tabId,p_conversation:ctx.id,p_seen_seq:seen||null,p_active:active});
-      if(key===token()&&ctx===current&&active){window.dispatchEvent(new Event('g19-private-read'));await refreshSummary();}
+      await activity({p_token:key,p_tab:tabId,p_conversation:ctx.id,p_seen_seq:active?seen||null:null,p_active:active});
+      if(v3&&!active&&seen&&key===token()&&ctx===current&&!document.hidden&&document.hasFocus()){
+        await rpc('private_seen_v3',{p_token:key,p_conversation:ctx.id,p_seen:seen});
+      }
+      if(key===token()&&ctx===current&&(active||(v3&&seen))){window.dispatchEvent(new Event('g19-private-read'));await refreshSummary();}
     }catch(error){if(ctx===current){ctx.lastSeen=null;fail(error,key);}}
   }
   function describePrivateDialog(archived) {

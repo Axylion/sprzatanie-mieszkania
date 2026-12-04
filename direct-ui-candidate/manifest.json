@@ -1,11 +1,11 @@
 {
   "build_command": "bash scripts/build-pages-ui8.sh",
-  "expected_file_count": 69,
+  "expected_file_count": 76,
   "frame_protection": true,
-  "name": "Goleszan 19 F1 FINAL-r1 UI-03-r2",
+  "name": "Goleszan 19 UI-08-r4 TEST",
   "output_directory": "dist",
-  "service_worker_version": "goleszan19-shell-v13-11-0-f1-final-r1-ui03-r2",
-  "source_sha": "06e3f402b80d8ec5abd035eb65aa7075fd075d9d",
+  "service_worker_version": "goleszan19-shell-v13-11-0-f1-final-r1-ui08-r4",
+  "source_sha": "522d86639a4171726f99b00c4dcfe5a14f570fda",
   "supabase_url": "https://pbsubdmuupwmtgzncxmh.supabase.co",
-  "version": "f1-final-r1-ui03-r2"
+  "version": "f1-final-r1-ui08-r4"
 }

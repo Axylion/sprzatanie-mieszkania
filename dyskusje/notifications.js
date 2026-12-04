@@ -280,7 +280,7 @@
       link.href = item.target;
       if (!item.read) link.dataset.unread = "";
       const title = document.createElement("strong");
-      title.textContent = item.kind === "group" ? item.title + " · " + item.count : item.title;
+      title.textContent = item.title;
       const detail = document.createElement("span");
       detail.textContent = item.description;
       const time = document.createElement("time");
@@ -294,6 +294,14 @@
       unreadDot.className = "notification-unread-dot";
       unreadDot.setAttribute("aria-hidden", "true");
       heading.append(title);
+      if (item.kind === "group") {
+        heading.classList.add("notification-item-heading--counted");
+        const count = document.createElement("span");
+        count.className = "notification-message-count";
+        count.textContent = String(item.count);
+        count.setAttribute("aria-label", "Nieprzeczytane wiadomości: " + item.count);
+        heading.append(count);
+      }
       content.append(heading, detail, time);
       const icon = categoryIcon(item.category);
       icon.append(unreadDot);

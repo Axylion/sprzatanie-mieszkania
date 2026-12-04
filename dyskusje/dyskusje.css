@@ -313,6 +313,23 @@
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Crect x='2.5' y='4.5' width='19' height='17' rx='2'/%3E%3Cpath d='M7 2v5m10-5v5M3 10h18'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 #notification-list strong { font-weight: 700; }
+#notification-list .notification-item-heading--counted {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  align-items: start;
+  gap: 8px;
+}
+.notification-message-count {
+  min-inline-size: 1.65em;
+  padding: .12em .45em;
+  border-radius: .65em;
+  background: var(--accent-bg);
+  color: var(--accent-text);
+  font-size: .78em;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
+}
 .shortcut-help { overflow-wrap: anywhere; }
 #notification-panel button { min-height: 44px; color: var(--text); background: var(--surface-alt); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; }
 

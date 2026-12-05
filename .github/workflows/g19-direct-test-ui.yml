@@ -1,7 +1,7 @@
 name: Goleszan direct test UI
 on:
   push:
-    tags: [g19-direct-test-ui-06e3f40]
+    tags: [g19-direct-test-ui-c8194f3]
 permissions:
   contents: read
 concurrency:

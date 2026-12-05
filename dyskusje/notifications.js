@@ -83,7 +83,6 @@
   let snapshot = { items: [], unread: 0 };
   let fetchedSnapshot;
   let inboxState = "loading";
-  let capabilityFailed = false;
   let ordinaryLimit = pageSize;
   let loadingPage = false;
   let expiryTimer;
@@ -91,6 +90,13 @@
   let pendingGeneralSeen = null;
   let announcementUnread = 0;
   let refreshId = 0;
+  let refreshTask;
+  let currentRefresh;
+  let nextRefresh;
+  let retryWait;
+  let lastRecovery = -Infinity;
+  const retryDelay = 1000;
+  const recoveryEventWindow = 250;
   let tab;
   let lastActivity = Date.now();
   let presence = false;
@@ -114,7 +120,7 @@
     });
     if (!response.ok) {
       const error = await response.json().catch(() => ({}));
-      throw Object.assign(new Error("RPC failed"), { code: error.message });
+      throw Object.assign(new Error("RPC failed"), { code: error.message, status: response.status });
     }
     return response.json().catch(() => null);
   }
@@ -261,7 +267,7 @@
       if (key !== token()) return;
       lastGeneralSeen = seen;
       reportActivity().catch(() => {});
-      await refresh();
+      await refresh({ trailing: true });
     } catch { /* Retry only when the chat is visible again. */ }
     finally { if (pendingGeneralSeen === request) pendingGeneralSeen = null; }
   }
@@ -370,66 +376,73 @@
     }
   }
 
-  async function refresh() {
-    refreshChatCount();
-    const id = ++refreshId;
-    const key = token();
-    const limit = ordinaryLimit;
+  function refresh({ recovery = false, trailing = false } = {}) {
+    const current = nextRefresh || currentRefresh;
+    // A read already in flight can serve lifecycle events, but not a later mutation or page limit.
+    if (trailing || current?.id !== refreshId) {
+      nextRefresh = { id: refreshId, key: token(), recovery: recovery || (nextRefresh?.id === refreshId && nextRefresh.recovery) };
+    } else if (recovery) {
+      current.recovery = true;
+    }
+    if (!refreshTask) {
+      refreshTask = Promise.resolve().then(async () => {
+        try {
+          while (nextRefresh) {
+            currentRefresh = nextRefresh;
+            nextRefresh = undefined;
+            await refreshInbox(currentRefresh);
+          }
+        } finally {
+          currentRefresh = refreshTask = undefined;
+        }
+      });
+    }
+    return refreshTask;
+  }
+
+  function invalidateRefresh() {
+    refreshId++;
+    retryWait?.abort();
+    lastRecovery = -Infinity;
+  }
+
+  function pauseBeforeRetry() {
+    const controller = new AbortController();
+    retryWait = controller;
+    return new Promise(resolve => {
+      const timer = setTimeout(() => resolve(true), retryDelay);
+      controller.signal.addEventListener("abort", () => {
+        clearTimeout(timer);
+        resolve(false);
+      }, { once: true });
+    }).finally(() => { retryWait = undefined; });
+  }
+
+  function isTransient(error) {
+    return error instanceof TypeError || error.name === "TimeoutError" ||
+      [408, 500, 502, 503, 504].includes(error.status);
+  }
+
+  async function refreshInbox(request) {
+    const { id, key } = request;
+    const valid = () => id === refreshId && key === token() && navigator.onLine;
+    if (id !== refreshId || key !== token()) return;
     if (!navigator.onLine) { showInboxFailure(); return; }
     try {
-      const items = !ready || !key ? publicAnnouncements() : null;
-      if (!items && capabilities.version !== 1) {
-        if (!navigator.onLine || capabilityFailed) showInboxFailure();
-        else setInboxState("loading");
-        return;
-      }
-      if (items && publicState !== "ready") {
-        if (!navigator.onLine || publicState !== "loading") showInboxFailure();
-        else setInboxState("loading");
-        return;
-      }
-      const publicUnread = items?.filter(item => !item.read).length;
-      const result = items ? {
-        items: items.slice(0, limit), ordinaryCount: items.length, unread: publicUnread, announcementsUnread: publicUnread,
-        expirations: items.map(item => ({ at: item.expiresAt, category: item.category, unread: Number(!item.read), total: 1 }))
-      } : inboxV3() ? await rpc("notification_view_v3", { p_token: key, p_limit: limit })
-        : await rpc(capabilities.version === 1 ? "notifications_v2" : "notifications", { p_token: key, p_categories: inboxCategories });
-      if (id !== refreshId || key !== token()) return;
-      if (!inboxV3() && ready && key && onChat() && !document.hidden && (chatVisitPending || result.items.some(item => item.category === "messages" && item.kind !== "private" && !item.read))) {
-        await rpc("notification_read", {p_token:key, p_id:null, p_categories:["messages"]});
-        if (id !== refreshId || key !== token()) return;
-        chatVisitPending = false;
-        return refresh();
-      }
-      const presented = present(result.presenceItems || result.items, key);
-      if (items || result.expirations) {
-        fetchedSnapshot = { ...result, ordinaryLimit: limit };
-        if (!items) discussionUnread = result.chatUnread;
-        setInboxState("ready");
-        applyDeadlines();
-        renderChatCount();
-        if (presented.length && key) reportActivity(presented).catch(() => {});
-        return;
-      }
-      snapshot = result;
-      const visibleUnread = result.items.filter(item => !item.read);
-      announcementUnread = visibleUnread.filter(item => item.category === "announcements").length;
-      if (key && ready && result.unread > visibleUnread.length) {
-        // The mixed inbox can omit older unread announcements beyond its page limit.
-        const endpoint = capabilities.version === 1 ? "notifications_v2" : "notifications";
-        rpc(endpoint, {p_token: key, p_categories: ["announcements"]}).then(count => {
-          if (id === refreshId && key === token() && Number.isSafeInteger(count?.unread)) {
-            announcementUnread = count.unread;
-            renderAnnouncementCount();
-          }
-        }).catch(() => {});
-      }
-      if (presented.length && key) reportActivity(presented).catch(() => {});
-      setInboxState("ready");
-      render();
+      await readInbox(request, valid);
     } catch (error) {
-      if (id !== refreshId || key !== token()) return;
-      empty.hidden = true;
+      if (!valid()) return;
+      if (error.code !== "device_invalid" && request.recovery && !document.hidden && isTransient(error)) {
+        showInboxFailure();
+        if (!await pauseBeforeRetry() || !valid() || document.hidden) return;
+        try {
+          await readInbox(request, valid);
+          return;
+        } catch (secondError) {
+          error = secondError;
+        }
+      }
+      if (!valid()) return;
       if (error.code === "device_invalid") {
         setInboxState("revoked");
         fetchedSnapshot = undefined;
@@ -442,6 +455,69 @@
         window.dispatchEvent(new Event("g19-device-revoked"));
       } else showInboxFailure();
     }
+  }
+
+  async function readInbox(request, valid, checkLegacyRead = true) {
+    const { key } = request;
+    const items = !ready || !key ? publicAnnouncements() : null;
+    if (!items && capabilities.version !== 1) {
+      // Reuse a discovery that started before the connection came back.
+      const contract = await window.g19LoadChatCapabilities?.();
+      if (!valid()) return;
+      if (contract?.version !== 1) throw new Error("Missing inbox capabilities");
+      capabilities = contract;
+    }
+    if (items && publicState !== "ready") {
+      if (publicState !== "loading") showInboxFailure();
+      return;
+    }
+    const limit = ordinaryLimit;
+    const v3 = inboxV3();
+    refreshChatCount();
+    const publicUnread = items?.filter(item => !item.read).length;
+    const result = items ? {
+      items: items.slice(0, limit), ordinaryCount: items.length, unread: publicUnread, announcementsUnread: publicUnread,
+      expirations: items.map(item => ({ at: item.expiresAt, category: item.category, unread: Number(!item.read), total: 1 }))
+    } : v3 ? await rpc("notification_view_v3", { p_token: key, p_limit: limit })
+      : await rpc(capabilities.version === 1 ? "notifications_v2" : "notifications", { p_token: key, p_categories: inboxCategories });
+    if (!valid()) return;
+    if (!Array.isArray(result?.items) || !Number.isSafeInteger(result.unread) || result.unread < 0 ||
+        (!items && v3 && (!Array.isArray(result.expirations) || !Number.isSafeInteger(result.chatUnread) ||
+          result.chatUnread < 0 || !Number.isSafeInteger(result.ordinaryCount) || result.ordinaryCount < 0 ||
+        !Number.isSafeInteger(result.announcementsUnread) || result.announcementsUnread < 0))) {
+      throw new Error("Invalid inbox snapshot");
+    }
+    if (checkLegacyRead && !v3 && ready && key && onChat() && !document.hidden && (chatVisitPending || result.items.some(item => item.category === "messages" && item.kind !== "private" && !item.read))) {
+      await rpc("notification_read", {p_token:key, p_id:null, p_categories:["messages"]});
+      if (!valid()) return;
+      chatVisitPending = false;
+      await readInbox(request, valid, false);
+      return;
+    }
+    const presented = present(result.presenceItems || result.items, key);
+    if (items || result.expirations) {
+      fetchedSnapshot = { ...result, ordinaryLimit: limit };
+      if (!items) discussionUnread = result.chatUnread;
+      setInboxState("ready");
+      applyDeadlines();
+      renderChatCount();
+      if (presented.length && key) reportActivity(presented).catch(() => {});
+      return;
+    }
+    const visibleUnread = result.items.filter(item => !item.read);
+    let announcementsUnread = visibleUnread.filter(item => item.category === "announcements").length;
+    if (key && ready && result.unread > visibleUnread.length) {
+      // The mixed inbox can omit older unread announcements beyond its page limit.
+      const endpoint = capabilities.version === 1 ? "notifications_v2" : "notifications";
+      const count = await rpc(endpoint, {p_token: key, p_categories: ["announcements"]}).catch(() => null);
+      if (!valid()) return;
+      if (Number.isSafeInteger(count?.unread)) announcementsUnread = count.unread;
+    }
+    snapshot = result;
+    announcementUnread = announcementsUnread;
+    if (presented.length && key) reportActivity(presented).catch(() => {});
+    setInboxState("ready");
+    render();
   }
 
   async function mark(id) {
@@ -461,7 +537,7 @@
         const ids = id === null ? publicAnnouncements().map(item => item.id) : [id];
         localStorage.setItem(localReadKey, JSON.stringify({ ...localRead(), ...Object.fromEntries(ids.map(id => [id, true])) }));
       }
-      await refresh();
+      await refresh({ trailing: true });
       return true;
     } catch {
       renderNotice("plain", "Nie udało się oznaczyć powiadomienia. Spróbuj ponownie.");
@@ -491,7 +567,7 @@
     loadingPage = true;
     more.disabled = true;
     ordinaryLimit = (snapshot.ordinaryLimit || pageSize) + pageSize;
-    try { await refresh(); }
+    try { await refresh({ trailing: true }); }
     finally { loadingPage = false; more.disabled = false; }
   });
   const supported = "Notification" in window && "PushManager" in window && "serviceWorker" in navigator;
@@ -623,7 +699,7 @@
 
   window.addEventListener("g19-announcements", event => {
     publicState = event.detail;
-    if (!token()) refresh();
+    if (!token()) refresh({ trailing: true });
     scrollToTarget();
   });
   function deviceChanged() {
@@ -634,7 +710,7 @@
     discussionUnread = 0;
     lastGeneralSeen = pendingGeneralSeen = null;
     privateCount = 0;
-    refreshId++;
+    invalidateRefresh();
     snapshot = { items: [], unread: 0 };
     announcementUnread = 0;
     baseline = undefined;
@@ -658,18 +734,20 @@
     else if (token() && event.key === chatCursorKey(token())) refreshChatCount();
   });
   window.addEventListener("g19-chat-capabilities", event => {
-    capabilityFailed = false;
+    const previous = capabilities;
     capabilities = event.detail || {};
-    refresh();
+    if (previous.version === 1 && previous.notificationInboxV3 !== capabilities.notificationInboxV3) {
+      invalidateRefresh();
+      refresh();
+    } else if (!refreshTask && previous.version !== capabilities.version) refresh();
     reportGeneralSeen();
   });
-  window.addEventListener("g19-chat-capabilities-failed", () => {
-    capabilityFailed = true;
-    if (ready && token() && capabilities.version !== 1) showInboxFailure();
+  window.addEventListener("offline", () => {
+    invalidateRefresh();
+    showInboxFailure();
   });
-  window.addEventListener("offline", () => { if (panel.open) showInboxFailure(); });
   window.addEventListener("g19-private-count", event => {privateCount = Number.isSafeInteger(event.detail) && event.detail > 0 ? event.detail : 0;renderChatCount();});
-  window.addEventListener("g19-private-read", () => refresh());
+  window.addEventListener("g19-private-read", () => refresh({ trailing: true }));
   window.addEventListener("g19-chat-connected", () => {
     chatSwitch.parentElement.hidden = false;
   });
@@ -680,38 +758,58 @@
     if (inboxV3()) { reportGeneralSeen(); return; }
     if (capabilities.version !== 1) return;
     chatSeen = event.detail;
-    if (active()) reportActivity().then(refresh).catch(() => {});
+    if (active()) reportActivity().then(() => refresh({ trailing: true })).catch(() => {});
   });
   window.addEventListener("hashchange", () => {
     if (!onChat()) chatSeen = null;
     else { chatVisitPending = true; chatCount = 0; renderChatCount(); }
-    refresh();
+    refresh({ trailing: true });
     reportActivity().catch(() => {});
     scrollToTarget();
   });
+  function recoverInbox() {
+    if (document.hidden) return;
+    if (!navigator.onLine) { showInboxFailure(); return; }
+    const now = performance.now();
+    if (now - lastRecovery < recoveryEventWindow) return;
+    lastRecovery = now;
+    applyDeadlines();
+    updatePush();
+    refresh({ recovery: true });
+    reportGeneralSeen();
+  }
+
   window.addEventListener("online", () => {
     reportActivity().catch(() => {});
-    updatePush();
-    refresh();
-    reportGeneralSeen();
+    recoverInbox();
   });
   function foregroundChanged() {
     if (!document.hidden && document.hasFocus()) {
       lastActivity = Date.now();
       if (!baseline) foregroundSince = lastActivity;
-    }
-    else {
+    } else {
       baseline = undefined;
       foregroundSince = Date.now();
     }
     reportActivity().catch(() => {});
-    if (!document.hidden) { applyDeadlines(); updatePush(); refresh(); reportGeneralSeen(); }
   }
+
   navigator.serviceWorker?.addEventListener("controllerchange", () => updatePush());
-  window.addEventListener("focus", foregroundChanged);
+  window.addEventListener("focus", () => {
+    foregroundChanged();
+    if (panel.open && inboxState !== "ready") recoverInbox();
+  });
   window.addEventListener("blur", foregroundChanged);
-  window.addEventListener("pagehide", () => reportActivity([], true).catch(() => {}));
-  document.addEventListener("visibilitychange", foregroundChanged);
+  window.addEventListener("pagehide", () => {
+    invalidateRefresh();
+    reportActivity([], true).catch(() => {});
+  });
+  document.addEventListener("visibilitychange", () => {
+    foregroundChanged();
+    if (document.hidden) invalidateRefresh();
+    else recoverInbox();
+  });
+  window.addEventListener("pageshow", event => { if (event.persisted) recoverInbox(); });
   for (const type of ["pointerdown", "keydown", "touchstart", "wheel"]) {
     window.addEventListener(type, () => {
       const wasActive = active();
@@ -730,7 +828,10 @@
   }
   setInterval(() => {
     if (token() && (active() || presence)) reportActivity().catch(() => {});
-    if (!document.hidden && document.hasFocus() && token()) { refresh(); reportGeneralSeen(); }
+    if (!document.hidden && (document.hasFocus() || panel.open) && token() && navigator.onLine) {
+      if (!refreshTask) refresh();
+      reportGeneralSeen();
+    }
   }, 15000);
   deviceChanged();
   scrollToTarget();

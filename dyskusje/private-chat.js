@@ -9,13 +9,13 @@
   const drafts=new Map(),pending=new Set();
   let summaryPending=null,activityQueue=Promise.resolve(),lastInteraction=Date.now();
   for(const event of ["pointerdown","keydown","wheel","touchstart"])window.addEventListener(event,()=>{lastInteraction=Date.now();},{passive:true});
-  let capabilitiesAt=0,capabilitiesLoading=false;
+  let capabilitiesAt=0,capabilitiesRequest=null;
   let capabilities={},summary=null,current=null,routeVersion=0,summaryVersion=0,polling=false,archiveItems=[],archiveHasOlder=false,contextToken=token();
   const tabId=crypto.randomUUID();
   async function rpc(name,args={}) {
     const r=await fetch(config.url.replace(/\/$/,'')+'/rest/v1/rpc/g19_'+name,{method:'POST',headers:{apikey:config.publishableKey,'Content-Type':'application/json'},body:JSON.stringify(args),cache:'no-store',keepalive:name==='private_activity'&&!args.p_active,signal:AbortSignal.timeout(10000)});
     const data=await r.json().catch(()=>null);
-    if(!r.ok)throw Object.assign(new Error('RPC failed'),{code:data?.message});
+    if(!r.ok)throw Object.assign(new Error('RPC failed'),{code:data?.message,status:r.status});
     return data;
   }
   function activity(args){
@@ -305,29 +305,30 @@
   window.addEventListener('focus',()=>reportSeen(true));
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&current?.id)activity({p_token:token(),p_tab:tabId,p_conversation:current.id,p_seen_seq:null,p_active:false}).catch(()=>{});else poll();});
   async function poll(){
-    if(polling||document.hidden||!ready)return;polling=true;
-    try{if(Date.now()-capabilitiesAt>30000)await loadCapabilities();
+    if(polling||document.hidden||!ready||!navigator.onLine)return;polling=true;
+    try{if(Date.now()-capabilitiesAt>30000)await loadCapabilities().catch(()=>{});
       if(!capabilities.privateChat)return;
       if(token()!==contextToken){contextToken=token();reset();}
       await refreshSummary();if(isPrivate()){if(current)await refreshDialog();else if(location.hash===prefix+'/archiwum'&&!archiveHasOlder)await loadArchive();}
     }finally{polling=false;}
   }
-  async function loadCapabilities(){
-    if(!ready||capabilitiesLoading)return;capabilitiesLoading=true;capabilitiesAt=Date.now();
-    try {
-      const data=await rpc('chat_capabilities');
+  function loadCapabilities(){
+    if(!ready)return Promise.resolve(null);
+    if(capabilitiesRequest)return capabilitiesRequest;
+    capabilitiesAt=Date.now();
+    capabilitiesRequest=rpc('chat_capabilities').then(data=>{
       if(data?.version!==1)throw new Error('Invalid chat capabilities');
       const changed=data.privateChat!==capabilities.privateChat||data.replies!==capabilities.replies;
       if(capabilities.privateChat&&!data.privateChat)reset();
       capabilities=data;window.g19ChatCapabilities=data;
       window.dispatchEvent(new CustomEvent('g19-chat-capabilities',{detail:data}));
-      if(changed){await refreshSummary();await route();}
-    }catch{
-      window.dispatchEvent(new Event('g19-chat-capabilities-failed'));
-    }
-    finally{capabilitiesLoading=false;}
+      if(changed)refreshSummary().then(route).catch(()=>{});
+      return data;
+    }).finally(()=>{capabilitiesRequest=null;});
+    return capabilitiesRequest;
   }
-  window.addEventListener('online',()=>loadCapabilities().then(poll));
-  if(ready)loadCapabilities();
+  window.g19LoadChatCapabilities=loadCapabilities;
+  if(ready&&navigator.onLine)loadCapabilities().catch(()=>{});
+  window.addEventListener('online',poll);
   setInterval(poll,5000);setInterval(()=>{if(current&&isPrivate()&&!document.hidden)reportSeen(true);},20000);
 })();
